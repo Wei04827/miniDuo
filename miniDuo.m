@@ -1,4 +1,4 @@
-// SoloMini - 把越獄的 iOS 12 iPad mini 變成桌上主控台。版面參考 iPhone Duo 內螢幕的主畫面
+// miniDuo - 把越獄的 iOS 12 iPad mini 變成桌上主控台。版面參考 iPhone Duo 內螢幕的主畫面
 // 兩頁 4×6 格並排｜左頁：天氣、行事曆、App、正在播放｜右頁：今日、App、家｜右緣：時間、狀態環、Dock、搜尋
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
@@ -62,10 +62,10 @@ static void SMHoldSpotify(void (^done)(BOOL)) {   // 都在主執行緒叫；最
     [sv openApplication:kSpotify options:@{ @"__ActivateSuspended": @YES } withResult:^(NSError *e) {
         dispatch_async(dispatch_get_main_queue(), ^{
             gSpotifyGuided = e && UIAccessibilityIsGuidedAccessEnabled();
-            if (e) NSLog(@"SoloMini：叫醒 Spotify 失敗 %@", e);
+            if (e) NSLog(@"miniDuo：叫醒 Spotify 失敗 %@", e);
             if (e && !gSpotifyGuided) { end(NO); return; }   // 引導使用模式不准開別的 App，但 Spotify 本來就開著的話還是留得住
             [gSpotifyHold invalidate];
-            gSpotifyHold = [[NSClassFromString(@"BKSProcessAssertion") alloc] initWithBundleIdentifier:kSpotify flags:0xF reason:1 name:@"SoloMini" withHandler:^(BOOL ok) { end(ok); }];
+            gSpotifyHold = [[NSClassFromString(@"BKSProcessAssertion") alloc] initWithBundleIdentifier:kSpotify flags:0xF reason:1 name:@"miniDuo" withHandler:^(BOOL ok) { end(ok); }];
             if (!gSpotifyHold) end(NO);
         });
     }];
@@ -840,7 +840,7 @@ static const CGFloat kRailX = 966, kRailTimeY = 52, kRailRingY = 95;   // 右緣
 @end
 #ifdef SM_SHOT
 static void SMDiag(NSString *l) {
-    NSString *f = @"/tmp/solomini_diag.txt";
+    NSString *f = @"/tmp/miniduo_diag.txt";
     NSString *o = [NSString stringWithContentsOfFile:f encoding:NSUTF8StringEncoding error:nil] ?: @"";
     [[o stringByAppendingFormat:@"%@\n", l] writeToFile:f atomically:YES encoding:NSUTF8StringEncoding error:nil];
 }
@@ -874,8 +874,8 @@ static void SMDiag(NSString *l) {
 
     WKWebViewConfiguration *cfg = [[WKWebViewConfiguration alloc] init];
     cfg.allowsInlineMediaPlayback = YES;
-    // 右緣是返回鍵和狀態環。網頁自己會處理就看 <html class="solomini">，不會的話先讓出 104 點
-    NSString *js = @"document.documentElement.classList.add('solomini');if(!document.querySelector('meta[name=solomini]'))document.body.style.paddingRight='104px';";
+    // 右緣是返回鍵和狀態環。網頁自己會處理就看 <html class="miniduo">，不會的話先讓出 104 點
+    NSString *js = @"document.documentElement.classList.add('miniduo');if(!document.querySelector('meta[name=miniduo]'))document.body.style.paddingRight='104px';";
     [cfg.userContentController addUserScript:[[WKUserScript alloc] initWithSource:js injectionTime:WKUserScriptInjectionTimeAtDocumentEnd forMainFrameOnly:YES]];
     SMMsgProxy *proxy = [[SMMsgProxy alloc] init]; proxy.target = self;
     [cfg.userContentController addScriptMessageHandler:proxy name:@"solo"];
@@ -929,7 +929,7 @@ static void SMDiag(NSString *l) {
     NSString *title = [b[@"title"] isKindOfClass:[NSString class]] ? b[@"title"] : @"", *mode = [b[@"mode"] isKindOfClass:[NSString class]] ? b[@"mode"] : @"append";
     NSNumber *shuffle = [b[@"shuffle"] isKindOfClass:[NSNumber class]] ? b[@"shuffle"] : nil;
     [SKCloudServiceController requestAuthorization:^(SKCloudServiceAuthorizationStatus st) {
-        if (st != SKCloudServiceAuthorizationStatusAuthorized) { [self say:@"⚠ 先到 iPad 設定，允許 SoloMini 使用 Apple Music"]; return; }
+        if (st != SKCloudServiceAuthorizationStatusAuthorized) { [self say:@"⚠ 先到 iPad 設定，允許 miniDuo 使用 Apple Music"]; return; }
         [[[SKCloudServiceController alloc] init] requestCapabilitiesWithCompletionHandler:^(SKCloudServiceCapability cap, NSError *e) {
             if (!(cap & SKCloudServiceCapabilityMusicCatalogPlayback)) { [self say:@"⚠ 這台 iPad 還不能播 Apple Music，先到「音樂」App 登入訂閱帳號"]; return; }
             dispatch_async(dispatch_get_main_queue(), ^{ [self playIDs:ids title:title mode:mode shuffle:shuffle]; });
@@ -1157,7 +1157,7 @@ static const uint16_t kDeckPort = 8799;
     int one = 1; setsockopt(c, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof one);
     fcntl(c, F_SETFL, O_NONBLOCK);
     _fd = c; _buf = [NSMutableData data]; _last = CACurrentMediaTime();
-    write(c, "SoloMini\n", 9);
+    write(c, "miniDuo\n", 8);
     _src = dispatch_source_create(DISPATCH_SOURCE_TYPE_READ, c, 0, dispatch_get_main_queue());
     __weak SMDeckLink *w = self;
     dispatch_source_set_event_handler(_src, ^{ [w readFrom:c]; });
@@ -2476,7 +2476,7 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
     UIView *v = self.presentedViewController ? self.presentedViewController.view : self.view;
     UIGraphicsBeginImageContextWithOptions(v.bounds.size, YES, 0);
     [v drawViewHierarchyInRect:v.bounds afterScreenUpdates:YES];
-    [UIImagePNGRepresentation(UIGraphicsGetImageFromCurrentImageContext()) writeToFile:[NSString stringWithFormat:@"/tmp/solomini_%@.png", name] atomically:YES];
+    [UIImagePNGRepresentation(UIGraphicsGetImageFromCurrentImageContext()) writeToFile:[NSString stringWithFormat:@"/tmp/miniduo_%@.png", name] atomically:YES];
     UIGraphicsEndImageContext();
 }
 - (void)after:(double)s run:(dispatch_block_t)b { dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(s * NSEC_PER_SEC)), dispatch_get_main_queue(), b); }

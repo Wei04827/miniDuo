@@ -1,6 +1,6 @@
-// 設定檔。先讀 iPad 上的 /var/mobile/Library/SoloMini/config.json，沒有才用 App 裡附的那份（專案根目錄的 config.json）。
+// 設定檔。先讀 iPad 上的 /var/mobile/Library/miniDuo/config.json，沒有才用 App 裡附的那份（專案根目錄的 config.json）。
 // 改完重開 App 就生效，不用重新編譯。欄位說明在 README。
-static NSString *const kDataDir = @"/var/mobile/Library/SoloMini";
+static NSString *const kDataDir = @"/var/mobile/Library/miniDuo";
 static NSDictionary *SMConfig(void) {
     static NSDictionary *c; static dispatch_once_t o;
     dispatch_once(&o, ^{

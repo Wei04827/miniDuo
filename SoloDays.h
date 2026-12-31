@@ -1,4 +1,4 @@
-// 日期倒數：存在 iPad 上（days1），點小工具可以新增、修改、刪除（由 SoloMini.m 引入）
+// 日期倒數：存在 iPad 上（days1），點小工具可以新增、修改、刪除（由 miniDuo.m 引入）
 static NSCalendar *SMGreg(void) { static NSCalendar *c; static dispatch_once_t o; dispatch_once(&o, ^{ c = [[NSCalendar alloc] initWithCalendarIdentifier:NSCalendarIdentifierGregorian]; }); return c; }
 static NSDateFormatter *SMYmd(void) { static NSDateFormatter *f; static dispatch_once_t o; dispatch_once(&o, ^{ f = [[NSDateFormatter alloc] init]; f.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"]; f.calendar = SMGreg(); f.dateFormat = @"yyyy-MM-dd"; }); return f; }
 static NSInteger SMDaysTo(NSString *d) {   // 還有幾天；過了是負的

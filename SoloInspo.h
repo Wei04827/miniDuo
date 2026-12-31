@@ -1,11 +1,11 @@
-// 靈感庫（圖牆、整頁）和額度的資料：都從自己的伺服器拿，拿不到就用上次存的（由 SoloMini.m 引入）
+// 靈感庫（圖牆、整頁）和額度的資料：都從自己的伺服器拿，拿不到就用上次存的（由 miniDuo.m 引入）
 #import <ImageIO/ImageIO.h>
 static void SMDeskGet(NSString *path, void (^cb)(NSInteger code, NSData *d)) {   // cb 在主執行緒；cookie 是解鎖桌上面板時存的
     NSURLRequest *q = [NSURLRequest requestWithURL:[NSURL URLWithString:[kDeskPanelBase stringByAppendingString:path]] cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:12];
     [[[NSURLSession sharedSession] dataTaskWithRequest:q completionHandler:^(NSData *d, NSURLResponse *r, NSError *e) { NSInteger c = e ? -1 : [(NSHTTPURLResponse *)r statusCode]; dispatch_async(dispatch_get_main_queue(), ^{ cb(c, c == 200 ? d : nil); }); }] resume];
 }
 static NSString *SMKeep(NSString *name) {
-    static NSString *dir; static dispatch_once_t o; dispatch_once(&o, ^{ dir = [NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"solomini"]; [[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil]; });
+    static NSString *dir; static dispatch_once_t o; dispatch_once(&o, ^{ dir = [NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"miniduo"]; [[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil]; });
     return [dir stringByAppendingPathComponent:name];
 }
 static NSDictionary *SMJSON(NSData *d) { id j = d ? [NSJSONSerialization JSONObjectWithData:d options:0 error:nil] : nil; return [j isKindOfClass:[NSDictionary class]] ? j : nil; }

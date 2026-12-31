@@ -1,5 +1,5 @@
-// Spotify 頁：首頁、搜尋、音樂庫、播放頁（由 SoloMini.m 引入，排在 SoloInspo.h 後面）
-// 資料和控制都走自己伺服器的 /api/sp/*（格式在 docs/API.md），聲音由這台 iPad 背景的 Spotify 出。外觀是 SoloMini 自己的玻璃，不仿 Spotify；封面照規定不裁切、只收小圓角
+// Spotify 頁：首頁、搜尋、音樂庫、播放頁（由 miniDuo.m 引入，排在 SoloInspo.h 後面）
+// 資料和控制都走自己伺服器的 /api/sp/*（格式在 docs/API.md），聲音由這台 iPad 背景的 Spotify 出。外觀是 miniDuo 自己的玻璃，不仿 Spotify；封面照規定不裁切、只收小圓角
 static NSString *SMEsc(NSString *s) { return [s ?: @"" stringByAddingPercentEncodingWithAllowedCharacters:[NSCharacterSet characterSetWithCharactersInString:@"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_."]] ?: @""; }
 static void SMSp(NSString *path, BOOL post, void (^cb)(NSDictionary *j, NSString *err)) {   // err 是要給人看的話，沒事就是 nil
     NSMutableURLRequest *q = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:[NSString stringWithFormat:@"%@/api/sp/%@", kDeskPanelBase, path]] cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:25];

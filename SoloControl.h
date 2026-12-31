@@ -1,4 +1,4 @@
-// 控制中心（由 SoloMini.m 引入，排在 SoloLibrary.h 後面）
+// 控制中心（由 miniDuo.m 引入，排在 SoloLibrary.h 後面）
 // 版面照 iPhone Duo 展開時的樣子：只佔右半邊，左頁照常；控制項是玻璃，浮在模糊的主畫面上
 #define SEL_(x) NSSelectorFromString(@x)
 

@@ -1,4 +1,4 @@
-// App 資料庫（由 SoloMini.m 引入，排在 SoloPages.h 後面）
+// App 資料庫（由 miniDuo.m 引入，排在 SoloPages.h 後面）
 
 // ---- App 資料庫 ----
 static NSString *SMKey(NSDictionary *it) { return it[@"id"] ?: [@"panel" stringByAppendingString:it[@"hash"] ?: @""]; }

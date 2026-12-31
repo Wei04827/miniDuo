@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SoloMini 的範例伺服器：全部是假資料，只用 Python 標準函式庫。
+"""miniDuo 的範例伺服器：全部是假資料，只用 Python 標準函式庫。
   python3 server/demo_server.py                 # 埠 8787
   python3 server/demo_server.py --key 1234      # 要密碼（App 會跳出輸入框，之後用 cookie 記住）
 接自己的設備時，把 handle_get／handle_post 裡的假資料換成真的就好。格式見 docs/API.md。"""
@@ -36,11 +36,11 @@ def track(i):
     return {"id": f"demo{i}", "title": t, "artist": a, "album": "Demo Album", "cover": ""}
 
 
-PAGE = """<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="solomini" content="1"><title>範例面板</title>
+PAGE = """<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="miniduo" content="1"><title>範例面板</title>
 <style>
 /* iOS 12 沒有 flex gap、inset、min()，這裡都用 margin */
 body{margin:0;background:#15161c;color:#fff;font:17px -apple-system,sans-serif}
-.solomini,.solomini body{background:transparent}.solomini body{padding-right:104px}
+.miniduo,.miniduo body{background:transparent}.miniduo body{padding-right:104px}
 main{padding:44px 24px 24px 53px}h1{font-size:34px;margin:0 0 20px}
 .row{display:flex}.card{flex:1;padding:24px;border-radius:28px;background:rgba(255,255,255,.14);margin-right:16px}.card:last-child{margin-right:0}
 h2{font-size:15px;margin:0 0 14px;opacity:.7}b{font-size:44px;font-weight:600}

@@ -1,4 +1,4 @@
-// 小工具：樣式照 iOS 原廠（電池圓環、天氣、行事曆、月曆、提醒事項、照片、時鐘）和「加入小工具」圖庫（由 SoloMini.m 引入）
+// 小工具：樣式照 iOS 原廠（電池圓環、天氣、行事曆、月曆、提醒事項、照片、時鐘）和「加入小工具」圖庫（由 miniDuo.m 引入）
 enum { SMSizeIcon = 0, SMSizeS, SMSizeM, SMSizeL };
 static CGSize SMTileSize(int z) { return z == SMSizeL ? CGSizeMake(378, 402) : z == SMSizeM ? CGSizeMake(378, 178) : z == SMSizeS ? CGSizeMake(178, 178) : CGSizeMake(68, 90); }
 static EKEventStore *SMStore(void) { static EKEventStore *s; static dispatch_once_t o; dispatch_once(&o, ^{ s = [[EKEventStore alloc] init]; }); return s; }
@@ -148,7 +148,7 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
     else if ([_kind isEqual:@"inspo"]) [self inspo];
     else if ([_kind isEqual:@"usage"]) { __weak SMWidget *w = self; SMDeskJSON(@"/api/usage", @"usage.json", ^(NSInteger c, NSDictionary *j) { [w usage:j code:c]; }); }
     else if ([_kind isEqual:@"cal"] || [_kind isEqual:@"month"]) {
-        if (!SMFeed() && !SMEKOK()) { [self say:@"到「設定 › 隱私權 › 行事曆」允許 SoloMini"]; return; }
+        if (!SMFeed() && !SMEKOK()) { [self say:@"到「設定 › 隱私權 › 行事曆」允許 miniDuo"]; return; }
         [self clear]; if ([_kind isEqual:@"cal"]) { if (_size == SMSizeL) [self agenda]; else [self upNext]; } else if (_size == SMSizeL) [self bigMonth]; else [self smallMonth];
     }
 }
@@ -300,7 +300,7 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
 // 提醒事項：左上圓底清單圖示、右上數字，下面是還沒做的
 - (void)todo {
     EKAuthorizationStatus s = [EKEventStore authorizationStatusForEntityType:EKEntityTypeReminder];
-    if (s != EKAuthorizationStatusAuthorized) { [self say:s == EKAuthorizationStatusNotDetermined ? @"點一下，允許讀提醒事項" : @"到「設定 › 隱私權 › 提醒事項」允許 SoloMini"]; return; }
+    if (s != EKAuthorizationStatusAuthorized) { [self say:s == EKAuthorizationStatusNotDetermined ? @"點一下，允許讀提醒事項" : @"到「設定 › 隱私權 › 提醒事項」允許 miniDuo"]; return; }
     __weak SMWidget *me = self;
     [SMStore() fetchRemindersMatchingPredicate:[SMStore() predicateForIncompleteRemindersWithDueDateStarting:nil ending:nil calendars:nil] completion:^(NSArray<EKReminder *> *r) {
         NSMutableArray *t = [NSMutableArray array]; for (EKReminder *x in r) [t addObject:x.title ?: @""];
@@ -320,7 +320,7 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
 }
 
 - (void)photo {   // 滿版照片，左下角日期
-    if ([PHPhotoLibrary authorizationStatus] != PHAuthorizationStatusAuthorized) { [self say:[PHPhotoLibrary authorizationStatus] == PHAuthorizationStatusNotDetermined ? @"點一下，允許看照片" : @"到「設定 › 隱私權 › 照片」允許 SoloMini"]; return; }
+    if ([PHPhotoLibrary authorizationStatus] != PHAuthorizationStatusAuthorized) { [self say:[PHPhotoLibrary authorizationStatus] == PHAuthorizationStatusNotDetermined ? @"點一下，允許看照片" : @"到「設定 › 隱私權 › 照片」允許 miniDuo"]; return; }
     PHFetchResult<PHAsset *> *a = [PHAsset fetchAssetsWithMediaType:PHAssetMediaTypeImage options:nil]; if (!a.count) { [self say:@"沒有照片"]; return; }
     PHAsset *as = a[arc4random_uniform((uint32_t)a.count)]; PHImageRequestOptions *o = [[PHImageRequestOptions alloc] init]; o.networkAccessAllowed = YES; o.deliveryMode = PHImageRequestOptionsDeliveryModeHighQualityFormat; CGSize z = self.bounds.size; __weak SMWidget *w = self;
     [[PHImageManager defaultManager] requestImageForAsset:as targetSize:CGSizeMake(z.width * 2, z.height * 2) contentMode:PHImageContentModeAspectFill options:o resultHandler:^(UIImage *i, NSDictionary *d) { if (i) [w draw:i date:as.creationDate]; }];

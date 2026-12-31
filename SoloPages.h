@@ -1,4 +1,4 @@
-// SoloMini 自己的頁面：行事曆、提醒事項、照片、網頁。都在 App 裡開，不跳出去（由 SoloMini.m 引入）
+// miniDuo 自己的頁面：行事曆、提醒事項、照片、網頁。都在 App 裡開，不跳出去（由 miniDuo.m 引入）
 #import <EventKitUI/EventKitUI.h>
 #import <Photos/Photos.h>
 #import <QuickLook/QuickLook.h>
@@ -80,7 +80,7 @@ static UIImage *SMDotImage(UIColor *c, CGFloat d, BOOL hollow) {
 @end
 @implementation SMEv
 @end
-static NSString *const kFeedPath = @"/var/mobile/Library/SoloMini/events.json";
+static NSString *const kFeedPath = @"/var/mobile/Library/miniDuo/events.json";
 static NSDate *SMFeedStamp(void) { return [[NSFileManager defaultManager] attributesOfItemAtPath:kFeedPath error:nil].fileModificationDate; }
 static NSDate *sFeedAt;   // 行程檔是什麼時候的資料
 static NSArray<SMEv *> *SMFeed(void) {   // 沒有檔案回 nil；檔案沒變就用上次讀的
@@ -171,7 +171,7 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
         [_grid addSubview:b];
     }
     NSDateFormatter *f = [[NSDateFormatter alloc] init]; f.locale = [NSLocale localeWithLocaleIdentifier:@"zh_TW"]; f.dateFormat = @"M月d日 EEEE"; _dayT.text = [f stringFromDate:_day];
-    _none.text = !SMFeed() && !SMEKOK() ? @"到 iPad 的「設定 › 隱私權 › 行事曆」\n允許 SoloMini" : _map[_day].count ? @"" : @"沒有行程";
+    _none.text = !SMFeed() && !SMEKOK() ? @"到 iPad 的「設定 › 隱私權 › 行事曆」\n允許 miniDuo" : _map[_day].count ? @"" : @"沒有行程";
     [_table reloadData];
 }
 - (NSString *)when:(SMEv *)e {
@@ -226,7 +226,7 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
     [_store requestAccessToEntityType:EKEntityTypeReminder completion:^(BOOL ok, NSError *e) { dispatch_async(dispatch_get_main_queue(), ^{ self->_ok = ok; [self load]; }); }];
 }
 - (void)load {
-    if (!_ok) { _none.text = @"到 iPad 的「設定 › 隱私權 › 提醒事項」允許 SoloMini"; return; }
+    if (!_ok) { _none.text = @"到 iPad 的「設定 › 隱私權 › 提醒事項」允許 miniDuo"; return; }
     [_store fetchRemindersMatchingPredicate:[_store predicateForIncompleteRemindersWithDueDateStarting:nil ending:nil calendars:nil] completion:^(NSArray<EKReminder *> *r) {
         NSArray *s = [r sortedArrayUsingComparator:^NSComparisonResult(EKReminder *x, EKReminder *y) {
             NSDate *p = [self due:x] ?: [NSDate distantFuture], *q = [self due:y] ?: [NSDate distantFuture]; return [p compare:q]; }];
@@ -286,7 +286,7 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
     _wall = [self grid:b.bounds item:CGSizeMake(162, 162) gap:2.75 page:NO]; [b addSubview:_wall];
 #ifndef SM_SHOT
     [PHPhotoLibrary requestAuthorization:^(PHAuthorizationStatus s) { dispatch_async(dispatch_get_main_queue(), ^{
-        if (s != PHAuthorizationStatusAuthorized) { self->_none.text = @"到 iPad 的「設定 › 隱私權 › 照片」允許 SoloMini"; return; }
+        if (s != PHAuthorizationStatusAuthorized) { self->_none.text = @"到 iPad 的「設定 › 隱私權 › 照片」允許 miniDuo"; return; }
         PHFetchOptions *o = [[PHFetchOptions alloc] init]; o.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:NO]];
         self->_all = [PHAsset fetchAssetsWithOptions:o]; self->_none.text = self->_all.count ? @"" : @"沒有照片"; [self->_wall reloadData];
     }); }];

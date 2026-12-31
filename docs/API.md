@@ -1,6 +1,6 @@
 # 伺服器格式
 
-SoloMini 用 `config.json` 的 `server` 當開頭去要資料。全部是 JSON，少哪個就少哪一塊，不會當掉。`server/demo_server.py` 是照這份寫的完整範例。
+miniDuo 用 `config.json` 的 `server` 當開頭去要資料。全部是 JSON，少哪個就少哪一塊，不會當掉。`server/demo_server.py` 是照這份寫的完整範例。
 
 ## 密碼（可以不做）
 
@@ -27,8 +27,8 @@ SoloMini 用 `config.json` 的 `server` 當開頭去要資料。全部是 JSON�
 
 ## 自己的網頁
 
-- 右緣 104 點是返回鍵和狀態環。網頁有 `<meta name="solomini">` 就由自己讓開；沒有的話 App 會加右邊界
-- App 裡打開時 `<html>` 會多一個 `solomini` class
+- 右緣 104 點是返回鍵和狀態環。網頁有 `<meta name="miniduo">` 就由自己讓開；沒有的話 App 會加右邊界
+- App 裡打開時 `<html>` 會多一個 `miniduo` class
 - 叫 iPad 播 Apple Music（iPad 要登入訂閱帳號）：
 
 ```js
@@ -39,7 +39,7 @@ webkit.messageHandlers.solo.postMessage({ ids: ["歌曲編號"], title: "歌名"
 
 ## 行程檔
 
-放在 iPad 的 `/var/mobile/Library/SoloMini/events.json`。有這個檔案時行事曆只能看，沒有就用 iPad 自己的行事曆，可以新增和修改。
+放在 iPad 的 `/var/mobile/Library/miniDuo/events.json`。有這個檔案時行事曆只能看，沒有就用 iPad 自己的行事曆，可以新增和修改。
 
 ```json
 { "at": 1767225600, "ev": [ { "t": "標題", "loc": "地點", "note": "", "cal": "行事曆名稱", "all": false, "s": 1767232800, "e": 1767236400, "col": 689407 } ] }
@@ -70,7 +70,7 @@ iPad 上的 Spotify App 負責出聲，伺服器負責查資料和下指令。�
 
 App 在 iPad 的 `127.0.0.1:8799` 等連線，只有從 USB 轉過來的連得到。每則訊息是一行 JSON，Mac 端程式沒有附在這裡。
 
-- 連上後 iPad 先送一行 `SoloMini`
+- 連上後 iPad 先送一行 `miniDuo`
 - Mac → iPad：`{"apps":[{"b":"軟體代號","n":"名稱","i":"PNG 的 base64","buttons":[{"t":"名稱","k":"按鍵說明","i":"圖示"}]}]}`，每個軟體最多 20 顆
 - Mac → iPad：`{"front":"目前軟體","running":["…"],"trusted":true}`；每 2 秒送 `{"ping":1}`，7 秒沒收到就當成拔線
 - iPad → Mac：`{"b":"軟體","go":1}` 切過去、`{"b":"軟體","press":0}` 按第幾顆

@@ -1,4 +1,4 @@
-# SoloMini
+# miniDuo
 
 Turn a jailbroken iPad mini 2 (iOS 12) into a desk console: a launcher with widgets, a control center, a second display for your Mac, and hooks for your own home server. It is a standalone app, not a SpringBoard tweak. Plain Objective‑C, no Xcode project, no dependencies. The interface is in Traditional Chinese.
 
@@ -16,10 +16,10 @@ Turn a jailbroken iPad mini 2 (iOS 12) into a desk console: a launcher with widg
 
 ## 先看這裡
 
-- **這是獨立的 App，不是 SpringBoard 外掛。** 它不會改 iPad 原本的主畫面，也不會注入系統。改 SpringBoard 的做法一出錯，整台的主畫面會跟著當掉；SoloMini 自己當掉，通常只會關掉它自己，回到原本的主畫面。
+- **這是獨立的 App，不是 SpringBoard 外掛。** 它不會改 iPad 原本的主畫面，也不會注入系統。改 SpringBoard 的做法一出錯，整台的主畫面會跟著當掉；miniDuo 自己當掉，通常只會關掉它自己，回到原本的主畫面。
 - **一定要越獄。** App 裝在 `/Applications`，用了系統私有介面和特殊權限，不能上架，也不能用一般簽名安裝。
 - **只在一台機器上跑過**：iPad mini 2（iPad4,4）、iOS 12.5.8、Chimera 越獄。版面寫死 1024×768 點，其他尺寸的 iPad 會跑版。
-- **建議裝 OpenSSH**，讓電腦直接操作 iPad：安裝和更新 App、換設定檔、看當機紀錄都不用碰 iPad。下面的安裝腳本就是靠它。平常使用 SoloMini 不需要開著。
+- **建議裝 OpenSSH**，讓電腦直接操作 iPad：安裝和更新 App、換設定檔、看當機紀錄都不用碰 iPad。下面的安裝腳本就是靠它。平常使用 miniDuo 不需要開著。
 - 越獄和改系統有風險，請先備份。
 
 ## 功能
@@ -53,13 +53,13 @@ SSH 要用特定金鑰就加 `SSH_KEY=~/.ssh/<金鑰>`。越獄後請馬上改�
 | `city`、`lat`、`lon` | 抓不到定位時，天氣用的地點 |
 | `pages` | 主畫面上要放的網頁：`title`、`path`、`glyph`（panel、remote、music、ball、chart、flag、cloud）、`color`；`stay` 設 `true` 就不會在閒置十分鐘後自動回主畫面 |
 
-之後要改，把新的檔案放到 iPad 的 `/var/mobile/Library/SoloMini/config.json`，重開 App 就生效，不用重新編譯。
+之後要改，把新的檔案放到 iPad 的 `/var/mobile/Library/miniDuo/config.json`，重開 App 就生效，不用重新編譯。
 
 ## 先用假資料試
 
 ```sh
 python3 server/demo_server.py                  # 只用 Python 標準函式庫
-python3 server/make_events.py > events.json    # 假的行程檔，傳到 iPad 的 /var/mobile/Library/SoloMini/events.json
+python3 server/make_events.py > events.json    # 假的行程檔，傳到 iPad 的 /var/mobile/Library/miniDuo/events.json
 ```
 
 - 要接自己的設備：照 [docs/API.md](docs/API.md) 的格式改 `demo_server.py`
@@ -75,4 +75,4 @@ python3 server/make_events.py > events.json    # 假的行程檔，傳到 iPad �
 
 程式碼 MIT。`LegacyDisplay/` 是 [opendisplay-legacy-ios](https://github.com/shuft/opendisplay-legacy-ios) 的連線核心，MIT，授權在該資料夾。`icons/` 的圖都是自己畫的，原稿在 `icons/src/`。
 
-天氣資料來自 [Open‑Meteo](https://open-meteo.com/)。SoloMini 跟 Apple、Spotify 和上面提到的其他專案沒有關係；截圖裡其他 App 的圖示屬於各自的公司，程式是在執行時從 iPad 讀出來的，沒有附在這裡。
+天氣資料來自 [Open‑Meteo](https://open-meteo.com/)。miniDuo 跟 Apple、Spotify 和上面提到的其他專案沒有關係；截圖裡其他 App 的圖示屬於各自的公司，程式是在執行時從 iPad 讀出來的，沒有附在這裡。

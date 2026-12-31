@@ -8,7 +8,7 @@ cd "${0:A:h}"
 SDK=${SDK:-$(xcrun --sdk iphoneos --show-sdk-path)}
 SSH=(ssh); SCP=(scp -q -r)
 [ -n "${SSH_KEY:-}" ] && { SSH+=(-i "$SSH_KEY"); SCP+=(-i "$SSH_KEY"); }
-APP_DIR="build/SoloMini.app"
+APP_DIR="build/miniDuo.app"
 
 [ -d "$SDK" ] || { echo "找不到 SDK: $SDK"; exit 1; }
 
@@ -85,8 +85,8 @@ static void drawIcon(const char *path, int px) {
 }
 
 int main() {
-    drawIcon("build/SoloMini.app/AppIcon76x76@2x.png", 152);
-    drawIcon("build/SoloMini.app/AppIcon60x60@2x.png", 120);
+    drawIcon("build/miniDuo.app/AppIcon76x76@2x.png", 152);
+    drawIcon("build/miniDuo.app/AppIcon60x60@2x.png", 120);
     return 0;
 }
 '''
@@ -99,8 +99,8 @@ with tempfile.TemporaryDirectory() as d:
 PY
 
 FW=(-framework Foundation -framework ImageIO -framework UIKit -framework CoreGraphics -framework QuartzCore -framework WebKit -framework MediaPlayer -framework CoreImage -framework AVKit -framework StoreKit -framework EventKit -framework EventKitUI -framework Photos -framework QuickLook -framework MobileCoreServices -framework AVFoundation -framework CoreMedia -framework Network -framework CoreLocation)
-clang -target arm64-apple-ios12.0 -isysroot "$SDK" -fobjc-arc -O2 -Wall ${=EXTRA:-} $FW -o "$APP_DIR/SoloMini" SoloMini.m LegacyDisplay/LDStreamReceiver.m   # 副螢幕的連線核心是 LegacyDisplay（MIT）
-codesign -f -s - --entitlements entitlements.plist "$APP_DIR/SoloMini"
+clang -target arm64-apple-ios12.0 -isysroot "$SDK" -fobjc-arc -O2 -Wall ${=EXTRA:-} $FW -o "$APP_DIR/miniDuo" miniDuo.m LegacyDisplay/LDStreamReceiver.m   # 副螢幕的連線核心是 LegacyDisplay（MIT）
+codesign -f -s - --entitlements entitlements.plist "$APP_DIR/miniDuo"
 
 echo "編譯完成：$APP_DIR"
 
@@ -108,12 +108,12 @@ if [ "${1:-}" = "--install" ]; then
     [ -n "${IPAD_HOST:-}" ] || { echo "error: 先設定 IPAD_HOST，例如 IPAD_HOST=root@192.0.2.20"; exit 1; }
     echo "部署到 $IPAD_HOST..."
     # 先整包傳到暫存區、確認執行檔完整，再一次換上去。少了執行檔的 App 會讓 iPad 主畫面一直當掉
-    SUM=$(md5 -q "$APP_DIR/SoloMini")
+    SUM=$(md5 -q "$APP_DIR/miniDuo")
     $SSH "$IPAD_HOST" "rm -rf /var/root/smnew; mkdir -p /var/root/smnew"
     $SCP "$APP_DIR" "$IPAD_HOST:/var/root/smnew/"
-    GOT=$($SSH "$IPAD_HOST" "cat /var/root/smnew/SoloMini.app/SoloMini" | md5 -q)
+    GOT=$($SSH "$IPAD_HOST" "cat /var/root/smnew/miniDuo.app/miniDuo" | md5 -q)
     [ "$SUM" = "$GOT" ] || { echo "error: 傳輸不完整，沒有更換 iPad 上的版本"; exit 1; }
-    D=/Applications/${APP_NAME:-SoloMini}.app
-    $SSH "$IPAD_HOST" "chmod 755 /var/root/smnew/SoloMini.app/SoloMini; killall SoloMini 2>/dev/null; rm -rf /var/root/smold; [ -d $D ] && mv $D /var/root/smold; mv /var/root/smnew/SoloMini.app $D && uicache -p $D; rm -rf /var/root/smold /var/root/smnew"
+    D=/Applications/${APP_NAME:-miniDuo}.app
+    $SSH "$IPAD_HOST" "chmod 755 /var/root/smnew/miniDuo.app/miniDuo; killall miniDuo 2>/dev/null; rm -rf /var/root/smold; [ -d $D ] && mv $D /var/root/smold; mv /var/root/smnew/miniDuo.app $D && uicache -p $D; rm -rf /var/root/smold /var/root/smnew"
     echo "安裝完成！"
 fi

@@ -5,9 +5,9 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh_TW</string>
 	<key>CFBundleDisplayName</key>
-	<string>SoloMini</string>
+	<string>miniDuo</string>
 	<key>CFBundleExecutable</key>
-	<string>SoloMini</string>
+	<string>miniDuo</string>
 	<key>CFBundleIcons</key>
 	<dict>
 		<key>CFBundlePrimaryIcon</key>
@@ -22,11 +22,11 @@
 		</dict>
 	</dict>
 	<key>CFBundleIdentifier</key>
-	<string>dev.solomini.app</string>
+	<string>dev.miniduo.app</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>SoloMini</string>
+	<string>miniDuo</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -40,15 +40,15 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>顯示你所在城市的天氣</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>在 SoloMini 裡看和新增行程</string>
+	<string>在 miniDuo 裡看和新增行程</string>
 	<key>NSRemindersUsageDescription</key>
-	<string>在 SoloMini 裡看、打勾和新增提醒事項</string>
+	<string>在 miniDuo 裡看、打勾和新增提醒事項</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>在 SoloMini 裡看照片</string>
+	<string>在 miniDuo 裡看照片</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>把拍的照片存起來</string>
 	<key>NSCameraUsageDescription</key>
-	<string>在 SoloMini 裡拍照</string>
+	<string>在 miniDuo 裡拍照</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>錄影時收音</string>
 	<key>NSContactsUsageDescription</key>
