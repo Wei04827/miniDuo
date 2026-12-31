@@ -10,9 +10,9 @@ static NSArray<NSDictionary *> *SMInstalled(void) {   // 這台 iPad 上看得�
     Class cls = NSClassFromString(@"LSApplicationWorkspace"); SEL a = NSSelectorFromString(@"defaultWorkspace"), b = NSSelectorFromString(@"allInstalledApplications");
     if (![cls respondsToSelector:a]) return @[];
     id ws = ((id (*)(id, SEL))objc_msgSend)(cls, a); if (![ws respondsToSelector:b]) return @[];
-    NSDictionary *zh = @{ @"com.apple.tips": @"提示", @"com.apple.podcasts": @"Podcast", @"com.apple.DocumentsApp": @"檔案", @"com.apple.mobilecal": @"行事曆", @"com.apple.Music": @"音樂", @"com.apple.Home": @"家庭", @"com.apple.reminders": @"提醒事項",
-        @"com.96641.28456": @"Chimera", @"com.apple.mobilemail": @"郵件", @"com.apple.mobilenotes": @"備忘錄", @"com.apple.MobileSMS": @"訊息", @"com.apple.Preferences": @"設定", @"com.apple.mobiletimer": @"時鐘", @"com.apple.mobileme.fmip1": @"尋找 iPhone",
-        @"com.ichitaso.powerselectorapp": @"電源選單", @"chaoge.ChargeLimiter": @"充電上限", @"com.apple.mobileslideshow": @"照片", @"org.opendisplay-legacy.receiver": @"副螢幕", @"com.apple.camera": @"相機" };
+    NSDictionary *zh = @{ @"com.apple.tips": L(@"提示"), @"com.apple.podcasts": @"Podcast", @"com.apple.DocumentsApp": L(@"檔案"), @"com.apple.mobilecal": L(@"行事曆"), @"com.apple.Music": L(@"音樂"), @"com.apple.Home": L(@"家庭"), @"com.apple.reminders": L(@"提醒事項"),
+        @"com.96641.28456": @"Chimera", @"com.apple.mobilemail": L(@"郵件"), @"com.apple.mobilenotes": L(@"備忘錄"), @"com.apple.MobileSMS": L(@"訊息"), @"com.apple.Preferences": L(@"設定"), @"com.apple.mobiletimer": L(@"時鐘"), @"com.apple.mobileme.fmip1": L(@"尋找 iPhone"),
+        @"com.ichitaso.powerselectorapp": L(@"電源選單"), @"chaoge.ChargeLimiter": L(@"充電上限"), @"com.apple.mobileslideshow": L(@"照片"), @"org.opendisplay-legacy.receiver": L(@"副螢幕"), @"com.apple.camera": L(@"相機") };
     NSSet *skip = [NSSet setWithArray:@[[NSBundle mainBundle].bundleIdentifier ?: @"", @"com.apple.webapp", @"com.apple.webapp1", @"com.apple.appleseed.FeedbackAssistant"]]; NSMutableArray *m = [NSMutableArray array];
     for (id p in ((id (*)(id, SEL))objc_msgSend)(ws, b)) {
         @try {
@@ -42,11 +42,11 @@ static NSArray<NSDictionary *> *SMInstalled(void) {   // 這台 iPad 上看得�
         _sc = [[UIScrollView alloc] initWithFrame:CGRectMake(0, 94, 900, 674)]; _sc.showsVerticalScrollIndicator = NO; [self addSubview:_sc];
         _pill = [[SMGlass alloc] initWithRadius:22 tint:RGBA(20, 20, 24, 0.36)]; _pill.plain = YES; _pill.frame = CGRectMake(53, 40, 821, 44); [self addSubview:_pill];
         _q = [[UITextField alloc] initWithFrame:CGRectMake(48, 0, 730, 44)]; _q.textColor = [UIColor whiteColor]; _q.tintColor = [UIColor whiteColor]; _q.font = [UIFont systemFontOfSize:18 weight:UIFontWeightMedium];
-        _q.autocorrectionType = UITextAutocorrectionTypeNo; _q.autocapitalizationType = UITextAutocapitalizationTypeNone; _q.returnKeyType = UIReturnKeyGo; _q.keyboardAppearance = UIKeyboardAppearanceDark; _q.delegate = self; _q.accessibilityLabel = @"搜尋 App";
+        _q.autocorrectionType = UITextAutocorrectionTypeNo; _q.autocapitalizationType = UITextAutocapitalizationTypeNone; _q.returnKeyType = UIReturnKeyGo; _q.keyboardAppearance = UIKeyboardAppearanceDark; _q.delegate = self; _q.accessibilityLabel = L(@"搜尋 App");
         [_q addTarget:self action:@selector(typed) forControlEvents:UIControlEventEditingChanged]; [_pill addSubview:_q];
-        _ph = SMLabel(18, UIFontWeightSemibold, 1); _ph.text = @"App 資料庫"; [_pill addSubview:_ph];
+        _ph = SMLabel(18, UIFontWeightSemibold, 1); _ph.text = L(@"App 資料庫"); [_pill addSubview:_ph];
         _mag = [[UIImageView alloc] initWithImage:SMGlyphImage(SMGlyphSearch, 20, [UIColor whiteColor])]; [_pill addSubview:_mag];
-        _cancel = [UIButton buttonWithType:UIButtonTypeSystem]; [_cancel setTitle:@"取消" forState:UIControlStateNormal]; _cancel.tintColor = [UIColor whiteColor]; _cancel.titleLabel.font = [UIFont systemFontOfSize:18 weight:UIFontWeightMedium];
+        _cancel = [UIButton buttonWithType:UIButtonTypeSystem]; [_cancel setTitle:L(@"取消") forState:UIControlStateNormal]; _cancel.tintColor = [UIColor whiteColor]; _cancel.titleLabel.font = [UIFont systemFontOfSize:18 weight:UIFontWeightMedium];
         _cancel.frame = CGRectMake(810, 40, 64, 44); _cancel.alpha = 0; [_cancel addTarget:self action:@selector(reset) forControlEvents:UIControlEventTouchUpInside]; [self addSubview:_cancel];
         _tableBox = [[UIView alloc] initWithFrame:CGRectMake(53, 96, 821, 672)]; _tableBox.alpha = 0; _tableBox.hidden = YES; [self addSubview:_tableBox];
         _table = SMTable(_tableBox.bounds, self); _table.contentInset = UIEdgeInsetsMake(0, 0, 410, 0); _table.keyboardDismissMode = UIScrollViewKeyboardDismissModeNone; [_tableBox addSubview:_table];
@@ -69,7 +69,7 @@ static NSArray<NSDictionary *> *SMInstalled(void) {   // 這台 iPad 上看得�
     NSDictionary *of = @{ @"com.apple.mobilecal": @1, @"com.apple.mobilenotes": @1, @"com.apple.reminders": @1, @"com.apple.DocumentsApp": @1, @"com.apple.mobilemail": @1, @"org.opendisplay-legacy.receiver": @1,
         @"com.apple.mobileslideshow": @2, @"com.apple.camera": @2, @"com.apple.Photo-Booth": @2, kSpotify: @3, @"com.apple.Music": @3, @"com.apple.podcasts": @3, @"ph.telegra.Telegraph": @4, @"com.apple.MobileSMS": @4,
         @"com.apple.news": @5, @"com.apple.mobilesafari": @5, @"com.apple.tips": @5, @"com.apple.Home": @0 };
-    NSArray *names = @[@"家裡", @"生產力", @"創意", @"影音與運動", @"社交", @"資訊與閱讀", @"工具程式", @"其他"]; NSMutableArray<NSMutableArray *> *b = [NSMutableArray array]; for (NSUInteger i = 0; i < names.count; i++) [b addObject:[NSMutableArray array]];
+    NSArray *names = @[L(@"家裡"), L(@"生產力"), L(@"創意"), L(@"影音與運動"), L(@"社交"), L(@"資訊與閱讀"), L(@"工具程式"), L(@"其他")]; NSMutableArray<NSMutableArray *> *b = [NSMutableArray array]; for (NSUInteger i = 0; i < names.count; i++) [b addObject:[NSMutableArray array]];
     NSSet *tool = [NSSet setWithArray:@[@"com.apple.Preferences", @"com.apple.AppStore", @"com.apple.mobiletimer", @"org.coolstar.SileoStore", @"chaoge.ChargeLimiter", @"io.tailscale.ipn.ios", @"com.96641.28456", @"com.ichitaso.powerselectorapp", @"com.apple.mobileme.fmip1"]];
     for (NSDictionary *it in _all) { NSNumber *n = it[@"hash"] ? @0 : of[it[@"id"]]; [b[n ? n.integerValue : [tool containsObject:it[@"id"] ?: @""] ? 6 : 7] addObject:it]; }
     // 建議：點最多次的，不夠就用常用的補
@@ -77,7 +77,7 @@ static NSArray<NSDictionary *> *SMInstalled(void) {   // 這台 iPad 上看得�
     NSArray *top = [_all sortedArrayUsingComparator:^(NSDictionary *x, NSDictionary *y) { NSInteger p = [use[SMKey(x)] integerValue] * 10 + ([base containsObject:SMKey(x)] ? 1 : 0), q = [use[SMKey(y)] integerValue] * 10 + ([base containsObject:SMKey(y)] ? 1 : 0); return p == q ? NSOrderedSame : p > q ? NSOrderedAscending : NSOrderedDescending; }];
     NSMutableArray *add = [NSMutableArray array]; for (NSDictionary *it in _all) if (it[@"date"] && ![it[@"id"] hasPrefix:@"com.apple."]) [add addObject:it];
     [add sortUsingComparator:^(NSDictionary *x, NSDictionary *y) { return [y[@"date"] compare:x[@"date"]]; }];
-    NSMutableArray *r = [NSMutableArray array]; [r addObject:@[@"建議", [top subarrayWithRange:NSMakeRange(0, MIN((NSUInteger)4, top.count))]]]; if (add.count) [r addObject:@[@"最近加入", add]];
+    NSMutableArray *r = [NSMutableArray array]; [r addObject:@[L(@"建議"), [top subarrayWithRange:NSMakeRange(0, MIN((NSUInteger)4, top.count))]]]; if (add.count) [r addObject:@[L(@"最近加入"), add]];
     for (NSUInteger i = 0; i < names.count; i++) if (b[i].count) [r addObject:@[names[i], b[i]]];
     return r;
 }
@@ -96,7 +96,7 @@ static NSArray<NSDictionary *> *SMInstalled(void) {   // 這台 iPad 上看得�
         BOOL more = its.count > 4;
         for (NSUInteger k = 0; k < MIN((NSUInteger)(more ? 3 : 4), its.count); k++) [g addSubview:[self app:its[k] size:62 label:NO at:CGPointMake(18 + (k % 2) * 80, 18 + (k / 2) * 80)]];
         if (more) {
-            SMPress *p = [[SMPress alloc] initWithFrame:CGRectMake(98, 98, 62, 62)]; p.tag = i; [p addTarget:self action:@selector(folder:) forControlEvents:UIControlEventTouchUpInside]; p.isAccessibilityElement = YES; p.accessibilityLabel = [NSString stringWithFormat:@"打開%@", _cats[i][0]];
+            SMPress *p = [[SMPress alloc] initWithFrame:CGRectMake(98, 98, 62, 62)]; p.tag = i; [p addTarget:self action:@selector(folder:) forControlEvents:UIControlEventTouchUpInside]; p.isAccessibilityElement = YES; p.accessibilityLabel = [NSString stringWithFormat:L(@"打開%@"), _cats[i][0]];
             for (NSUInteger k = 3; k < MIN((NSUInteger)7, its.count); k++) { SMAppView *v = [self app:its[k] size:27 label:NO at:CGPointMake(((k - 3) % 2) * 35, ((k - 3) / 2) * 35)]; v.userInteractionEnabled = NO; v.isAccessibilityElement = NO; [p addSubview:v]; }
             [g addSubview:p];
         }
@@ -119,7 +119,7 @@ static NSArray<NSDictionary *> *SMInstalled(void) {   // 這台 iPad 上看得�
 - (void)openFolder:(NSInteger)i {
     if (_over || i >= (NSInteger)_cats.count) return;
     NSArray *its = _cats[i][1]; NSUInteger rows = (its.count + 3) / 4; CGFloat w = 480, h = MIN(560, 34 + rows * 112), y = (768 - h) / 2 + 18;
-    _over = [[UIView alloc] initWithFrame:self.bounds]; UIButton *bg = [UIButton buttonWithType:UIButtonTypeCustom]; bg.frame = _over.bounds; bg.backgroundColor = [UIColor colorWithWhite:0 alpha:0.45]; bg.accessibilityLabel = @"關閉"; [bg addTarget:self action:@selector(reset) forControlEvents:UIControlEventTouchUpInside]; [_over addSubview:bg];
+    _over = [[UIView alloc] initWithFrame:self.bounds]; UIButton *bg = [UIButton buttonWithType:UIButtonTypeCustom]; bg.frame = _over.bounds; bg.backgroundColor = [UIColor colorWithWhite:0 alpha:0.45]; bg.accessibilityLabel = L(@"關閉視窗"); [bg addTarget:self action:@selector(reset) forControlEvents:UIControlEventTouchUpInside]; [_over addSubview:bg];
     UILabel *t = SMLabel(30, UIFontWeightBold, 1); t.text = _cats[i][0]; t.textAlignment = NSTextAlignmentCenter; t.frame = CGRectMake(463.5 - w / 2, y - 56, w, 40); [_over addSubview:t];
     SMGlass *g = [[SMGlass alloc] initWithRadius:34 tint:RGBA(50, 50, 58, 0.55)]; g.frame = CGRectMake(463.5 - w / 2, y, w, h); [_over addSubview:g];
     UIScrollView *s = [[UIScrollView alloc] initWithFrame:g.bounds]; s.contentSize = CGSizeMake(w, 34 + rows * 112); s.showsVerticalScrollIndicator = NO; [g addSubview:s];

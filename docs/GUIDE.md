@@ -67,4 +67,7 @@
 
 `EXTRA=-DSM_SHOT ./build_and_install.sh --install` 會編出測試版，打開後自己走過幾頁，把截圖存到 iPad 的 `/tmp/miniduo_*.png`。它不會按任何控制，也不會存排版。看完記得裝回一般版本。
 
+- 先在 iPad 建 `/tmp/miniduo_lang`，內容寫 `en`，第二次打開起就是英文，不用改 iPad 的系統語言；刪掉檔案再開兩次就恢復
+- 建 `/tmp/miniduo_more` 會改走其他頁面（控制中心、App 資料庫、設定、每一種小工具），看字有沒有超出去
+
 截圖可能拍到自己的行事曆、提醒事項和照片，公開之前先換成假資料。

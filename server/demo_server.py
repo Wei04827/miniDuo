@@ -2,6 +2,7 @@
 """miniDuo 的範例伺服器：全部是假資料，只用 Python 標準函式庫。
   python3 server/demo_server.py                 # 埠 8787
   python3 server/demo_server.py --key 1234      # 要密碼（App 會跳出輸入框，之後用 cookie 記住）
+  python3 server/demo_server.py --lang en       # sample data in English
 接自己的設備時，把 handle_get／handle_post 裡的假資料換成真的就好。格式見 docs/API.md。"""
 import argparse, hmac, json, secrets, struct, time, zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -12,6 +13,22 @@ SONGS = [("Paper Lanterns", "Demo Trio", (232, 112, 84), (92, 40, 110)), ("Slow 
          ("Night Market", "Sample Quartet", (236, 176, 70), (150, 44, 60)), ("Green Room", "Demo Trio", (96, 176, 120), (20, 70, 80))]
 CARDS = [("平面", "留白海報：一個圓就撐起整張"), ("動態", "圓形遮罩轉場：前後畫面共用同一個中心"), ("攝影", "側光靜物：只留一條亮邊"),
          ("剪輯", "形狀剪接：圓盤接到車輪"), ("平面", "雙色套印：錯位當成紋理"), ("手作", "紙雕燈罩：影子也是設計")]
+
+EN = {   # --lang en 用；分類（平面、動態…）不用翻，App 會自己換
+    "留白海報：一個圓就撐起整張": "White-space poster: one circle carries the page", "圓形遮罩轉場：前後畫面共用同一個中心": "Circle wipe: both shots share one center",
+    "側光靜物：只留一條亮邊": "Side-lit still life: a single bright edge", "形狀剪接：圓盤接到車輪": "Shape match cut: from plate to wheel",
+    "雙色套印：錯位當成紋理": "Two-color print: misprint as texture", "紙雕燈罩：影子也是設計": "Paper-cut lamp: the shadow is the design",
+    "範例面板": "Sample Panel", "時間": "Time", "音量": "Volume", "小聲": "Quieter", "大聲": "Louder", "檯燈": "Lamp", "切換": "Toggle", "'開':'關'": "'On':'Off'", "連不到": "Offline",
+    "先在主畫面輸入面板密碼": "Enter the panel password on the home screen first", "客廳": "Living room", "範例甲": "Index A", "範例乙": "Index B", "範例丙": "Index C",
+    "這是範例標題，換成自己的新聞來源": "Sample headline. Use your own news source", "每五分鐘更新一次，最多顯示三則": "Updates every five minutes, up to three", "格式寫在 docs/API.md": "The format is in docs/API.md",
+    "已開機 12 天": "Up 12 days", "伺服器": "Server", "備用機": "Phone", "充電中": "Charging", "使用電池": "On battery", "開著": "On", "服務甲": "Service A", "服務乙": "Service B",
+    "## 好在哪": "## Why it works", "主體只有一個，視線不會跑掉": "One subject, so the eye stays put", "顏色兩種，對比夠大": "Two colors with strong contrast", "## 可以用在": "## Use it for", "片頭、封面": "Titles, covers",
+    "範例伺服器沒有接音樂服務": "The sample server has no music service", "沒有這個情境": "No such scene", "vol 要是 0–100": "vol must be 0–100", '"device": "範例"': '"device": "Demo"', 'lang="zh-Hant"': 'lang="en"'}
+
+
+def english(s):
+    for k in sorted(EN, key=len, reverse=True): s = s.replace(k, EN[k])
+    return s
 
 
 def png(w, h, f):
@@ -62,11 +79,12 @@ tick();setInterval(tick,1000);api('/api/ctl');
 
 
 class Handler(BaseHTTPRequestHandler):
-    key, token = None, secrets.token_urlsafe(24)
+    en, key, token = False, None, secrets.token_urlsafe(24)
     protocol_version = "HTTP/1.1"
 
     def send(self, code, body, kind="application/json; charset=utf-8", head=()):
-        d = body if isinstance(body, bytes) else (body if isinstance(body, str) else json.dumps(body, ensure_ascii=False)).encode()
+        t = body if isinstance(body, (bytes, str)) else json.dumps(body, ensure_ascii=False)
+        d = t if isinstance(t, bytes) else (english(t) if self.en else t).encode()
         self.send_response(code)
         for k, v in [("Content-Type", kind), ("Content-Length", str(len(d))), ("Cache-Control", "no-store"), *head]:
             self.send_header(k, v)
@@ -174,7 +192,8 @@ if __name__ == "__main__":
     a.add_argument("--port", type=int, default=8787)
     a.add_argument("--host", default="0.0.0.0", help="只給本機用就寫 127.0.0.1")
     a.add_argument("--key", help="面板密碼；不寫就不用密碼")
+    a.add_argument("--lang", choices=["zh", "en"], default="zh", help="sample data language")
     a = a.parse_args()
-    Handler.key = a.key
+    Handler.key, Handler.en = a.key, a.lang == "en"
     print(f"範例伺服器在 http://{a.host}:{a.port}（假資料）")
     Server((a.host, a.port), Handler).serve_forever()

@@ -1,0 +1,9 @@
+"NSLocationWhenInUseUsageDescription" = "顯示你所在城市的天氣";
+"NSCalendarsUsageDescription" = "在 miniDuo 裡看和新增行程";
+"NSRemindersUsageDescription" = "在 miniDuo 裡看、打勾和新增提醒事項";
+"NSPhotoLibraryUsageDescription" = "在 miniDuo 裡看照片";
+"NSPhotoLibraryAddUsageDescription" = "把拍的照片存起來";
+"NSCameraUsageDescription" = "在 miniDuo 裡拍照";
+"NSMicrophoneUsageDescription" = "錄影時收音";
+"NSContactsUsageDescription" = "行程邀請對象用";
+"NSAppleMusicUsageDescription" = "用來在這台 iPad 播放點的歌";

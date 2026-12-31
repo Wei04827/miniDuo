@@ -5,21 +5,21 @@ static EKEventStore *SMStore(void) { static EKEventStore *s; static dispatch_onc
 
 static NSArray<NSDictionary *> *SMKinds(void) {   // 圖庫的順序；only 是整個畫面只有一個的
     return @[
-        @{ @"k": @"batt",  @"n": @"電池",     @"z": @[@1, @2],     @"d": @"查看 iPad 的電量和充電狀態。", @"app": @"icon_charge" },
-        @{ @"k": @"wx",    @"n": @"天氣",     @"z": @[@1, @2, @3], @"d": @"查看目前天氣和未來的預報。" },
-        @{ @"k": @"cal",   @"n": @"行事曆",   @"z": @[@1, @2, @3], @"d": @"查看接下來的行程。", @"app": @"com.apple.mobilecal" },
-        @{ @"k": @"month", @"n": @"月曆",     @"z": @[@1, @3],     @"d": @"查看這個月，大尺寸會畫出行程。", @"app": @"com.apple.mobilecal" },
-        @{ @"k": @"todo",  @"n": @"提醒事項", @"z": @[@1, @2],     @"d": @"查看還沒做完的提醒事項。", @"app": @"com.apple.reminders" },
-        @{ @"k": @"pic",   @"n": @"照片",     @"z": @[@1, @2, @3], @"d": @"顯示照片圖庫裡的照片。", @"app": @"com.apple.mobileslideshow" },
-        @{ @"k": @"inspo", @"n": @"靈感庫",   @"z": @[@1, @2],     @"d": @"輪流顯示你存的靈感，點一下看全部。", @"app": @"draw" },
-        @{ @"k": @"usage", @"n": @"用量",     @"z": @[@1, @2],     @"d": @"查看各家 AI 的額度用了多少。", @"app": @"draw" },
-        @{ @"k": @"days",  @"n": @"日期倒數", @"z": @[@1, @2],     @"d": @"重要日子還有幾天，點一下可以新增和修改。", @"app": @"draw" },
-        @{ @"k": @"dev",   @"n": @"設備狀態", @"z": @[@1, @2],     @"d": @"查看 iPad 和家裡設備的電量、連線。", @"app": @"draw" },
-        @{ @"k": @"rain",  @"n": @"降雨與空氣", @"z": @[@1, @2],   @"d": @"查看接下來幾小時會不會下雨，還有空氣品質。", @"app": @"draw" },
-        @{ @"k": @"clock", @"n": @"時鐘",     @"z": @[@1],         @"d": @"查看現在的時間。", @"app": @"com.apple.mobiletimer" },
-        @{ @"k": @"music", @"n": @"正在播放", @"z": @[@2], @"only": @YES, @"d": @"控制家裡和 iPad 的音樂。", @"app": @"com.apple.Music" },
-        @{ @"k": @"today", @"n": @"今日",     @"z": @[@2], @"only": @YES, @"d": @"查看股市指數和新聞標題。", @"app": @"icon_panel" },
-        @{ @"k": @"home",  @"n": @"家",       @"z": @[@2], @"only": @YES, @"d": @"切換情境、檯燈和螢幕亮度。", @"app": @"com.apple.Home" } ];
+        @{ @"k": @"batt",  @"n": L(@"電池"),     @"z": @[@1, @2],     @"d": L(@"查看 iPad 的電量和充電狀態。"), @"app": @"icon_charge" },
+        @{ @"k": @"wx",    @"n": L(@"天氣"),     @"z": @[@1, @2, @3], @"d": L(@"查看目前天氣和未來的預報。") },
+        @{ @"k": @"cal",   @"n": L(@"行事曆"),   @"z": @[@1, @2, @3], @"d": L(@"查看接下來的行程。"), @"app": @"com.apple.mobilecal" },
+        @{ @"k": @"month", @"n": L(@"月曆"),     @"z": @[@1, @3],     @"d": L(@"查看這個月，大尺寸會畫出行程。"), @"app": @"com.apple.mobilecal" },
+        @{ @"k": @"todo",  @"n": L(@"提醒事項"), @"z": @[@1, @2],     @"d": L(@"查看還沒做完的提醒事項。"), @"app": @"com.apple.reminders" },
+        @{ @"k": @"pic",   @"n": L(@"照片"),     @"z": @[@1, @2, @3], @"d": L(@"顯示照片圖庫裡的照片。"), @"app": @"com.apple.mobileslideshow" },
+        @{ @"k": @"inspo", @"n": L(@"靈感庫"),   @"z": @[@1, @2],     @"d": L(@"輪流顯示你存的靈感，點一下看全部。"), @"app": @"draw" },
+        @{ @"k": @"usage", @"n": L(@"用量"),     @"z": @[@1, @2],     @"d": L(@"查看各家 AI 的額度用了多少。"), @"app": @"draw" },
+        @{ @"k": @"days",  @"n": L(@"日期倒數"), @"z": @[@1, @2],     @"d": L(@"重要日子還有幾天，點一下可以新增和修改。"), @"app": @"draw" },
+        @{ @"k": @"dev",   @"n": L(@"設備狀態"), @"z": @[@1, @2],     @"d": L(@"查看 iPad 和家裡設備的電量、連線。"), @"app": @"draw" },
+        @{ @"k": @"rain",  @"n": L(@"降雨與空氣"), @"z": @[@1, @2],   @"d": L(@"查看接下來幾小時會不會下雨，還有空氣品質。"), @"app": @"draw" },
+        @{ @"k": @"clock", @"n": L(@"時鐘"),     @"z": @[@1],         @"d": L(@"查看現在的時間。"), @"app": @"com.apple.mobiletimer" },
+        @{ @"k": @"music", @"n": L(@"正在播放"), @"z": @[@2], @"only": @YES, @"d": L(@"控制家裡和 iPad 的音樂。"), @"app": @"com.apple.Music" },
+        @{ @"k": @"today", @"n": L(@"今日"),     @"z": @[@2], @"only": @YES, @"d": L(@"查看股市指數和新聞標題。"), @"app": @"icon_panel" },
+        @{ @"k": @"home",  @"n": L(@"家"),       @"z": @[@2], @"only": @YES, @"d": L(@"切換情境、檯燈和螢幕亮度。"), @"app": @"com.apple.Home" } ];
 }
 static NSDictionary *SMKind(NSString *k) { for (NSDictionary *d in SMKinds()) if ([d[@"k"] isEqual:k]) return d; return nil; }
 
@@ -27,7 +27,7 @@ static NSDictionary *SMKind(NSString *k) { for (NSDictionary *d in SMKinds()) if
 @interface SMDial : UIView
 - (void)tick;
 @end
-@implementation SMDial { CAShapeLayer *_h, *_m, *_s; BOOL _day; NSInteger _at; }
+@implementation SMDial { CAShapeLayer *_h, *_m, *_s; NSString *_city; BOOL _day; NSInteger _at; }
 - (instancetype)initWithFrame:(CGRect)f {
     if ((self = [super initWithFrame:f])) {
         self.backgroundColor = [UIColor clearColor]; _at = -1; _day = YES; CGFloat R = f.size.width / 2;
@@ -47,12 +47,12 @@ static NSDictionary *SMKind(NSString *k) { for (NSDictionary *d in SMKinds()) if
     [(_day ? [UIColor whiteColor] : RGB(44, 44, 46)) setFill]; [[UIBezierPath bezierPathWithOvalInRect:self.bounds] fill];
     NSDictionary *a = @{ NSFontAttributeName: [UIFont systemFontOfSize:R * 0.235 weight:UIFontWeightMedium], NSForegroundColorAttributeName: ink }, *b = @{ NSFontAttributeName: [UIFont systemFontOfSize:R * 0.15 weight:UIFontWeightMedium], NSForegroundColorAttributeName: [ink colorWithAlphaComponent:0.55] };
     for (int i = 1; i <= 12; i++) { NSString *n = [NSString stringWithFormat:@"%d", i]; CGSize s = [n sizeWithAttributes:a]; CGFloat g = i * M_PI / 6 - M_PI_2; [n drawAtPoint:CGPointMake(R + cos(g) * R * 0.80 - s.width / 2, R + sin(g) * R * 0.80 - s.height / 2) withAttributes:a]; }
-    CGSize s = [@"台北" sizeWithAttributes:b]; [@"台北" drawAtPoint:CGPointMake(R - s.width / 2, R * 0.52) withAttributes:b];
+    CGSize s = [gCity sizeWithAttributes:b]; if (s.width < R) [gCity drawAtPoint:CGPointMake(R - s.width / 2, R * 0.52) withAttributes:b];
 }
 - (void)tick {
     NSDateComponents *d = [[NSCalendar currentCalendar] components:NSCalendarUnitHour | NSCalendarUnitMinute | NSCalendarUnitSecond fromDate:[NSDate date]]; BOOL day = d.hour >= 6 && d.hour < 18;
     [CATransaction begin]; [CATransaction setDisableActions:YES];
-    if (_at < 0 || day != _day) { _day = day; _at = 0; UIColor *k = day ? [UIColor blackColor] : [UIColor whiteColor]; _h.fillColor = _m.fillColor = k.CGColor; [self setNeedsDisplay]; }
+    if (_at < 0 || day != _day || ![_city isEqual:gCity]) { _city = gCity; _day = day; _at = 0; UIColor *k = day ? [UIColor blackColor] : [UIColor whiteColor]; _h.fillColor = _m.fillColor = k.CGColor; [self setNeedsDisplay]; }
     _h.transform = CATransform3DMakeRotation((d.hour % 12 + d.minute / 60.0) * M_PI / 6, 0, 0, 1); _m.transform = CATransform3DMakeRotation((d.minute + d.second / 60.0) * M_PI / 30, 0, 0, 1); _s.transform = CATransform3DMakeRotation(d.second * M_PI / 30, 0, 0, 1);
     [CATransaction commit];
 }
@@ -148,7 +148,7 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
     else if ([_kind isEqual:@"inspo"]) [self inspo];
     else if ([_kind isEqual:@"usage"]) { __weak SMWidget *w = self; SMDeskJSON(@"/api/usage", @"usage.json", ^(NSInteger c, NSDictionary *j) { [w usage:j code:c]; }); }
     else if ([_kind isEqual:@"cal"] || [_kind isEqual:@"month"]) {
-        if (!SMFeed() && !SMEKOK()) { [self say:@"到「設定 › 隱私權 › 行事曆」允許 miniDuo"]; return; }
+        if (!SMFeed() && !SMEKOK()) { [self say:L(@"到「設定 › 隱私權 › 行事曆」允許 miniDuo")]; return; }
         [self clear]; if ([_kind isEqual:@"cal"]) { if (_size == SMSizeL) [self agenda]; else [self upNext]; } else if (_size == SMSizeL) [self bigMonth]; else [self smallMonth];
     }
 }
@@ -174,7 +174,7 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
 - (void)batt {
     UIDevice *d = [UIDevice currentDevice]; NSInteger lv = lround(MAX(0, d.batteryLevel) * 100); BOOL ch = d.batteryState == UIDeviceBatteryStateCharging || d.batteryState == UIDeviceBatteryStateFull;
     if (_lv == lv * 2 + ch) return;
-    _lv = lv * 2 + ch; [self clear]; self.accessibilityLabel = [NSString stringWithFormat:@"電池，iPad %ld%%%@", (long)lv, ch ? @"，充電中" : @""];
+    _lv = lv * 2 + ch; [self clear]; self.accessibilityLabel = [NSString stringWithFormat:L(@"電池，iPad %ld%%%@"), (long)lv, ch ? L(@"，充電中") : @""];
     if (_size == SMSizeS) { for (int i = 0; i < 4; i++) [self ring:CGPointMake(50 + (i % 2) * 78, 50 + (i / 2) * 78) radius:28 width:6.5 level:i ? -1 : lv charging:ch]; return; }
     for (int i = 0; i < 4; i++) [self ring:CGPointMake(55 + i * 89.3, 72) radius:32 width:7.5 level:i ? -1 : lv charging:ch];
     [self put:[NSString stringWithFormat:@"%ld%%", (long)lv] size:22 weight:UIFontWeightRegular color:[self ink] frame:CGRectMake(10, 124, 90, 28)].textAlignment = NSTextAlignmentCenter;
@@ -183,9 +183,9 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
 // 天氣：小＝現在；中＝加六小時；大＝再加五天
 - (double)n:(id)a at:(NSUInteger)i { return [a isKindOfClass:[NSArray class]] && i < [a count] && [a[i] isKindOfClass:[NSNumber class]] ? [a[i] doubleValue] : 0; }
 - (void)weather {
-    NSDictionary *c = _wx[@"current"], *d = _wx[@"daily"], *h = _wx[@"hourly"]; if (![c[@"temperature_2m"] isKindOfClass:[NSNumber class]]) { [self say:gWxBad ? @"天氣讀不到\n會自動再試" : @"讀取天氣"]; return; }
+    NSDictionary *c = _wx[@"current"], *d = _wx[@"daily"], *h = _wx[@"hourly"]; if (![c[@"temperature_2m"] isKindOfClass:[NSNumber class]]) { [self say:gWxBad ? L(@"天氣讀不到\n會自動再試") : L(@"讀取天氣")]; return; }
     int code = [c[@"weather_code"] intValue]; BOOL day = [c[@"is_day"] intValue] != 0; NSArray *sky = SMWxSky(code, day); [self clear]; [self top:sky[0] bottom:sky[1]];
-    UIColor *w = [UIColor whiteColor]; NSString *hl = [NSString stringWithFormat:@"最高 %ld° 最低 %ld°", lround([self n:d[@"temperature_2m_max"] at:0]), lround([self n:d[@"temperature_2m_min"] at:0])];
+    UIColor *w = [UIColor whiteColor]; NSString *hl = [NSString stringWithFormat:L(@"最高 %ld° 最低 %ld°"), lround([self n:d[@"temperature_2m_max"] at:0]), lround([self n:d[@"temperature_2m_min"] at:0])];
     [self put:gCity size:16 weight:UIFontWeightSemibold color:w frame:CGRectMake(16, 14, 150, 20)];
     [self put:[NSString stringWithFormat:@"%ld°", lround([c[@"temperature_2m"] doubleValue])] size:44 weight:UIFontWeightLight color:w frame:CGRectMake(15, 32, 150, 52)];
     if (_size == SMSizeS) {
@@ -197,13 +197,13 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
     NSArray *t = h[@"time"];
     for (int i = 0; i < 6; i++) {
         CGFloat x = 10 + i * 59.6; NSString *q = [t isKindOfClass:[NSArray class]] && i < (int)t.count ? t[i] : @""; int hr = q.length > 12 ? [[q substringWithRange:NSMakeRange(11, 2)] intValue] : 0;
-        [self put:i ? [NSString stringWithFormat:@"%@%d時", hr < 12 ? @"上午" : @"下午", hr % 12 ?: 12] : @"現在" size:11.5 weight:UIFontWeightSemibold color:WHITE(0.65) frame:CGRectMake(x, 92, 59.6, 15)].textAlignment = NSTextAlignmentCenter;
+        [self put:i ? [NSString stringWithFormat:L(@"%@%d時"), hr < 12 ? L(@"上午") : L(@"下午"), hr % 12 ?: 12] : L(@"現在") size:11.5 weight:UIFontWeightSemibold color:WHITE(0.65) frame:CGRectMake(x, 92, 59.6, 15)].textAlignment = NSTextAlignmentCenter;
         [self image:SMWxIcon((int)[self n:h[@"weather_code"] at:i], [self n:h[@"is_day"] at:i] != 0, 24) at:CGRectMake(x + 17.8, 112, 24, 24)];
         [self put:[NSString stringWithFormat:@"%ld°", lround([self n:h[@"temperature_2m"] at:i])] size:16 weight:UIFontWeightSemibold color:w frame:CGRectMake(x + 2, 142, 59.6, 20)].textAlignment = NSTextAlignmentCenter;
     }
     if (_size != SMSizeL) return;
     double lo = 99, hi = -99; for (int i = 1; i < 6; i++) { lo = MIN(lo, [self n:d[@"temperature_2m_min"] at:i]); hi = MAX(hi, [self n:d[@"temperature_2m_max"] at:i]); }
-    NSArray *wd = @[@"週日", @"週一", @"週二", @"週三", @"週四", @"週五", @"週六"]; NSInteger today = [[NSCalendar currentCalendar] component:NSCalendarUnitWeekday fromDate:[NSDate date]] - 1;
+    NSArray *wd = @[L(@"週日"), L(@"週一"), L(@"週二"), L(@"週三"), L(@"週四"), L(@"週五"), L(@"週六")]; NSInteger today = [[NSCalendar currentCalendar] component:NSCalendarUnitWeekday fromDate:[NSDate date]] - 1;
     for (int i = 1; i < 6; i++) {
         CGFloat y = 180 + (i - 1) * 43; [self bar:CGRectMake(16, y - 3, 346, 0.5) color:WHITE(0.25)]; double a = [self n:d[@"temperature_2m_min"] at:i], b = [self n:d[@"temperature_2m_max"] at:i], sp = MAX(1, hi - lo);
         [self put:wd[(today + i) % 7] size:16 weight:UIFontWeightSemibold color:w frame:CGRectMake(16, y + 7, 60, 22)]; [self image:SMWxIcon((int)[self n:d[@"weather_code"] at:i], YES, 24) at:CGRectMake(88, y + 6, 24, 24)];
@@ -214,7 +214,7 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
 
 // 行事曆
 - (NSDate *)day:(NSDate *)d add:(NSInteger)n { return [[NSCalendar currentCalendar] dateByAddingUnit:NSCalendarUnitDay value:n toDate:d options:0]; }
-- (NSString *)fmt:(NSString *)f of:(NSDate *)d { NSDateFormatter *x = [[NSDateFormatter alloc] init]; x.locale = [NSLocale localeWithLocaleIdentifier:@"zh_TW"]; x.dateFormat = f; return [x stringFromDate:d]; }
+- (NSString *)fmt:(NSString *)f of:(NSDate *)d { NSDateFormatter *x = [[NSDateFormatter alloc] init]; x.locale = SMLocale(); x.dateFormat = f; return [x stringFromDate:d]; }
 - (NSArray<SMEv *> *)on:(NSDate *)d {   // 那一天還沒結束的
     NSDate *n = [NSDate date], *a = [[NSCalendar currentCalendar] startOfDayForDate:d]; NSMutableArray *m = [NSMutableArray array];
     for (SMEv *e in SMEvents(SMStore(), a, [self day:a add:1])) if ([e.end compare:n] == NSOrderedDescending) [m addObject:e];
@@ -223,40 +223,40 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
 - (void)row:(SMEv *)e x:(CGFloat)x y:(CGFloat)y w:(CGFloat)w {
     [self bar:CGRectMake(x, y + 1, 4, 30) color:e.color];
     [self put:e.title size:13.5 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(x + 10, y, w - 10, 17)];
-    [self put:e.all || [e.end timeIntervalSinceDate:e.start] >= 86400 ? @"整天" : [NSString stringWithFormat:@"%@ – %@", [self fmt:@"HH:mm" of:e.start], [self fmt:@"HH:mm" of:e.end]] size:12 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(x + 10, y + 16, w - 10, 16)];
+    [self put:e.all || [e.end timeIntervalSinceDate:e.start] >= 86400 ? L(@"整天") : [NSString stringWithFormat:@"%@ – %@", [self fmt:@"HH:mm" of:e.start], [self fmt:@"HH:mm" of:e.end]] size:12 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(x + 10, y + 16, w - 10, 16)];
 }
 - (void)upNext {   // 左邊今天，中尺寸右邊是之後第一個有行程的日子
     NSDate *now = [NSDate date]; NSArray<SMEv *> *t = [self on:now];
     [self put:[self fmt:@"EEEE" of:now] size:13 weight:UIFontWeightSemibold color:[self red] frame:CGRectMake(16, 14, 146, 17)]; [self put:[self fmt:@"d" of:now] size:36 weight:UIFontWeightRegular color:[self ink] frame:CGRectMake(15, 28, 146, 44)];
-    if (!t.count) [self put:@"今天沒有其他行程" size:13 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(16, 84, 150, 18)];
+    if (!t.count) [self put:L(@"今天沒有其他行程") size:13 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(16, 84, 150, 18)];
     NSUInteger most = t.count > 2 ? 2 : t.count; for (NSUInteger i = 0; i < most; i++) [self row:t[i] x:16 y:80 + i * 37 w:148];
-    if (t.count > 2) [self put:[NSString stringWithFormat:@"還有 %lu 個", (unsigned long)t.count - 2] size:11 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(16, 154, 148, 14)];
+    if (t.count > 2) [self put:[NSString stringWithFormat:L(@"還有 %lu 個"), (unsigned long)t.count - 2] size:11 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(16, 154, 148, 14)];
     if (_size != SMSizeM) return;
     CGFloat y = 16; NSInteger seen = 0;
     for (NSInteger k = 1; k <= 30 && y < 140; k++) {
         NSDate *d = [self day:now add:k]; NSArray<SMEv *> *e = [self on:d]; if (!e.count) continue;
         if (seen++ && y > 104) break;
-        [self put:k == 1 ? [self fmt:@"'明天' M月d日" of:d] : [self fmt:@"EEEE M月d日" of:d] size:12 weight:UIFontWeightSemibold color:[self sub] frame:CGRectMake(196, y, 166, 15)]; y += 19;
+        [self put:k == 1 ? [self fmt:L(@"'明天' M月d日") of:d] : [self fmt:L(@"EEEE M月d日") of:d] size:12 weight:UIFontWeightSemibold color:[self sub] frame:CGRectMake(196, y, 166, 15)]; y += 19;
         for (SMEv *v in e) { if (y > 134) break; [self row:v x:196 y:y w:166]; y += 36; }
         y += 3;
     }
-    if (!seen) [self put:@"三十天內沒有行程" size:13 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(196, 16, 166, 18)];
+    if (!seen) [self put:L(@"三十天內沒有行程") size:13 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(196, 16, 166, 18)];
 }
 - (void)agenda {
     NSDate *now = [NSDate date]; [self put:[self fmt:@"EEEE" of:now] size:13 weight:UIFontWeightSemibold color:[self red] frame:CGRectMake(18, 14, 200, 17)]; [self put:[self fmt:@"d" of:now] size:36 weight:UIFontWeightRegular color:[self ink] frame:CGRectMake(17, 28, 200, 44)];
     CGFloat y = 82; NSInteger seen = 0;
     for (NSInteger k = 0; k <= 30 && y < 340; k++) {
         NSDate *d = [self day:now add:k]; NSArray<SMEv *> *e = [self on:d]; if (!e.count) continue;
-        [self bar:CGRectMake(18, y - 5, 342, 0.5) color:[self line]]; [self put:k == 0 ? @"今天" : k == 1 ? [self fmt:@"'明天' M月d日" of:d] : [self fmt:@"EEEE M月d日" of:d] size:12 weight:UIFontWeightSemibold color:[self sub] frame:CGRectMake(18, y, 342, 15)]; y += 20; seen++;
+        [self bar:CGRectMake(18, y - 5, 342, 0.5) color:[self line]]; [self put:k == 0 ? L(@"今天") : k == 1 ? [self fmt:L(@"'明天' M月d日") of:d] : [self fmt:L(@"EEEE M月d日") of:d] size:12 weight:UIFontWeightSemibold color:[self sub] frame:CGRectMake(18, y, 342, 15)]; y += 20; seen++;
         for (SMEv *v in e) { if (y > 358) break; [self row:v x:18 y:y w:342]; y += 38; }
         y += 6;
     }
-    if (!seen) [self put:@"三十天內沒有行程" size:15 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(18, 86, 340, 20)];
+    if (!seen) [self put:L(@"三十天內沒有行程") size:15 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(18, 86, 340, 20)];
 }
 - (void)smallMonth {
     NSCalendar *c = [NSCalendar currentCalendar]; NSDate *today = [NSDate date]; NSDate *first = [c dateFromComponents:[c components:NSCalendarUnitYear | NSCalendarUnitMonth fromDate:today]]; NSInteger lead = [c component:NSCalendarUnitWeekday fromDate:first] - 1, n = [c rangeOfUnit:NSCalendarUnitDay inUnit:NSCalendarUnitMonth forDate:first].length, now = [c component:NSCalendarUnitDay fromDate:today];
-    CGFloat x0 = 12, w = 22, rows = (lead + n + 6) / 7, rh = MIN(21, 122 / rows); rows = floor(rows); [self put:[self fmt:@"M月" of:today] size:13 weight:UIFontWeightSemibold color:[self red] frame:CGRectMake(17, 11, 100, 17)];
-    NSArray *wd = @[@"日", @"一", @"二", @"三", @"四", @"五", @"六"]; for (int i = 0; i < 7; i++) [self put:wd[i] size:10 weight:UIFontWeightSemibold color:i % 6 ? [self ink] : [self sub] frame:CGRectMake(x0 + i * w, 31, w, 13)].textAlignment = NSTextAlignmentCenter;
+    CGFloat x0 = 12, w = 22, rows = (lead + n + 6) / 7, rh = MIN(21, 122 / rows); rows = floor(rows); [self put:[self fmt:L(@"M月") of:today] size:13 weight:UIFontWeightSemibold color:[self red] frame:CGRectMake(17, 11, 100, 17)];
+    NSArray *wd = @[L(@"日"), L(@"一"), L(@"二"), L(@"三"), L(@"四"), L(@"五"), L(@"六")]; for (int i = 0; i < 7; i++) [self put:wd[i] size:10 weight:UIFontWeightSemibold color:i % 6 ? [self ink] : [self sub] frame:CGRectMake(x0 + i * w, 31, w, 13)].textAlignment = NSTextAlignmentCenter;
     for (NSInteger i = 0; i < n; i++) {
         NSInteger s = i + lead; BOOL t = i + 1 == now; UILabel *l = [self put:[NSString stringWithFormat:@"%ld", (long)i + 1] size:11.5 weight:UIFontWeightSemibold color:t ? [UIColor whiteColor] : s % 7 == 0 || s % 7 == 6 ? [self sub] : [self ink] frame:CGRectMake(x0 + (s % 7) * w + 1.5, 47 + (s / 7) * rh + (rh - 19) / 2, 19, 19)]; l.textAlignment = NSTextAlignmentCenter;
         if (t) { l.backgroundColor = [self red]; l.layer.cornerRadius = 9.5; l.clipsToBounds = YES; }
@@ -264,18 +264,18 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
 }
 - (void)bigMonth {
     NSCalendar *c = [NSCalendar currentCalendar]; NSDate *today = [c startOfDayForDate:[NSDate date]];
-    NSDateComponents *mc = [c components:NSCalendarUnitYear | NSCalendarUnitMonth fromDate:today]; NSInteger mon = mc.month;
+    NSDateComponents *mc = [c components:NSCalendarUnitYear | NSCalendarUnitMonth fromDate:today];
     NSDate *first = [c dateFromComponents:mc]; NSInteger lead = [c component:NSCalendarUnitWeekday fromDate:first] - 1, days = [c rangeOfUnit:NSCalendarUnitDay inUnit:NSCalendarUnitMonth forDate:first].length;
     NSInteger weeks = (lead + days + 6) / 7; NSDate *g0 = [self day:first add:-lead]; const CGFloat x0 = 14, w = 50, top = 78, rh = floor((402 - top - 10) / weeks);
-    [self put:[NSString stringWithFormat:@"%ld月", (long)mon] size:22 weight:UIFontWeightBold color:[self ink] frame:CGRectMake(20, 15, 160, 28)];
-    NSArray *wd = @[@"日", @"一", @"二", @"三", @"四", @"五", @"六"];
+    [self put:[self fmt:L(@"M月") of:today] size:22 weight:UIFontWeightBold color:[self ink] frame:CGRectMake(20, 15, 160, 28)];
+    NSArray *wd = @[L(@"日"), L(@"一"), L(@"二"), L(@"三"), L(@"四"), L(@"五"), L(@"六")];
     for (int i = 0; i < 7; i++) [self put:wd[i] size:12 weight:UIFontWeightSemibold color:[self sub] frame:CGRectMake(x0 + i * w, 54, w, 16)].textAlignment = NSTextAlignmentCenter;
     NSArray<SMEv *> *ev = SMEvents(SMStore(), g0, [self day:g0 add:weeks * 7]);
     for (NSInteger r = 0; r < weeks; r++) {
         CGFloat y = top + r * rh; NSDate *a = [self day:g0 add:r * 7], *b = [self day:a add:7]; BOOL cur = [today compare:a] != NSOrderedAscending && [today compare:b] == NSOrderedAscending;
         [self bar:CGRectMake(x0, y - 2, w * 7, 0.5) color:[self line]];
         for (int i = 0; i < 7; i++) {
-            NSDate *d = [self day:a add:i]; BOOL now = [d isEqual:today], in = [c component:NSCalendarUnitMonth fromDate:d] == mon;
+            NSDate *d = [self day:a add:i]; BOOL now = [d isEqual:today], in = [c component:NSCalendarUnitMonth fromDate:d] == mc.month;
             UILabel *l = [self put:[NSString stringWithFormat:@"%ld", (long)[c component:NSCalendarUnitDay fromDate:d]] size:15 weight:UIFontWeightSemibold color:now ? (_dark ? [UIColor blackColor] : [UIColor whiteColor]) : i == 0 ? [self red] : i == 6 ? (_dark ? RGB(96, 146, 255) : RGB(0, 122, 255)) : [self ink] frame:CGRectMake(x0 + i * w + 12, y, 26, 26)];
             l.textAlignment = NSTextAlignmentCenter; if (!in) l.alpha = 0.4;
             if (now) { l.backgroundColor = [self ink]; l.layer.cornerRadius = 13; l.clipsToBounds = YES; }
@@ -300,7 +300,7 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
 // 提醒事項：左上圓底清單圖示、右上數字，下面是還沒做的
 - (void)todo {
     EKAuthorizationStatus s = [EKEventStore authorizationStatusForEntityType:EKEntityTypeReminder];
-    if (s != EKAuthorizationStatusAuthorized) { [self say:s == EKAuthorizationStatusNotDetermined ? @"點一下，允許讀提醒事項" : @"到「設定 › 隱私權 › 提醒事項」允許 miniDuo"]; return; }
+    if (s != EKAuthorizationStatusAuthorized) { [self say:s == EKAuthorizationStatusNotDetermined ? L(@"點一下，允許讀提醒事項") : L(@"到「設定 › 隱私權 › 提醒事項」允許 miniDuo")]; return; }
     __weak SMWidget *me = self;
     [SMStore() fetchRemindersMatchingPredicate:[SMStore() predicateForIncompleteRemindersWithDueDateStarting:nil ending:nil calendars:nil] completion:^(NSArray<EKReminder *> *r) {
         NSMutableArray *t = [NSMutableArray array]; for (EKReminder *x in r) [t addObject:x.title ?: @""];
@@ -311,8 +311,8 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
     [self clear]; UIColor *o = RGB(255, 149, 0); BOOL m = _size == SMSizeM; UIView *c = [self bar:CGRectMake(16, 15, 32, 32) color:o]; c.layer.cornerRadius = 16;
     for (int i = 0; i < 3; i++) { [self bar:CGRectMake(24, 23.5 + i * 6.5, 3, 3) color:[UIColor whiteColor]]; [self bar:CGRectMake(29.5, 24 + i * 6.5, 11, 2) color:[UIColor whiteColor]]; }
     UILabel *n = [self put:[NSString stringWithFormat:@"%lu", (unsigned long)t.count] size:28 weight:UIFontWeightBold color:[self ink] frame:m ? CGRectMake(16, 112, 110, 32) : CGRectMake(70, 14, 92, 34)]; if (!m) n.textAlignment = NSTextAlignmentRight;
-    [self put:@"提醒事項" size:15 weight:UIFontWeightBold color:o frame:m ? CGRectMake(16, 144, 110, 20) : CGRectMake(16, 56, 146, 20)];
-    CGFloat x = m ? 136 : 16, y = m ? 18 : 82; NSUInteger most = m ? 5 : 3; if (!t.count) [self put:@"都做完了" size:14 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(x, y, 146, 20)];
+    [self put:L(@"提醒事項") size:15 weight:UIFontWeightBold color:o frame:m ? CGRectMake(16, 144, 110, 20) : CGRectMake(16, 56, 146, 20)];
+    CGFloat x = m ? 136 : 16, y = m ? 18 : 82; NSUInteger most = m ? 5 : 3; if (!t.count) [self put:L(@"都做完了") size:14 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(x, y, 146, 20)];
     for (NSUInteger i = 0; i < MIN(most, t.count); i++) {
         CGFloat k = y + i * 29; UIView *b = [[UIView alloc] initWithFrame:CGRectMake(x, k + 2, 15, 15)]; b.layer.cornerRadius = 7.5; b.layer.borderWidth = 1.2; b.layer.borderColor = [self sub].CGColor; [_in addSubview:b];
         [self put:t[i] size:14 weight:UIFontWeightRegular color:[self ink] frame:CGRectMake(x + 22, k, self.bounds.size.width - x - 38, 19)]; if (i + 1 < MIN(most, t.count)) [self bar:CGRectMake(x + 22, k + 23.5, self.bounds.size.width - x - 38, 0.5) color:[self line]];
@@ -320,15 +320,15 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
 }
 
 - (void)photo {   // 滿版照片，左下角日期
-    if ([PHPhotoLibrary authorizationStatus] != PHAuthorizationStatusAuthorized) { [self say:[PHPhotoLibrary authorizationStatus] == PHAuthorizationStatusNotDetermined ? @"點一下，允許看照片" : @"到「設定 › 隱私權 › 照片」允許 miniDuo"]; return; }
-    PHFetchResult<PHAsset *> *a = [PHAsset fetchAssetsWithMediaType:PHAssetMediaTypeImage options:nil]; if (!a.count) { [self say:@"沒有照片"]; return; }
+    if ([PHPhotoLibrary authorizationStatus] != PHAuthorizationStatusAuthorized) { [self say:[PHPhotoLibrary authorizationStatus] == PHAuthorizationStatusNotDetermined ? L(@"點一下，允許看照片") : L(@"到「設定 › 隱私權 › 照片」允許 miniDuo")]; return; }
+    PHFetchResult<PHAsset *> *a = [PHAsset fetchAssetsWithMediaType:PHAssetMediaTypeImage options:nil]; if (!a.count) { [self say:L(@"沒有照片")]; return; }
     PHAsset *as = a[arc4random_uniform((uint32_t)a.count)]; PHImageRequestOptions *o = [[PHImageRequestOptions alloc] init]; o.networkAccessAllowed = YES; o.deliveryMode = PHImageRequestOptionsDeliveryModeHighQualityFormat; CGSize z = self.bounds.size; __weak SMWidget *w = self;
     [[PHImageManager defaultManager] requestImageForAsset:as targetSize:CGSizeMake(z.width * 2, z.height * 2) contentMode:PHImageContentModeAspectFill options:o resultHandler:^(UIImage *i, NSDictionary *d) { if (i) [w draw:i date:as.creationDate]; }];
 }
 - (void)draw:(UIImage *)i date:(NSDate *)d {
     _shown = YES; [self clear]; UIImageView *v = [[UIImageView alloc] initWithFrame:_in.bounds]; v.contentMode = UIViewContentModeScaleAspectFill; v.clipsToBounds = YES; SMRound(v.layer, 26); v.image = i; [_in addSubview:v];
     CAGradientLayer *g = [CAGradientLayer layer]; g.frame = CGRectMake(0, v.bounds.size.height - 80, v.bounds.size.width, 80); g.colors = @[(id)[UIColor clearColor].CGColor, (id)[UIColor colorWithWhite:0 alpha:0.55].CGColor]; [v.layer addSublayer:g];
-    if (d) [self put:[self fmt:@"yyyy年M月d日" of:d] size:14 weight:UIFontWeightSemibold color:[UIColor whiteColor] frame:CGRectMake(16, _in.bounds.size.height - 34, _in.bounds.size.width - 32, 20)];
+    if (d) [self put:[self fmt:L(@"yyyy年M月d日") of:d] size:14 weight:UIFontWeightSemibold color:[UIColor whiteColor] frame:CGRectMake(16, _in.bounds.size.height - 34, _in.bounds.size.width - 32, 20)];
 }
 // 靈感庫：滿版圖，左下角分類和名稱；每 5 分鐘換一張
 - (void)inspo {
@@ -336,9 +336,9 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
     SMWall(^(NSInteger c, NSArray<NSDictionary *> *a) {
         SMWidget *me = w; if (!me || ![me->_pid ?: @"" isEqual:was ?: @""]) return;   // 已經換過了
         NSMutableArray *ok = [NSMutableArray array]; for (NSDictionary *d in a) if ([d[@"imgs"] count] && ![d[@"id"] isEqual:was]) [ok addObject:d];
-        if (!ok.count) { if (!me.shown) [me say:c ? a ? @"還沒有靈感圖" : SMDeskWhy(c) : @"讀取靈感庫"]; return; }
-        NSDictionary *d = ok[arc4random_uniform((uint32_t)ok.count)]; me->_pid = d[@"id"]; if (!me.shown) [me say:@"讀取靈感庫"];
-        SMWallPic([d[@"imgs"] firstObject], 900, ^(UIImage *i) { if (i) [w hang:i card:d]; else if (w && !w.shown) { [w say:@"連不到桌上面板"]; SMWidget *x = w; x->_pid = nil; } });
+        if (!ok.count) { if (!me.shown) [me say:c ? a ? L(@"還沒有靈感圖") : SMDeskWhy(c) : L(@"讀取靈感庫")]; return; }
+        NSDictionary *d = ok[arc4random_uniform((uint32_t)ok.count)]; me->_pid = d[@"id"]; if (!me.shown) [me say:L(@"讀取靈感庫")];
+        SMWallPic([d[@"imgs"] firstObject], 900, ^(UIImage *i) { if (i) [w hang:i card:d]; else if (w && !w.shown) { [w say:L(@"連不到桌上面板")]; SMWidget *x = w; x->_pid = nil; } });
     });
 }
 - (UIImage *)soften:(UIImage *)i to:(CGSize)z {   // 照滿版的裁法縮小再模糊
@@ -355,22 +355,22 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
     }
     CAGradientLayer *g = [CAGradientLayer layer]; g.frame = CGRectMake(0, z.height - 124, z.width, 124); g.colors = @[(id)[UIColor colorWithWhite:0 alpha:0].CGColor, (id)[UIColor colorWithWhite:0 alpha:0.52].CGColor, (id)[UIColor colorWithWhite:0 alpha:0.74].CGColor]; g.locations = @[@0, @0.55, @1]; [v.layer addSublayer:g];
     UILabel *n = [self put:SMWallName(d) size:_size == SMSizeS ? 15 : 17 weight:UIFontWeightBold color:[UIColor whiteColor] frame:CGRectMake(16, 0, z.width - 32, 44)]; n.numberOfLines = _size == SMSizeS ? 2 : 1; CGFloat h = MIN(44, ceil([n sizeThatFits:CGSizeMake(z.width - 32, 100)].height)); n.frame = CGRectMake(16, z.height - 14 - h, z.width - 32, h);
-    [self put:d[@"cat"] size:12 weight:UIFontWeightSemibold color:WHITE(0.78) frame:CGRectMake(16, z.height - 14 - h - 18, z.width - 32, 16)]; self.accessibilityLabel = [NSString stringWithFormat:@"靈感庫，%@", d[@"title"]];
+    [self put:L(d[@"cat"] ?: @"") size:12 weight:UIFontWeightSemibold color:WHITE(0.78) frame:CGRectMake(16, z.height - 14 - h - 18, z.width - 32, 16)]; self.accessibilityLabel = [NSString stringWithFormat:L(@"靈感庫，%@"), d[@"title"]];
 }
 // 日期倒數：左邊是最近的一個，中尺寸右邊是後面幾個
 - (void)days {
     [self clear]; NSMutableArray<NSDictionary *> *a = [NSMutableArray array]; for (NSDictionary *d in SMDays()) if (SMDaysTo(d[@"d"]) >= 0) [a addObject:d];
-    if (!a.count) { [self say:@"點一下，加一個重要日子"]; self.accessibilityLabel = @"日期倒數，還沒有日期"; return; }
+    if (!a.count) { [self say:L(@"點一下，加一個重要日子")]; self.accessibilityLabel = L(@"日期倒數，還沒有日期"); return; }
     NSDictionary *d = a[0]; NSInteger n = SMDaysTo(d[@"d"]); [self put:d[@"n"] size:16 weight:UIFontWeightSemibold color:[self red] frame:CGRectMake(16, 15, 146, 20)];
-    NSString *t = n ? [NSString stringWithFormat:@"%ld", (long)n] : @"今天"; UILabel *l = [self put:t size:n ? 66 : 46 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(15, 44, 148, 74)]; l.adjustsFontSizeToFitWidth = YES;
-    if (n) { CGFloat w = MIN(116, ceil([t sizeWithAttributes:@{ NSFontAttributeName: l.font }].width)); l.frame = CGRectMake(15, 44, w + 2, 74); [self put:@"天" size:18 weight:UIFontWeightSemibold color:[self sub] frame:CGRectMake(15 + w + 6, 86, 30, 22)]; }
-    NSDate *day = [SMYmd() dateFromString:d[@"d"]]; [self put:[self fmt:@"M月d日 EEEE" of:day] size:13 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(16, 144, 148, 18)]; self.accessibilityLabel = [NSString stringWithFormat:@"日期倒數，%@，%@", d[@"n"], SMDaysSay(n)];
+    NSString *t = n ? [NSString stringWithFormat:@"%ld", (long)n] : L(@"今天"); UILabel *l = [self put:t size:n ? 66 : 46 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(15, 44, 148, 74)]; l.adjustsFontSizeToFitWidth = YES;
+    if (n) { CGFloat w = MIN(116, ceil([t sizeWithAttributes:@{ NSFontAttributeName: l.font }].width)); l.frame = CGRectMake(15, 44, w + 2, 74); [self put:LN(@"天", labs(n)) size:18 weight:UIFontWeightSemibold color:[self sub] frame:CGRectMake(15 + w + 6, 86, 50, 22)]; }
+    NSDate *day = [SMYmd() dateFromString:d[@"d"]]; [self put:[self fmt:L(@"M月d日 EEEE") of:day] size:13 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(16, 144, 148, 18)]; self.accessibilityLabel = [NSString stringWithFormat:L(@"日期倒數，%@，%@"), d[@"n"], SMDaysSay(n)];
     if (_size != SMSizeM) return;
-    if (a.count == 1) { UILabel *h = [self put:@"點一下，再加一個日子" size:13 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(196, 80, 166, 18)]; h.textAlignment = NSTextAlignmentCenter; return; }
+    if (a.count == 1) { UILabel *h = [self put:L(@"點一下，再加一個日子") size:13 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(196, 80, 166, 18)]; h.textAlignment = NSTextAlignmentCenter; return; }
     for (NSUInteger i = 1; i < MIN((NSUInteger)4, a.count); i++) {
         CGFloat y = 17 + (i - 1) * 50; NSDictionary *e = a[i]; NSInteger k = SMDaysTo(e[@"d"]); if (i > 1) [self bar:CGRectMake(196, y - 7, 166, 0.5) color:[self line]];
-        [self put:e[@"n"] size:14.5 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(196, y, 102, 18)]; [self put:[self fmt:@"M月d日" of:[SMYmd() dateFromString:e[@"d"]]] size:12 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(196, y + 18, 102, 16)];
-        [self put:k ? [NSString stringWithFormat:@"%ld 天", (long)k] : @"今天" size:16 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(290, y + 7, 72, 20)].textAlignment = NSTextAlignmentRight;
+        [self put:e[@"n"] size:14.5 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(196, y, 102, 18)]; [self put:[self fmt:L(@"M月d日") of:[SMYmd() dateFromString:e[@"d"]]] size:12 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(196, y + 18, 102, 16)];
+        [self put:k ? [NSString stringWithFormat:LN(@"%ld 天", labs(k)), (long)k] : L(@"今天") size:16 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(290, y + 7, 72, 20)].textAlignment = NSTextAlignmentRight;
     }
 }
 // 設備狀態：iPad 自己讀，其他最多三台問伺服器（標 host 的是伺服器自己）。連不到時不報舊數字
@@ -379,71 +379,71 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
     UIDevice *u = [UIDevice currentDevice]; BOOL ch = u.batteryState == UIDeviceBatteryStateCharging || u.batteryState == UIDeviceBatteryStateFull, wait = c == 0, dead = c != 0 && c != 200, m = _size == SMSizeM;
     NSMutableDictionary *by = [NSMutableDictionary dictionary]; if (!wait && !dead && [j[@"items"] isKindOfClass:[NSArray class]]) for (NSDictionary *d in j[@"items"]) if ([d isKindOfClass:[NSDictionary class]] && [d[@"id"] isKindOfClass:[NSString class]]) by[d[@"id"]] = d;
     if (wait && _in.subviews.count) return;   // 更新時先留著原本的，不要閃
-    [self clear]; NSMutableString *say = [@"設備狀態" mutableCopy]; NSMutableArray *ids = [@[@"ipad"] mutableCopy], *nm = [@[@"iPad"] mutableCopy]; NSInteger host = -1;
+    [self clear]; NSMutableString *say = [L(@"設備狀態") mutableCopy]; NSMutableArray *ids = [@[@"ipad"] mutableCopy], *nm = [@[@"iPad"] mutableCopy]; NSInteger host = -1;
     for (NSDictionary *d in [j[@"items"] isKindOfClass:[NSArray class]] ? j[@"items"] : @[]) if (ids.count < 4 && [d isKindOfClass:[NSDictionary class]] && [d[@"id"] isKindOfClass:[NSString class]]) { if ([d[@"host"] isEqual:@YES]) host = ids.count; [ids addObject:d[@"id"]]; [nm addObject:[d[@"name"] isKindOfClass:[NSString class]] ? d[@"name"] : d[@"id"]]; }
-    if (ids.count == 1) { [ids addObject:@"-"]; [nm addObject:@"伺服器"]; host = 1; }
+    if (ids.count == 1) { [ids addObject:@"-"]; [nm addObject:L(@"伺服器")]; host = 1; }
     for (int i = 0; i < (int)ids.count; i++) {
-        NSDictionary *d = i ? by[ids[i]] : @{ @"ok": @YES, @"bat": @(lround(MAX(0, u.batteryLevel) * 100)), @"ac": @(ch), @"note": ch ? @"充電中" : @"使用電池" }; NSNumber *bat = [d[@"bat"] isKindOfClass:[NSNumber class]] && [d[@"bat"] intValue] >= 0 ? d[@"bat"] : nil; NSString *note = [d[@"note"] isKindOfClass:[NSString class]] ? d[@"note"] : @"";
+        NSDictionary *d = i ? by[ids[i]] : @{ @"ok": @YES, @"bat": @(lround(MAX(0, u.batteryLevel) * 100)), @"ac": @(ch), @"note": ch ? L(@"充電中") : L(@"使用電池") }; NSNumber *bat = [d[@"bat"] isKindOfClass:[NSNumber class]] && [d[@"bat"] intValue] >= 0 ? d[@"bat"] : nil; NSString *note = [d[@"note"] isKindOfClass:[NSString class]] ? d[@"note"] : @"";
         BOOL ok = [d[@"ok"] isKindOfClass:[NSNumber class]] && [d[@"ok"] boolValue], ac = [d[@"ac"] isKindOfClass:[NSNumber class]] && [d[@"ac"] boolValue], unknown = !d && !(dead && i == host), low = ok && bat && bat.intValue <= 20 && !ac; CGFloat y = 14 + i * 38.5;
-        if (dead && i == host) note = @"連不到"; else if (unknown) note = wait ? @"讀取中" : @"不知道"; else if (!ok && !note.length) note = @"沒連上";
+        if (dead && i == host) note = L(@"連不到"); else if (unknown) note = wait ? L(@"讀取中") : L(@"不知道"); else if (!ok && !note.length) note = L(@"沒連上");
         UIColor *dot = unknown ? [self sub] : ok ? low ? RGB(255, 149, 0) : (_dark ? RGB(48, 209, 88) : RGB(52, 199, 89)) : [self red]; if (i) [self bar:CGRectMake(16, y - 3, self.bounds.size.width - 32, 0.5) color:[self line]];
         [self bar:CGRectMake(16, y + 12, 9, 9) color:dot]; [self put:nm[i] size:15 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(33, y + 6, m ? 90 : 76, 21)];
-        NSString *v = ok && bat ? [NSString stringWithFormat:@"%@%%", bat] : ok ? [d[@"short"] isKindOfClass:[NSString class]] ? d[@"short"] : @"開著" : unknown ? @"–" : m ? @"" : @"沒連上"; CGFloat W = self.bounds.size.width;
+        NSString *v = ok && bat ? [NSString stringWithFormat:@"%@%%", bat] : ok ? [d[@"short"] isKindOfClass:[NSString class]] ? d[@"short"] : L(@"開著") : unknown ? @"–" : m ? @"" : L(@"沒連上"); CGFloat W = self.bounds.size.width;
         UILabel *r = [self put:v size:v.length > 4 || (!ok && !unknown) ? 13 : 16 weight:UIFontWeightSemibold color:low ? [self red] : ok ? [self ink] : [self sub] frame:CGRectMake(W - 86, y + 6, 70, 21)]; r.textAlignment = NSTextAlignmentRight;
         if (ok && bat && ac) { CGFloat w = ceil([v sizeWithAttributes:@{ NSFontAttributeName: r.font }].width); [self image:SMBolt(_dark ? RGB(48, 209, 88) : RGB(52, 199, 89)) at:CGRectMake(W - 16 - w - 15, y + 10, 13, 13)]; }
         if (m) [self put:note size:13 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(126, y + 7, v.length ? 160 : 236, 19)].textAlignment = v.length ? NSTextAlignmentLeft : NSTextAlignmentRight;
-        [say appendFormat:@"，%@ %@%@", nm[i], v, note];
+        [say appendFormat:L(@"，%@ %@%@"), nm[i], v, note];
     }
     self.accessibilityLabel = say;
 }
 // 降雨與空氣：左邊下一場雨和 AQI，中尺寸右邊是六小時的機率
 - (void)rain {
-    NSDictionary *h = _wx[@"hourly"], *air = [_wx[@"air"] isKindOfClass:[NSDictionary class]] ? _wx[@"air"] : nil; NSArray *p = h[@"precipitation_probability"], *t = h[@"time"]; if (![p isKindOfClass:[NSArray class]] || ![t isKindOfClass:[NSArray class]] || p.count < 6 || t.count < 6) { [self say:gWxBad ? @"天氣讀不到\n會自動再試" : @"讀取天氣"]; return; }
+    NSDictionary *h = _wx[@"hourly"], *air = [_wx[@"air"] isKindOfClass:[NSDictionary class]] ? _wx[@"air"] : nil; NSArray *p = h[@"precipitation_probability"], *t = h[@"time"]; if (![p isKindOfClass:[NSArray class]] || ![t isKindOfClass:[NSArray class]] || p.count < 6 || t.count < 6) { [self say:gWxBad ? L(@"天氣讀不到\n會自動再試") : L(@"讀取天氣")]; return; }
     [self clear]; UIColor *blue = _dark ? RGB(100, 180, 255) : RGB(0, 122, 255); int code = [_wx[@"current"][@"weather_code"] intValue], most = 0, first = -1; for (int i = 0; i < 6; i++) { int v = (int)[self n:p at:i]; most = MAX(most, v); if (first < 0 && v >= 60) first = i; }
-    NSString *(^hr)(int) = ^(int i) { NSString *q = [t[i] isKindOfClass:[NSString class]] ? t[i] : @""; return q.length > 12 ? [NSString stringWithFormat:@"%d 點", [[q substringWithRange:NSMakeRange(11, 2)] intValue]] : @"–"; };
-    BOOL now = SMWet(code); NSString *a = now ? @"正在下雨" : first == 0 ? @"快下雨了" : first > 0 ? [hr(first) stringByAppendingString:@"會下雨"] : most >= 30 ? @"可能下雨" : @"不會下雨";
-    [self put:@"未來六小時" size:12 weight:UIFontWeightSemibold color:[self sub] frame:CGRectMake(16, 14, 146, 16)]; [self put:a size:21 weight:UIFontWeightBold color:now || first >= 0 ? blue : [self ink] frame:CGRectMake(16, 31, 150, 28)]; [self put:[NSString stringWithFormat:@"降雨機率最高 %d%%", most] size:12.5 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(16, 60, 150, 17)];
+    NSString *(^hr)(int) = ^(int i) { NSString *q = [t[i] isKindOfClass:[NSString class]] ? t[i] : @""; return q.length > 12 ? [NSString stringWithFormat:L(@"%d 點"), [[q substringWithRange:NSMakeRange(11, 2)] intValue]] : @"–"; };
+    BOOL now = SMWet(code); NSString *a = now ? L(@"正在下雨") : first == 0 ? L(@"快下雨了") : first > 0 ? [NSString stringWithFormat:L(@"%@會下雨"), hr(first)] : most >= 30 ? L(@"可能下雨") : L(@"不會下雨");
+    [self put:L(@"未來六小時") size:12 weight:UIFontWeightSemibold color:[self sub] frame:CGRectMake(16, 14, 146, 16)]; [self put:a size:21 weight:UIFontWeightBold color:now || first >= 0 ? blue : [self ink] frame:CGRectMake(16, 31, 150, 28)]; [self put:[NSString stringWithFormat:L(@"降雨機率最高 %d%%"), most] size:12.5 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(16, 60, 150, 17)];
     [self bar:CGRectMake(16, 90, 146, 0.5) color:[self line]]; NSNumber *q = [air[@"us_aqi"] isKindOfClass:[NSNumber class]] ? air[@"us_aqi"] : nil; int v = q.intValue;
-    UIColor *k = !q ? [self sub] : v <= 50 ? RGB(52, 199, 89) : v <= 100 ? RGB(240, 180, 0) : v <= 150 ? RGB(255, 149, 0) : v <= 200 ? RGB(255, 59, 48) : v <= 300 ? RGB(175, 82, 222) : RGB(140, 40, 50); NSString *lv = !q ? @"讀不到" : v <= 50 ? @"良好" : v <= 100 ? @"普通" : v <= 150 ? @"敏感的人注意" : v <= 200 ? @"不健康" : v <= 300 ? @"很不健康" : @"危害";
-    [self put:@"空氣品質 AQI" size:12 weight:UIFontWeightSemibold color:[self sub] frame:CGRectMake(16, 100, 146, 16)]; UILabel *l = [self put:q ? q.stringValue : @"–" size:34 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(15, 120, 70, 40)]; CGFloat w = MIN(66, ceil([l.text sizeWithAttributes:@{ NSFontAttributeName: l.font }].width)); l.adjustsFontSizeToFitWidth = YES;
-    [self bar:CGRectMake(15 + w + 9, 138, 9, 9) color:k]; UILabel *lb = [self put:lv size:13 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(15 + w + 23, 133, 124 - w, 19)]; lb.adjustsFontSizeToFitWidth = YES; lb.minimumScaleFactor = 0.7; self.accessibilityLabel = [NSString stringWithFormat:@"降雨與空氣，%@，機率最高 %d%%，空氣品質 %@，%@", a, most, l.text, lv];
+    UIColor *k = !q ? [self sub] : v <= 50 ? RGB(52, 199, 89) : v <= 100 ? RGB(240, 180, 0) : v <= 150 ? RGB(255, 149, 0) : v <= 200 ? RGB(255, 59, 48) : v <= 300 ? RGB(175, 82, 222) : RGB(140, 40, 50); NSString *lv = !q ? L(@"讀不到") : v <= 50 ? L(@"良好") : v <= 100 ? L(@"普通") : v <= 150 ? L(@"敏感的人注意") : v <= 200 ? L(@"不健康") : v <= 300 ? L(@"很不健康") : L(@"危害");
+    [self put:L(@"空氣品質 AQI") size:12 weight:UIFontWeightSemibold color:[self sub] frame:CGRectMake(16, 100, 146, 16)]; UILabel *l = [self put:q ? q.stringValue : @"–" size:34 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(15, 120, 70, 40)]; CGFloat w = MIN(66, ceil([l.text sizeWithAttributes:@{ NSFontAttributeName: l.font }].width)); l.adjustsFontSizeToFitWidth = YES;
+    [self bar:CGRectMake(15 + w + 9, 138, 9, 9) color:k]; UILabel *lb = [self put:lv size:13 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(15 + w + 23, 133, 124 - w, 19)]; lb.adjustsFontSizeToFitWidth = YES; lb.minimumScaleFactor = 0.7; self.accessibilityLabel = [NSString stringWithFormat:L(@"降雨與空氣，%@，機率最高 %d%%，空氣品質 %@，%@"), a, most, l.text, lv];
     if (_size != SMSizeM) return;
     for (int i = 0; i < 6; i++) {
         CGFloat x = 192 + i * 29; int z = (int)[self n:p at:i]; [self bar:CGRectMake(x + 8, 38, 12, 96) color:_dark ? WHITE(0.12) : RGB(236, 236, 241)]; if (z > 0) { CGFloat b = MAX(12, 96 * MIN(100, z) / 100.0); [self bar:CGRectMake(x + 8, 134 - b, 12, b) color:z >= 60 ? blue : [blue colorWithAlphaComponent:0.45]]; }
-        [self put:[NSString stringWithFormat:@"%d", z] size:12 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(x, 17, 28, 15)].textAlignment = NSTextAlignmentCenter; NSString *s = i ? [hr(i) stringByReplacingOccurrencesOfString:@" 點" withString:@""] : @"現在"; [self put:s size:12 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(x - 2, 144, 32, 15)].textAlignment = NSTextAlignmentCenter;
+        [self put:[NSString stringWithFormat:@"%d", z] size:12 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(x, 17, 28, 15)].textAlignment = NSTextAlignmentCenter; NSString *s = i ? [hr(i) stringByReplacingOccurrencesOfString:L(@" 點") withString:@""] : L(@"現在"); [self put:s size:12 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(x - 2, 144, 32, 15)].textAlignment = NSTextAlignmentCenter;
     }
 }
 // 用量：小的每家一條（5 小時；每週快用完時改放每週），中的左右各一家、兩種都放
 - (NSString *)until:(NSTimeInterval)at {
-    NSDate *d = [NSDate dateWithTimeIntervalSince1970:at]; if (at < 1) return @""; if (d.timeIntervalSinceNow < 0) return @"已重置";
-    if ([[NSCalendar currentCalendar] isDateInToday:d]) return [[self fmt:@"H:mm" of:d] stringByAppendingString:@" 重置"];
-    NSArray *w = @[@"週日", @"週一", @"週二", @"週三", @"週四", @"週五", @"週六"]; return [NSString stringWithFormat:@"%@ %@ 重置", w[[[NSCalendar currentCalendar] component:NSCalendarUnitWeekday fromDate:d] - 1], [self fmt:@"H:mm" of:d]];
+    NSDate *d = [NSDate dateWithTimeIntervalSince1970:at]; if (at < 1) return @""; if (d.timeIntervalSinceNow < 0) return L(@"已重置");
+    if ([[NSCalendar currentCalendar] isDateInToday:d]) return [NSString stringWithFormat:L(@"%@ 重置"), [self fmt:@"H:mm" of:d]];
+    NSArray *w = @[L(@"週日"), L(@"週一"), L(@"週二"), L(@"週三"), L(@"週四"), L(@"週五"), L(@"週六")]; return [NSString stringWithFormat:L(@"%@ %@ 重置"), w[[[NSCalendar currentCalendar] component:NSCalendarUnitWeekday fromDate:d] - 1], [self fmt:@"H:mm" of:d]];
 }
 - (void)usage:(NSDictionary *)j code:(NSInteger)c {
-    if (!j) { [self say:c ? SMDeskWhy(c) : @"讀取用量"]; return; }
+    if (!j) { [self say:c ? SMDeskWhy(c) : L(@"讀取用量")]; return; }
     NSMutableArray<NSDictionary *> *its = [NSMutableArray array]; if ([j[@"items"] isKindOfClass:[NSArray class]]) for (NSDictionary *d in j[@"items"]) if (its.count < 2 && [d isKindOfClass:[NSDictionary class]] && [d[@"name"] isKindOfClass:[NSString class]]) [its addObject:d];
     double (^num)(id) = ^double(id v) { return [v isKindOfClass:[NSNumber class]] ? [v doubleValue] : -1; };
-    NSTimeInterval t = num(j[@"t"]), now = [NSDate date].timeIntervalSince1970; BOOL old = now - t > 1200, m = _size == SMSizeM; [self clear]; NSMutableString *say = [@"用量" mutableCopy];
+    NSTimeInterval t = num(j[@"t"]), now = [NSDate date].timeIntervalSince1970; BOOL old = now - t > 1200, m = _size == SMSizeM; [self clear]; NSMutableString *say = [L(@"用量") mutableCopy];
     double (^pct)(NSDictionary *) = ^double(NSDictionary *d) { double at = num(d[@"at"]); return at > 0 && at < now ? -1 : num(d[@"pct"]); };   // 過了重置時間又沒有新資料，就不報舊數字
     NSString *(^txt)(double) = ^(double p) { return p < 0 ? @"–" : [NSString stringWithFormat:@"%ld%%", lround(p)]; };
     void (^line)(CGRect, double, UIColor *) = ^(CGRect f, double p, UIColor *k) { [self bar:f color:self->_dark ? WHITE(0.16) : RGB(229, 229, 234)]; if (p >= 0.5) { f.size.width = MAX(f.size.height, f.size.width * MIN(1, p / 100)); [self bar:f color:p >= 90 ? [self red] : k]; } };
     for (int i = 0; i < (int)its.count; i++) {
         NSString *name = its[i][@"name"]; UIColor *k = SMHexColor(its[i][@"color"], i ? (_dark ? RGB(10, 132, 255) : RGB(0, 122, 255)) : RGB(217, 119, 87)); NSDictionary *a = SMDic(its[i][@"short"]), *b = SMDic(its[i][@"week"]); double p = pct(a), q = pct(b);
-        [say appendFormat:@"，%@ 5 小時 %@，每週 %@", name, txt(p), txt(q)];
+        [say appendFormat:L(@"，%@ 5 小時 %@，每週 %@"), name, txt(p), txt(q)];
         if (!m) {
             BOOL wk = q >= 80 && q > p; CGFloat y = (old ? 13 : 20) + i * (old ? 68 : 74); NSString *u = [self until:num((wk ? b : a)[@"at"])];
             [self put:name size:15 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(16, y + 4, 90, 20)]; [self put:txt(wk ? q : p) size:22 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(92, y, 70, 26)].textAlignment = NSTextAlignmentRight;
-            line(CGRectMake(16, y + 32, 146, 7), wk ? q : p, k); [self put:[wk ? @"每週" : @"5 小時" stringByAppendingString:u.length ? [@" · " stringByAppendingString:u] : @""] size:12 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(16, y + 44, 150, 16)]; continue;
+            line(CGRectMake(16, y + 32, 146, 7), wk ? q : p, k); [self put:[wk ? L(@"每週") : L(@"5 小時") stringByAppendingString:u.length ? [@" · " stringByAppendingString:u] : @""] size:12 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(16, y + 44, 150, 16)]; continue;
         }
         CGFloat x = 18 + i * 180, w = 162, y = 16;
         [self put:name size:15 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(x, y, w, 20)];
         for (int s = 0; s < 2; s++) {
             NSDictionary *d = s ? b : a; double v = s ? q : p; CGFloat r = y + 26 + s * 62;
-            [self put:s ? @"每週" : @"5 小時" size:13 weight:UIFontWeightMedium color:[self ink] frame:CGRectMake(x, r + 5, 80, 17)]; [self put:txt(v) size:20 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(x + 72, r, w - 72, 24)].textAlignment = NSTextAlignmentRight;
+            [self put:s ? L(@"每週") : L(@"5 小時") size:13 weight:UIFontWeightMedium color:[self ink] frame:CGRectMake(x, r + 5, 80, 17)]; [self put:txt(v) size:20 weight:UIFontWeightSemibold color:[self ink] frame:CGRectMake(x + 72, r, w - 72, 24)].textAlignment = NSTextAlignmentRight;
             line(CGRectMake(x, r + 28, w, 6), v, k); [self put:[self until:num(d[@"at"])] size:12 weight:UIFontWeightMedium color:[self sub] frame:CGRectMake(x, r + 37, w, 16)];
         }
     }
-    if (old) { NSDate *d = [NSDate dateWithTimeIntervalSince1970:t]; NSString *u = t < 1 ? @"還沒有資料" : [@"上次更新 " stringByAppendingString:[self fmt:[[NSCalendar currentCalendar] isDateInToday:d] ? @"H:mm" : @"M/d H:mm" of:d]]; [self put:u size:11 weight:UIFontWeightMedium color:[self sub] frame:m ? CGRectMake(220, 19, 140, 14) : CGRectMake(16, 155, 146, 14)].textAlignment = m ? NSTextAlignmentRight : NSTextAlignmentLeft; [say appendFormat:@"，%@", u]; }
+    if (old) { NSDate *d = [NSDate dateWithTimeIntervalSince1970:t]; NSString *u = t < 1 ? L(@"還沒有資料") : [L(@"上次更新 ") stringByAppendingString:[self fmt:[[NSCalendar currentCalendar] isDateInToday:d] ? @"H:mm" : @"M/d H:mm" of:d]]; [self put:u size:11 weight:UIFontWeightMedium color:[self sub] frame:m ? CGRectMake(220, 19, 140, 14) : CGRectMake(16, 155, 146, 14)].textAlignment = m ? NSTextAlignmentRight : NSTextAlignmentLeft; [say appendFormat:L(@"，%@"), u]; }
     self.accessibilityLabel = say;
 }
 @end
@@ -478,7 +478,7 @@ static BOOL gSMBare;   // 藏名稱（編輯模式的開關）
     if ((self = [super initWithFrame:CGRectMake(0, 0, s.width, s.height)])) {
         _size = z; _ids = [ids copy]; _stack = [[SMStack alloc] initWithFrame:self.bounds]; __weak SMTile *w = self; _stack.moved = ^(SMStack *x) { [w named]; }; [self addSubview:_stack];
         _name = SMLabel(13, UIFontWeightMedium, 1); _name.textAlignment = NSTextAlignmentCenter; _name.frame = CGRectMake(0, s.height + 5, s.width, 17); _name.layer.shadowOpacity = 0.55; _name.layer.shadowRadius = 3; _name.layer.shadowOffset = CGSizeMake(0, 1); _name.layer.shouldRasterize = YES; _name.layer.rasterizationScale = 2; [self addSubview:_name];
-        _x = [UIButton buttonWithType:UIButtonTypeCustom]; _x.frame = CGRectMake(-14, -14, 40, 40); [_x setImage:[self badge] forState:UIControlStateNormal]; _x.alpha = 0; _x.accessibilityLabel = @"移除小工具"; [_x addTarget:self action:@selector(cut) forControlEvents:UIControlEventTouchUpInside]; [self addSubview:_x]; [self bare];
+        _x = [UIButton buttonWithType:UIButtonTypeCustom]; _x.frame = CGRectMake(-14, -14, 40, 40); [_x setImage:[self badge] forState:UIControlStateNormal]; _x.alpha = 0; _x.accessibilityLabel = L(@"移除小工具"); [_x addTarget:self action:@selector(cut) forControlEvents:UIControlEventTouchUpInside]; [self addSubview:_x]; [self bare];
     }
     return self;
 }
@@ -554,12 +554,12 @@ static BOOL SMFlow(NSMutableArray<NSMutableArray<SMTile *> *> *l, NSUInteger max
 @implementation SMGallery { UIView *_box, *_right; UITableView *_t; UITextField *_q; NSArray<NSDictionary *> *_hit; NSDictionary *_k; UIScrollView *_sc; UIPageControl *_pg; }
 - (instancetype)initWithFrame:(CGRect)f {
     if ((self = [super initWithFrame:f])) {
-        UIButton *bg = [UIButton buttonWithType:UIButtonTypeCustom]; bg.frame = self.bounds; bg.backgroundColor = [UIColor colorWithWhite:0 alpha:0.4]; bg.accessibilityLabel = @"關閉"; [bg addTarget:self action:@selector(shut) forControlEvents:UIControlEventTouchUpInside]; [self addSubview:bg];
+        UIButton *bg = [UIButton buttonWithType:UIButtonTypeCustom]; bg.frame = self.bounds; bg.backgroundColor = [UIColor colorWithWhite:0 alpha:0.4]; bg.accessibilityLabel = L(@"關閉視窗"); [bg addTarget:self action:@selector(shut) forControlEvents:UIControlEventTouchUpInside]; [self addSubview:bg];
         _box = [[UIView alloc] initWithFrame:CGRectMake(102, 74, 820, 620)]; _box.backgroundColor = RGB(242, 242, 247); _box.clipsToBounds = YES; SMRound(_box.layer, 30); [self addSubview:_box];
         UIView *side = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 268, 620)]; side.backgroundColor = RGB(228, 228, 234); [_box addSubview:side];
         UIView *qb = [[UIView alloc] initWithFrame:CGRectMake(16, 20, 236, 38)]; qb.backgroundColor = RGB(212, 212, 219); qb.layer.cornerRadius = 11; [side addSubview:qb];
         UIImageView *m = [[UIImageView alloc] initWithImage:SMGlyphImage(SMGlyphSearch, 16, RGB(120, 120, 126))]; m.frame = CGRectMake(11, 11, 16, 16); [qb addSubview:m];
-        _q = [[UITextField alloc] initWithFrame:CGRectMake(34, 0, 194, 38)]; _q.placeholder = @"搜尋小工具"; _q.font = [UIFont systemFontOfSize:16]; _q.textColor = [UIColor blackColor]; _q.delegate = self; _q.returnKeyType = UIReturnKeyDone; _q.autocorrectionType = UITextAutocorrectionTypeNo; [_q addTarget:self action:@selector(typed) forControlEvents:UIControlEventEditingChanged]; [qb addSubview:_q];
+        _q = [[UITextField alloc] initWithFrame:CGRectMake(34, 0, 194, 38)]; _q.placeholder = L(@"搜尋小工具"); _q.font = [UIFont systemFontOfSize:16]; _q.textColor = [UIColor blackColor]; _q.delegate = self; _q.returnKeyType = UIReturnKeyDone; _q.autocorrectionType = UITextAutocorrectionTypeNo; [_q addTarget:self action:@selector(typed) forControlEvents:UIControlEventEditingChanged]; [qb addSubview:_q];
         _t = [[UITableView alloc] initWithFrame:CGRectMake(8, 68, 252, 552) style:UITableViewStylePlain]; _t.backgroundColor = [UIColor clearColor]; _t.separatorStyle = UITableViewCellSeparatorStyleNone; _t.tableFooterView = [UIView new]; _t.dataSource = self; _t.delegate = self; [side addSubview:_t];
         _right = [[UIView alloc] initWithFrame:CGRectMake(268, 0, 552, 620)]; [_box addSubview:_right]; _hit = SMKinds();
     }
@@ -583,8 +583,8 @@ static BOOL SMFlow(NSMutableArray<NSMutableArray<SMTile *> *> *l, NSUInteger max
     }
     _pg = [[UIPageControl alloc] initWithFrame:CGRectMake(126, 508, 300, 20)]; _pg.numberOfPages = z.count; _pg.hidesForSinglePage = YES; _pg.pageIndicatorTintColor = RGB(200, 200, 206); _pg.currentPageIndicatorTintColor = RGB(70, 70, 76); _pg.userInteractionEnabled = NO; [_right addSubview:_pg];
     p = MIN(p, (NSInteger)z.count - 1); _pg.currentPage = p; _sc.contentOffset = CGPointMake(552 * p, 0);
-    SMPress *b = [[SMPress alloc] initWithFrame:CGRectMake(151, 542, 250, 50)]; b.backgroundColor = RGB(0, 122, 255); b.layer.cornerRadius = 25; [b addTarget:self action:@selector(go) forControlEvents:UIControlEventTouchUpInside]; UILabel *l = SMLabel(17, UIFontWeightSemibold, 1); l.text = @"＋ 加入小工具"; l.textAlignment = NSTextAlignmentCenter; l.frame = b.bounds; [b addSubview:l]; b.isAccessibilityElement = YES; b.accessibilityLabel = @"加入小工具"; [_right addSubview:b];
-    SMPress *x = [[SMPress alloc] initWithFrame:CGRectMake(506, 16, 30, 30)]; x.backgroundColor = RGB(218, 218, 224); x.layer.cornerRadius = 15; [x addTarget:self action:@selector(shut) forControlEvents:UIControlEventTouchUpInside]; UILabel *xl = SMLabel(15, UIFontWeightBold, 1); xl.text = @"✕"; xl.textColor = RGB(110, 110, 116); xl.textAlignment = NSTextAlignmentCenter; xl.frame = x.bounds; [x addSubview:xl]; x.isAccessibilityElement = YES; x.accessibilityLabel = @"關閉"; [_right addSubview:x];
+    SMPress *b = [[SMPress alloc] initWithFrame:CGRectMake(151, 542, 250, 50)]; b.backgroundColor = RGB(0, 122, 255); b.layer.cornerRadius = 25; [b addTarget:self action:@selector(go) forControlEvents:UIControlEventTouchUpInside]; UILabel *l = SMLabel(17, UIFontWeightSemibold, 1); l.text = L(@"＋ 加入小工具"); l.textAlignment = NSTextAlignmentCenter; l.frame = b.bounds; [b addSubview:l]; b.isAccessibilityElement = YES; b.accessibilityLabel = L(@"加入小工具"); [_right addSubview:b];
+    SMPress *x = [[SMPress alloc] initWithFrame:CGRectMake(506, 16, 30, 30)]; x.backgroundColor = RGB(218, 218, 224); x.layer.cornerRadius = 15; [x addTarget:self action:@selector(shut) forControlEvents:UIControlEventTouchUpInside]; UILabel *xl = SMLabel(15, UIFontWeightBold, 1); xl.text = @"✕"; xl.textColor = RGB(110, 110, 116); xl.textAlignment = NSTextAlignmentCenter; xl.frame = x.bounds; [x addSubview:xl]; x.isAccessibilityElement = YES; x.accessibilityLabel = L(@"關閉視窗"); [_right addSubview:x];
     [_t reloadData];
 }
 - (void)go { if (_add) _add(_k[@"k"], [_k[@"z"][_pg.currentPage] intValue]); [self shut]; }

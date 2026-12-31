@@ -14,6 +14,7 @@
 #import <fcntl.h>
 #import <dlfcn.h>
 #import "duo_wallpaper.h"
+#import "SoloLang.h"
 #import "SoloConfig.h"
 #import "SoloPlace.h"
 
@@ -70,7 +71,7 @@ static void SMHoldSpotify(void (^done)(BOOL)) {   // 都在主執行緒叫；最
         });
     }];
 }
-static NSString *SMSpotifyWhy(void) { return gSpotifyGuided ? @"引導使用模式擋住了：先關掉它、開一次 Spotify，再打開引導使用模式" : @"Spotify 叫不醒，先確認有裝、有登入"; }
+static NSString *SMSpotifyWhy(void) { return gSpotifyGuided ? L(@"引導使用模式擋住了：先關掉它、開一次 Spotify，再打開引導使用模式") : L(@"Spotify 叫不醒，先確認有裝、有登入"); }
 static void SMReleaseSpotify(void) { [gSpotifyHold invalidate]; gSpotifyHold = nil; }   // 正在放歌時 Spotify 自己會留著
 
 // 讀系統裡真正的 App 圖示
@@ -354,7 +355,7 @@ static UIImage *SMRimmed(UIImage *src, CGFloat size) {
 static UIImage *SMCalendarIcon(CGFloat size) {
     NSDate *now = [NSDate date];
     NSDateFormatter *f = [[NSDateFormatter alloc] init];
-    f.locale = [NSLocale localeWithLocaleIdentifier:@"zh_TW"]; f.dateFormat = @"EEEE";
+    f.locale = SMLocale(); f.dateFormat = @"EEEE";
     NSString *wk = [f stringFromDate:now];
     NSString *day = [NSString stringWithFormat:@"%ld", (long)[[NSCalendar currentCalendar] component:NSCalendarUnitDay fromDate:now]];
     UIGraphicsBeginImageContextWithOptions(CGSizeMake(size, size), YES, 0);
@@ -623,11 +624,11 @@ static UIImage *SMSym(NSString *n, CGFloat s, UIColor *c) {   // 單色符號（
     if ((self = [super initWithFrame:f])) { self.backgroundColor = [UIColor clearColor]; self.isAccessibilityElement = YES; _level = -1; }
     return self;
 }
-- (NSString *)summary { return [NSString stringWithFormat:@"電量 %d%%%@", (int)lround(MAX(0, _level) * 100), _charging ? @"，充電中" : @""]; }
+- (NSString *)summary { return [NSString stringWithFormat:L(@"電量 %d%%%@"), (int)lround(MAX(0, _level) * 100), _charging ? L(@"，充電中") : @""]; }
 - (void)setLevel:(CGFloat)v charging:(BOOL)c linked:(BOOL)k {
     if (v == _level && c == _charging && k == _linked) return;
     _level = v; _charging = c; _linked = k;
-    self.accessibilityLabel = [[self summary] stringByAppendingString:@"，點一下打開控制中心"];
+    self.accessibilityLabel = [[self summary] stringByAppendingString:L(@"，點一下打開控制中心")];
     [self setNeedsDisplay];
 }
 - (void)drawRect:(CGRect)r {
@@ -763,14 +764,14 @@ static UIImage *SMSym(NSString *n, CGFloat s, UIColor *c) {   // 單色符號（
     NSDateComponents *d = [cal components:NSCalendarUnitYear | NSCalendarUnitMonth | NSCalendarUnitDay | NSCalendarUnitWeekday fromDate:now];
     if (_shown == d.month * 100 + d.day) return;   // 換日才重畫
     _shown = d.month * 100 + d.day;
-    NSArray *wd = @[@"日", @"一", @"二", @"三", @"四", @"五", @"六"];
-    NSString *wk = [@"週" stringByAppendingString:wd[d.weekday - 1]];
-    NSMutableAttributedString *s = [[NSMutableAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@ %ld月", wk, (long)d.month]];
+    NSArray *wd = @[L(@"週日"), L(@"週一"), L(@"週二"), L(@"週三"), L(@"週四"), L(@"週五"), L(@"週六")];
+    NSString *wk = wd[d.weekday - 1];
+    NSMutableAttributedString *s = [[NSMutableAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@ %@", wk, SMMonth(d.month)]];
     [s addAttribute:NSForegroundColorAttributeName value:RGB(255, 159, 10) range:NSMakeRange(0, wk.length)];
     [s addAttribute:NSForegroundColorAttributeName value:WHITE(0.5) range:NSMakeRange(wk.length, s.length - wk.length)];
     _week.attributedText = s;
     _day.text = [NSString stringWithFormat:@"%ld", (long)d.day];
-    _month.text = [NSString stringWithFormat:@"%ld月", (long)d.month];
+    _month.text = SMMonth(d.month); NSArray *hd = @[L(@"日"), L(@"一"), L(@"二"), L(@"三"), L(@"四"), L(@"五"), L(@"六")];
     [_grid.subviews makeObjectsPerformSelector:@selector(removeFromSuperview)];
     NSInteger days = [cal rangeOfUnit:NSCalendarUnitDay inUnit:NSCalendarUnitMonth forDate:now].length;
     NSInteger lead = ((d.weekday - 1 - (d.day - 1)) % 7 + 7) % 7;   // 1 號前面空幾格
@@ -779,7 +780,7 @@ static UIImage *SMSym(NSString *n, CGFloat s, UIColor *c) {   // 單色符號（
         NSInteger slot = i < 0 ? i + 7 : i + lead, row = i < 0 ? 0 : slot / 7 + 1, col = slot % 7;
         BOOL today = i + 1 == d.day, rest = col == 0 || col == 6;
         UILabel *l = SMLabel(17, i < 0 ? UIFontWeightMedium : UIFontWeightSemibold, rest || i < 0 ? 0.5 : 1);
-        l.text = i < 0 ? wd[i + 7] : [NSString stringWithFormat:@"%ld", (long)i + 1];
+        l.text = i < 0 ? hd[i + 7] : [NSString stringWithFormat:@"%ld", (long)i + 1];
         l.textAlignment = NSTextAlignmentCenter;
         l.frame = CGRectMake(col * cw + 8, row * ch, 30, 30);
         if (today) { l.backgroundColor = RGB(255, 159, 10); l.textColor = [UIColor blackColor]; l.layer.cornerRadius = 15; l.clipsToBounds = YES; }
@@ -801,7 +802,7 @@ static UIImage *SMSym(NSString *n, CGFloat s, UIColor *c) {   // 單色符號（
         _fill = [[UIView alloc] init]; _fill.backgroundColor = [UIColor whiteColor]; _fill.userInteractionEnabled = NO;
         _iv = [[UIImageView alloc] initWithImage:SMGlyphImage(SMGlyphSun, 24, [UIColor colorWithWhite:0.45 alpha:1])];
         [self addSubview:_fill]; [self addSubview:_iv];
-        self.isAccessibilityElement = YES; self.accessibilityLabel = @"iPad 亮度";
+        self.isAccessibilityElement = YES; self.accessibilityLabel = L(@"iPad 亮度");
     }
     return self;
 }
@@ -868,7 +869,7 @@ static void SMDiag(NSString *l) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.view.backgroundColor = RGB(11, 11, 11);   // 跟面板網頁同色
-    _back = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:@"返回主畫面" target:self action:@selector(dismissSelf)];
+    _back = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"返回主畫面") target:self action:@selector(dismissSelf)];
     [self.view addSubview:_back];
     _time = SMLabel(17, UIFontWeightSemibold, 1); _time.textAlignment = NSTextAlignmentCenter;
     _time.font = [UIFont monospacedDigitSystemFontOfSize:17 weight:UIFontWeightSemibold];
@@ -933,9 +934,9 @@ static void SMDiag(NSString *l) {
     NSString *title = [b[@"title"] isKindOfClass:[NSString class]] ? b[@"title"] : @"", *mode = [b[@"mode"] isKindOfClass:[NSString class]] ? b[@"mode"] : @"append";
     NSNumber *shuffle = [b[@"shuffle"] isKindOfClass:[NSNumber class]] ? b[@"shuffle"] : nil;
     [SKCloudServiceController requestAuthorization:^(SKCloudServiceAuthorizationStatus st) {
-        if (st != SKCloudServiceAuthorizationStatusAuthorized) { [self say:@"⚠ 先到 iPad 設定，允許 miniDuo 使用 Apple Music"]; return; }
+        if (st != SKCloudServiceAuthorizationStatusAuthorized) { [self say:L(@"⚠ 先到 iPad 設定，允許 miniDuo 使用 Apple Music")]; return; }
         [[[SKCloudServiceController alloc] init] requestCapabilitiesWithCompletionHandler:^(SKCloudServiceCapability cap, NSError *e) {
-            if (!(cap & SKCloudServiceCapabilityMusicCatalogPlayback)) { [self say:@"⚠ 這台 iPad 還不能播 Apple Music，先到「音樂」App 登入訂閱帳號"]; return; }
+            if (!(cap & SKCloudServiceCapabilityMusicCatalogPlayback)) { [self say:L(@"⚠ 這台 iPad 還不能播 Apple Music，先到「音樂」App 登入訂閱帳號")]; return; }
             dispatch_async(dispatch_get_main_queue(), ^{ [self playIDs:ids title:title mode:mode shuffle:shuffle]; });
         }];
     }];
@@ -944,15 +945,15 @@ static void SMDiag(NSString *l) {
     MPMusicPlayerController<MPSystemMusicPlayerController> *p = [MPMusicPlayerController systemMusicPlayer];
     MPMusicPlayerStoreQueueDescriptor *q = [[MPMusicPlayerStoreQueueDescriptor alloc] initWithStoreIDs:ids];
     BOOL playing = p.playbackState == MPMusicPlaybackStatePlaying;
-    if (playing && [mode isEqualToString:@"next"]) { [p prependQueueDescriptor:q]; [self say:[@"✓ 已插播下一首：" stringByAppendingString:title]]; return; }
-    if (playing && ![mode isEqualToString:@"play"]) { [p appendQueueDescriptor:q]; [self say:[@"✓ 已加入待播：" stringByAppendingString:title]]; return; }
+    if (playing && [mode isEqualToString:@"next"]) { [p prependQueueDescriptor:q]; [self say:[L(@"✓ 已插播下一首：") stringByAppendingString:title]]; return; }
+    if (playing && ![mode isEqualToString:@"play"]) { [p appendQueueDescriptor:q]; [self say:[L(@"✓ 已加入待播：") stringByAppendingString:title]]; return; }
     if (shuffle) p.shuffleMode = shuffle.boolValue ? MPMusicShuffleModeSongs : MPMusicShuffleModeOff;
     [p setQueueWithDescriptor:q];
     [p prepareToPlayWithCompletionHandler:^(NSError *err) {
         dispatch_async(dispatch_get_main_queue(), ^{
-            if (err) { [self say:@"⚠ 這首在 iPad 上播不出來"]; return; }
+            if (err) { [self say:L(@"⚠ 這首在 iPad 上播不出來")]; return; }
             [p play];
-            [self say:[@"✓ iPad 播放：" stringByAppendingString:title]];
+            [self say:[L(@"✓ iPad 播放：") stringByAppendingString:title]];
         });
     }];
 }
@@ -962,12 +963,12 @@ static void SMDiag(NSString *l) {
 - (void)showWeb { [UIView animateWithDuration:0.25 animations:^{ self->_web.alpha = 1; }]; }
 - (void)webViewWebContentProcessDidTerminate:(WKWebView *)w {   // 記憶體不夠，系統把網頁關掉：自己重載；一分鐘內又被關就停，不要一直轉
     CFTimeInterval now = CACurrentMediaTime(); BOOL again = _died && now - _died < 60; _died = now; _retried = NO; SMDiag(([NSString stringWithFormat:@"web died again=%d", again]));
-    if (again) { [w loadHTMLString:@"<meta name=viewport content='width=device-width'><body style='background:transparent;color:#fff;font:20px -apple-system;text-align:center;padding-top:45vh'>記憶體不夠，按返回再開一次" baseURL:nil]; return; }
+    if (again) { [w loadHTMLString:[@"<meta name=viewport content='width=device-width'><body style='background:transparent;color:#fff;font:20px -apple-system;text-align:center;padding-top:45vh'>" stringByAppendingString:L(@"記憶體不夠，按返回再開一次")] baseURL:nil]; return; }
     [w loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:self.targetURL ?: kDeskPanelBase] cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:15]];
 }
 - (void)webView:(WKWebView *)w didFailProvisionalNavigation:(WKNavigation *)n withError:(NSError *)e {
     if (e.code == NSURLErrorCancelled) return;
-    [w loadHTMLString:@"<meta name=viewport content='width=device-width'><body style='background:transparent;color:#fff;font:20px -apple-system;text-align:center;padding-top:45vh'>連不到伺服器" baseURL:nil];
+    [w loadHTMLString:[@"<meta name=viewport content='width=device-width'><body style='background:transparent;color:#fff;font:20px -apple-system;text-align:center;padding-top:45vh'>" stringByAppendingString:L(@"連不到伺服器")] baseURL:nil];
 }
 - (void)webView:(WKWebView *)w decidePolicyForNavigationResponse:(WKNavigationResponse *)r decisionHandler:(void (^)(WKNavigationResponsePolicy))ok {
     if (r.forMainFrame) _code = [r.response isKindOfClass:[NSHTTPURLResponse class]] ? [(NSHTTPURLResponse *)r.response statusCode] : 0;
@@ -1015,8 +1016,8 @@ static void SMDiag(NSString *l) {
 // 天氣：小工具和這一頁共用的名稱、圖示、天空顏色
 // ============================================================================
 static NSString *SMWxName(int code) {
-    return code == 0 ? @"晴" : code == 1 ? @"大致晴" : code == 2 ? @"多雲" : code == 3 ? @"陰" : code <= 48 ? @"霧" : code <= 57 ? @"毛毛雨" :
-           code == 61 ? @"小雨" : code == 63 ? @"雨" : code <= 67 ? @"大雨" : code <= 77 ? @"雪" : code <= 81 ? @"陣雨" : code <= 86 ? @"強陣雨" : @"雷雨";
+    return code == 0 ? L(@"晴") : code == 1 ? L(@"大致晴") : code == 2 ? L(@"多雲") : code == 3 ? L(@"陰") : code <= 48 ? L(@"霧") : code <= 57 ? L(@"毛毛雨") :
+           code == 61 ? L(@"小雨") : code == 63 ? L(@"雨") : code <= 67 ? L(@"大雨") : code <= 77 ? L(@"雪") : code <= 81 ? L(@"陣雨") : code <= 86 ? L(@"強陣雨") : L(@"雷雨");
 }
 static UIImage *SMWxIcon(int code, BOOL day, CGFloat size) {
     BOOL clear = code <= 1;
@@ -1061,8 +1062,8 @@ static NSArray<UIColor *> *SMWxSky(int code, BOOL day) {
     [self put:[NSString stringWithFormat:@"%ld°", lround([self num:c[@"temperature_2m"] at:0])] size:140 weight:UIFontWeightThin alpha:1 frame:CGRectMake(52, 98, 330, 156) to:self.view];
     UIImageView *ic = [[UIImageView alloc] initWithImage:SMWxIcon(code, day, 34)]; ic.frame = CGRectMake(60, 268, 34, 34); [self.view addSubview:ic];
     [self put:SMWxName(code) size:24 weight:UIFontWeightSemibold alpha:1 frame:CGRectMake(104, 268, 240, 34) to:self.view];
-    [self put:[NSString stringWithFormat:@"高 %ld°　低 %ld°", lround([self num:d[@"temperature_2m_max"] at:0]), lround([self num:d[@"temperature_2m_min"] at:0])] size:20 weight:UIFontWeightMedium alpha:0.9 frame:CGRectMake(60, 312, 300, 26) to:self.view];
-    NSArray *k = @[@"體感", @"濕度", @"今天降雨"];
+    [self put:[NSString stringWithFormat:L(@"高 %ld°　低 %ld°"), lround([self num:d[@"temperature_2m_max"] at:0]), lround([self num:d[@"temperature_2m_min"] at:0])] size:20 weight:UIFontWeightMedium alpha:0.9 frame:CGRectMake(60, 312, 300, 26) to:self.view];
+    NSArray *k = @[L(@"體感"), L(@"濕度"), L(@"今天降雨")];
     NSArray *v = @[[NSString stringWithFormat:@"%ld°", lround([self num:c[@"apparent_temperature"] at:0])], [NSString stringWithFormat:@"%ld%%", lround([self num:c[@"relative_humidity_2m"] at:0])],
                    [NSString stringWithFormat:@"%ld%%", lround([self num:d[@"precipitation_probability_max"] at:0])]];
     UIView *info = [self box:CGRectMake(53, 536, 300, 177)];
@@ -1079,7 +1080,7 @@ static NSArray<UIColor *> *SMWxSky(int code, BOOL day) {
     for (NSUInteger i = 0; i < n; i++) {
         CGFloat x = 10 + i * 66;
         NSString *t = [self str:h[@"time"] at:i];
-        [self put:i == 0 ? @"現在" : t.length >= 13 ? [NSString stringWithFormat:@"%d時", [[t substringWithRange:NSMakeRange(11, 2)] intValue]] : @"" size:15 weight:UIFontWeightSemibold alpha:0.85 frame:CGRectMake(x, 18, 66, 20) to:sc].textAlignment = NSTextAlignmentCenter;
+        [self put:i == 0 ? L(@"現在") : t.length >= 13 ? [NSString stringWithFormat:L(@"%d時"), [[t substringWithRange:NSMakeRange(11, 2)] intValue]] : @"" size:15 weight:UIFontWeightSemibold alpha:0.85 frame:CGRectMake(x, 18, 66, 20) to:sc].textAlignment = NSTextAlignmentCenter;
         UIImageView *iv = [[UIImageView alloc] initWithImage:SMWxIcon((int)[self num:h[@"weather_code"] at:i], [self num:h[@"is_day"] at:i] != 0, 28)];
         iv.frame = CGRectMake(x + 19, 56, 28, 28); [sc addSubview:iv];
         [self put:[NSString stringWithFormat:@"%ld°", lround(i == 0 ? [self num:c[@"temperature_2m"] at:0] : [self num:h[@"temperature_2m"] at:i])] size:19 weight:UIFontWeightSemibold alpha:1 frame:CGRectMake(x + 3, 102, 66, 26) to:sc].textAlignment = NSTextAlignmentCenter;
@@ -1092,13 +1093,13 @@ static NSArray<UIColor *> *SMWxSky(int code, BOOL day) {
     double lo = 99, hi = -99;
     for (NSUInteger i = 0; i < m; i++) { lo = MIN(lo, [self num:d[@"temperature_2m_min"] at:i]); hi = MAX(hi, [self num:d[@"temperature_2m_max"] at:i]); }
     NSDateFormatter *in = [[NSDateFormatter alloc] init]; in.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"]; in.dateFormat = @"yyyy-MM-dd";
-    NSDateFormatter *out = [[NSDateFormatter alloc] init]; out.locale = [NSLocale localeWithLocaleIdentifier:@"zh_TW"]; out.dateFormat = @"EEE";
+    NSDateFormatter *out = [[NSDateFormatter alloc] init]; out.locale = SMLocale(); out.dateFormat = @"EEE";
     for (NSUInteger i = 0; i < m; i++) {
         CGFloat y = 8 + i * 66, W = 170;
         double a = [self num:d[@"temperature_2m_min"] at:i], b = [self num:d[@"temperature_2m_max"] at:i], span = MAX(1, hi - lo);
         if (i) { UIView *ln = [[UIView alloc] initWithFrame:CGRectMake(20, y, 457, 0.5)]; ln.backgroundColor = WHITE(0.2); [db addSubview:ln]; }
         NSDate *dt = [in dateFromString:[self str:d[@"time"] at:i]];
-        [self put:i == 0 ? @"今天" : dt ? [out stringFromDate:dt] : @"" size:20 weight:UIFontWeightSemibold alpha:1 frame:CGRectMake(20, y, 60, 66) to:db];
+        [self put:i == 0 ? L(@"今天") : dt ? [out stringFromDate:dt] : @"" size:20 weight:UIFontWeightSemibold alpha:1 frame:CGRectMake(20, y, 60, 66) to:db];
         UIImageView *iv = [[UIImageView alloc] initWithImage:SMWxIcon((int)[self num:d[@"weather_code"] at:i], YES, 28)]; iv.frame = CGRectMake(92, y + 19, 28, 28); [db addSubview:iv];
         [self put:[NSString stringWithFormat:@"%ld%%", lround([self num:d[@"precipitation_probability_max"] at:i])] size:15 weight:UIFontWeightSemibold alpha:1 frame:CGRectMake(128, y, 52, 66) to:db].textColor = RGB(140, 214, 255);
         [self put:[NSString stringWithFormat:@"%ld°", lround(a)] size:20 weight:UIFontWeightMedium alpha:0.7 frame:CGRectMake(184, y, 44, 66) to:db].textAlignment = NSTextAlignmentRight;
@@ -1113,7 +1114,7 @@ static NSArray<UIColor *> *SMWxSky(int code, BOOL day) {
     _time = SMLabel(17, UIFontWeightSemibold, 1); _time.textAlignment = NSTextAlignmentCenter;
     _time.font = [UIFont monospacedDigitSystemFontOfSize:17 weight:UIFontWeightSemibold]; _time.frame = CGRectMake(kRailX - 42, kRailTimeY - 12, 84, 24);
     _ring = [[SMStatusRing alloc] initWithFrame:CGRectMake(0, 0, 52, 52)]; _ring.center = CGPointMake(kRailX, kRailRingY); _ring.userInteractionEnabled = NO;
-    SMRoundBtn *back = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:@"返回主畫面" target:self action:@selector(leave)]; back.frame = CGRectMake(kRailX - 27, 136, 54, 54);
+    SMRoundBtn *back = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"返回主畫面") target:self action:@selector(leave)]; back.frame = CGRectMake(kRailX - 27, 136, 54, 54);
     for (UIView *x in @[_time, _ring, back]) [self.view addSubview:x];
     [self tick];
 }
@@ -1279,7 +1280,7 @@ static UIImage *SMB64(id v) {
     }
     _tabs.frame = CGRectMake(53, 38, MAX(0, x - 1), 56); _tabs.hidden = !_list.count;
     BOOL live = [_front isEqualToString:_cur];
-    _note.text = !_trusted ? @"Mac 還沒開輔助使用權限" : live ? @"已接上 Mac" : @"點上面的名稱切到這個軟體";
+    _note.text = !_trusted ? L(@"Mac 還沒開輔助使用權限") : live ? L(@"已接上 Mac") : L(@"點上面的名稱切到這個軟體");
     CGFloat nw = ceil([_note sizeThatFits:CGSizeMake(400, 36)].width); _noteBox.frame = CGRectMake(874 - nw - 41, 48, nw + 41, 36);
     _dot.frame = CGRectMake(14, 14, 8, 8); _note.frame = CGRectMake(28, 0, nw + 2, 36); _dot.backgroundColor = live && _trusted ? RGB(48, 209, 88) : RGB(255, 159, 10);
     [UIView animateWithDuration:0.2 animations:^{ self->_keys.alpha = live && self->_trusted ? 1 : 0.5; }];
@@ -1466,24 +1467,24 @@ static const CFTimeInterval kIdle = 600;
     _src = [self add:SMLabel(12, UIFontWeightBold, 0.62) to:_music];
     _song = [self add:SMLabel(20, UIFontWeightBold, 1) to:_music];
     _artist = [self add:SMLabel(17, UIFontWeightMedium, 0.68) to:_music];
-    _prev = [SMRoundBtn glyph:SMGlyphPrev scale:0.46 name:@"上一首" target:self action:@selector(mediaPrev)];
-    _play = [SMRoundBtn glyph:SMGlyphPlay scale:0.42 name:@"播放／暫停" target:self action:@selector(mediaToggle)];
-    _play.word = @"播放"; _play.idle = WHITE(0.28);
-    _next = [SMRoundBtn glyph:SMGlyphNext scale:0.46 name:@"下一首" target:self action:@selector(mediaNext)];
+    _prev = [SMRoundBtn glyph:SMGlyphPrev scale:0.46 name:L(@"上一首") target:self action:@selector(mediaPrev)];
+    _play = [SMRoundBtn glyph:SMGlyphPlay scale:0.42 name:L(@"播放／暫停") target:self action:@selector(mediaToggle)];
+    _play.word = L(@"播放"); _play.idle = WHITE(0.28);
+    _next = [SMRoundBtn glyph:SMGlyphNext scale:0.46 name:L(@"下一首") target:self action:@selector(mediaNext)];
     for (UIView *v in @[_prev, _play, _next]) [_music addSubview:v];
     _volBox = [[UIView alloc] init]; _volBox.backgroundColor = WHITE(0.10); _volBox.layer.cornerRadius = 16;
     [_music addSubview:_volBox];
-    _volDown = [SMRoundBtn glyph:SMGlyphMinus scale:0.40 name:@"家裡音量減" target:self action:@selector(volDown)];
-    _volUp = [SMRoundBtn glyph:SMGlyphPlus scale:0.40 name:@"家裡音量加" target:self action:@selector(volUp)];
+    _volDown = [SMRoundBtn glyph:SMGlyphMinus scale:0.40 name:L(@"家裡音量減") target:self action:@selector(volDown)];
+    _volUp = [SMRoundBtn glyph:SMGlyphPlus scale:0.40 name:L(@"家裡音量加") target:self action:@selector(volUp)];
     _vol = [self add:SMLabel(14, UIFontWeightSemibold, 1) to:_volBox];
     _vol.font = [UIFont monospacedDigitSystemFontOfSize:14 weight:UIFontWeightSemibold];
-    _vol.textAlignment = NSTextAlignmentCenter; _vol.text = @"音量";
+    _vol.textAlignment = NSTextAlignmentCenter; _vol.text = L(@"音量");
     [_volBox addSubview:_volDown]; [_volBox addSubview:_volUp];
     _air = [[AVRoutePickerView alloc] init];
     _air.tintColor = [UIColor whiteColor]; _air.activeTintColor = RGB(255, 159, 10);
-    _air.accessibilityLabel = @"選擇 iPad 的播放喇叭";
+    _air.accessibilityLabel = L(@"選擇 iPad 的播放喇叭");
     [_music addSubview:_air];
-    [self showSong:@"讀取中" artist:@"" source:@"家裡" cover:nil playing:NO];
+    [self showSong:L(@"讀取中") artist:@"" source:L(@"家裡") cover:nil playing:NO];
 }
 
 - (void)buildToday {
@@ -1509,42 +1510,42 @@ static const CFTimeInterval kIdle = 600;
     _newsRow = nr; _newsLine = nl;
     _unlock = [UIButton buttonWithType:UIButtonTypeSystem];
     _unlock.backgroundColor = [UIColor colorWithWhite:0.08 alpha:1]; _unlock.layer.cornerRadius = 22; _unlock.hidden = YES;
-    [_unlock setTitle:@"輸入面板密碼" forState:UIControlStateNormal];
+    [_unlock setTitle:L(@"輸入面板密碼") forState:UIControlStateNormal];
     [_unlock setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
     _unlock.titleLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightSemibold];
     [_unlock addTarget:self action:@selector(promptUnlockPanel) forControlEvents:UIControlEventTouchUpInside];
     [_today addSubview:_unlock];
-    [self setNews:@[SMServer().length ? @"正在同步新聞" : @"還沒設定伺服器，到「miniDuo 設定」填"]];
+    [self setNews:@[SMServer().length ? L(@"正在同步新聞") : L(@"還沒設定伺服器，到「miniDuo 設定」填")]];
 }
 
 // 主畫面預設的圖示：自己的網頁（config.json 的 pages）、系統 App、有裝才出現的其他 App。標 dock 的放右緣
 static NSArray<NSDictionary *> *SMItems(void) {
     static NSArray *all; if (all) return all;
     NSSet *have = [NSSet setWithArray:[SMInstalled() valueForKey:@"id"]]; NSMutableArray *m = [NSMutableArray array];
-    if (SMServer().length) [m addObject:@{ @"title": @"桌上面板", @"hash": @"", @"icon": @"icon_panel", @"glyph": @(SMGlyphPanel), @"top": RGB(94, 156, 255), @"bottom": RGB(28, 92, 232) }];
+    if (SMServer().length) [m addObject:@{ @"title": L(@"桌上面板"), @"hash": @"", @"icon": @"icon_panel", @"glyph": @(SMGlyphPanel), @"top": RGB(94, 156, 255), @"bottom": RGB(28, 92, 232) }];
     NSDictionary *g = @{ @"panel": @(SMGlyphPanel), @"remote": @(SMGlyphRemote), @"music": @(SMGlyphQueue), @"ball": @(SMGlyphBall), @"chart": @(SMGlyphChart), @"flag": @(SMGlyphFlag), @"cloud": @(SMGlyphCloud) };
     for (NSDictionary *d in SMConfigPages()) {
         if (![d[@"path"] length]) continue;
         UIColor *c = SMHexColor(d[@"color"], RGB(90, 96, 112)); CGFloat h, s, b, a; [c getHue:&h saturation:&s brightness:&b alpha:&a];
         [m addObject:@{ @"title": d[@"title"], @"hash": d[@"path"], @"glyph": g[SMTxt(d[@"glyph"])] ?: @(SMGlyphPanel), @"top": [UIColor colorWithHue:h saturation:s * 0.86 brightness:MIN(1, b * 1.18) alpha:1], @"bottom": [UIColor colorWithHue:h saturation:s brightness:b * 0.82 alpha:1] }];
     }
-    [m addObject:@{ @"title": @"miniDuo 設定", @"id": kSettings, @"glyph": @(SMGlyphTune), @"top": RGB(142, 146, 160), @"bottom": RGB(84, 88, 102) }];
+    [m addObject:@{ @"title": SMZh() ? @"miniDuo 設定" : @"miniDuo", @"id": kSettings, @"glyph": @(SMGlyphTune), @"top": RGB(142, 146, 160), @"bottom": RGB(84, 88, 102) }];
     [m addObjectsFromArray:@[
-        @{ @"title": @"充電上限", @"id": @"chaoge.ChargeLimiter", @"icon": @"icon_charge" },
+        @{ @"title": L(@"充電上限"), @"id": @"chaoge.ChargeLimiter", @"icon": @"icon_charge" },
         @{ @"title": @"Sileo",    @"id": @"org.coolstar.SileoStore" },
-        @{ @"title": @"行事曆",   @"id": @"com.apple.mobilecal" },
-        @{ @"title": @"備忘錄",   @"id": @"com.apple.mobilenotes" },
-        @{ @"title": @"照片",     @"id": @"com.apple.mobileslideshow" },
-        @{ @"title": @"相機",     @"id": @"com.apple.camera" },
-        @{ @"title": @"時鐘",     @"id": @"com.apple.mobiletimer" },
-        @{ @"title": @"檔案",     @"id": @"com.apple.DocumentsApp" },
-        @{ @"title": @"提醒事項", @"id": @"com.apple.reminders" },
+        @{ @"title": L(@"行事曆"),   @"id": @"com.apple.mobilecal" },
+        @{ @"title": L(@"備忘錄"),   @"id": @"com.apple.mobilenotes" },
+        @{ @"title": L(@"照片"),     @"id": @"com.apple.mobileslideshow" },
+        @{ @"title": L(@"相機"),     @"id": @"com.apple.camera" },
+        @{ @"title": L(@"時鐘"),     @"id": @"com.apple.mobiletimer" },
+        @{ @"title": L(@"檔案"),     @"id": @"com.apple.DocumentsApp" },
+        @{ @"title": L(@"提醒事項"), @"id": @"com.apple.reminders" },
         @{ @"title": @"App Store", @"id": @"com.apple.AppStore" },
-        @{ @"title": @"副螢幕",   @"id": @"org.opendisplay-legacy.receiver", @"icon": @"icon_display", @"dock": @YES },
+        @{ @"title": L(@"副螢幕"),   @"id": @"org.opendisplay-legacy.receiver", @"icon": @"icon_display", @"dock": @YES },
         @{ @"title": @"Safari",   @"id": @"com.apple.mobilesafari", @"dock": @YES },
-        @{ @"title": @"音樂",     @"id": @"com.apple.Music", @"dock": @YES },
+        @{ @"title": L(@"音樂"),     @"id": @"com.apple.Music", @"dock": @YES },
         @{ @"title": @"Spotify",  @"id": kSpotify, @"dock": @YES },
-        @{ @"title": @"設定",     @"id": @"com.apple.Preferences", @"dock": @YES }
+        @{ @"title": L(@"設定"),     @"id": @"com.apple.Preferences", @"dock": @YES }
     ]];
     for (NSDictionary *d in [m copy]) if (d[@"id"] && ![d[@"id"] hasPrefix:@"com.apple."] && ![d[@"id"] hasPrefix:@"org.opendisplay"] && ![d[@"id"] isEqual:kSettings] && ![have containsObject:d[@"id"]]) [m removeObject:d];   // 副螢幕是內建的，一定放；設定頁也是
     return all = [m copy];
@@ -1663,16 +1664,16 @@ static NSMutableArray *SMCopy2(NSArray<NSArray *> *l) { NSMutableArray *o = [NSM
     _editing = on;
     for (SMTile *t in [[self allTiles] arrayByAddingObjectsFromArray:_dockTiles]) { [t jiggle:on]; for (UIGestureRecognizer *g in t.gestureRecognizers) if ([g isKindOfClass:[UILongPressGestureRecognizer class]]) ((UILongPressGestureRecognizer *)g).minimumPressDuration = on ? 0.08 : 0.5; }
     if (!_done) {
-        _done = [SMRoundBtn glyph:SMGlyphNone scale:0 name:@"完成" target:self action:@selector(endEdit)]; _done.word = @"完成"; _done.idle = WHITE(0.28); _done.frame = CGRectMake(802, 13, 72, 34); _done.alpha = 0; [self.view addSubview:_done];
-        _plus = [SMRoundBtn glyph:SMGlyphPlus scale:0.46 name:@"加入小工具" target:self action:@selector(openGallery)]; _plus.idle = WHITE(0.28); _plus.frame = CGRectMake(53, 13, 58, 34); _plus.alpha = 0; [self.view addSubview:_plus];
-        _nameBtn = [SMRoundBtn glyph:SMGlyphNone scale:0 name:@"名稱" target:self action:@selector(toggleNames)]; _nameBtn.idle = WHITE(0.28); _nameBtn.frame = CGRectMake(121, 13, 100, 34); _nameBtn.alpha = 0; [self.view addSubview:_nameBtn]; _nameBtn.word = gSMBare ? @"顯示名稱" : @"隱藏名稱";
-        _wallBtn = [SMRoundBtn glyph:SMGlyphNone scale:0 name:@"換桌布" target:self action:@selector(cycleTheme)]; _wallBtn.idle = WHITE(0.28); _wallBtn.frame = CGRectMake(231, 13, 86, 34); _wallBtn.alpha = 0; [self.view addSubview:_wallBtn]; _wallBtn.word = @"換桌布";
+        _done = [SMRoundBtn glyph:SMGlyphNone scale:0 name:L(@"完成") target:self action:@selector(endEdit)]; _done.word = L(@"完成"); _done.idle = WHITE(0.28); _done.frame = CGRectMake(802, 13, 72, 34); _done.alpha = 0; [self.view addSubview:_done];
+        _plus = [SMRoundBtn glyph:SMGlyphPlus scale:0.46 name:L(@"加入小工具") target:self action:@selector(openGallery)]; _plus.idle = WHITE(0.28); _plus.frame = CGRectMake(53, 13, 58, 34); _plus.alpha = 0; [self.view addSubview:_plus];
+        _nameBtn = [SMRoundBtn glyph:SMGlyphNone scale:0 name:L(@"名稱") target:self action:@selector(toggleNames)]; _nameBtn.idle = WHITE(0.28); _nameBtn.frame = CGRectMake(121, 13, SMZh() ? 100 : 124, 34); _nameBtn.alpha = 0; [self.view addSubview:_nameBtn]; _nameBtn.word = gSMBare ? L(@"顯示名稱") : L(@"隱藏名稱");
+        _wallBtn = [SMRoundBtn glyph:SMGlyphNone scale:0 name:L(@"換桌布") target:self action:@selector(cycleTheme)]; _wallBtn.idle = WHITE(0.28); _wallBtn.frame = CGRectMake(SMZh() ? 231 : 255, 13, SMZh() ? 86 : 106, 34); _wallBtn.alpha = 0; [self.view addSubview:_wallBtn]; _wallBtn.word = L(@"換桌布");
     }
     for (SMPress *v in @[_done, _plus, _nameBtn, _wallBtn]) { v.gone = !on; [self.view bringSubviewToFront:v]; [UIView animateWithDuration:0.25 animations:^{ v.alpha = on; }]; }
     [self dots];
 }
 - (void)toggleNames {
-    gSMBare = !gSMBare; _nameBtn.word = gSMBare ? @"顯示名稱" : @"隱藏名稱"; for (SMTile *t in [self allTiles]) [t bare];
+    gSMBare = !gSMBare; _nameBtn.word = gSMBare ? L(@"顯示名稱") : L(@"隱藏名稱"); for (SMTile *t in [self allTiles]) [t bare];
 #ifndef SM_SHOT
     [[NSUserDefaults standardUserDefaults] setBool:gSMBare forKey:@"bare"];
 #endif
@@ -1696,9 +1697,9 @@ static NSMutableArray *SMCopy2(NSArray<NSArray *> *l) { NSMutableArray *o = [NSM
     } else if (g.state != UIGestureRecognizerStatePossible) { _held = nil; if (_drag == t) [self dropAt:p ok:g.state == UIGestureRecognizerStateEnded]; }
 }
 - (void)menuFor:(SMTile *)t {
-    [_menu removeFromSuperview]; UIButton *m = [UIButton buttonWithType:UIButtonTypeCustom]; m.frame = self.view.bounds; m.backgroundColor = [UIColor colorWithWhite:0 alpha:0.28]; m.accessibilityLabel = @"關閉選單"; [m addTarget:self action:@selector(closeMenu) forControlEvents:UIControlEventTouchUpInside]; _menu = m; _menuTile = t;
+    [_menu removeFromSuperview]; UIButton *m = [UIButton buttonWithType:UIButtonTypeCustom]; m.frame = self.view.bounds; m.backgroundColor = [UIColor colorWithWhite:0 alpha:0.28]; m.accessibilityLabel = L(@"關閉選單"); [m addTarget:self action:@selector(closeMenu) forControlEvents:UIControlEventTouchUpInside]; _menu = m; _menuTile = t;
     UIView *b = [[UIView alloc] init]; b.backgroundColor = RGBA(246, 246, 248, 0.97); SMRound(b.layer, 14); b.clipsToBounds = YES; [m addSubview:b];
-    NSArray *n = @[@"編輯堆疊", @"編輯主畫面", t.ids.count > 1 ? @"移除堆疊" : @"移除小工具"]; const CGFloat w = 250, h = 46; CGRect f = [t convertRect:t.bounds toView:self.view];
+    NSArray *n = @[L(@"編輯堆疊"), L(@"編輯主畫面"), t.ids.count > 1 ? L(@"移除堆疊") : L(@"移除小工具")]; const CGFloat w = 250, h = 46; CGRect f = [t convertRect:t.bounds toView:self.view];
     for (int i = 0; i < 3; i++) {
         UIButton *r = [UIButton buttonWithType:UIButtonTypeSystem]; r.frame = CGRectMake(0, i * h, w, h); r.tag = i; [r setTitle:n[i] forState:UIControlStateNormal]; [r setTitleColor:i == 2 ? RGB(255, 59, 48) : [UIColor blackColor] forState:UIControlStateNormal]; r.titleLabel.font = [UIFont systemFontOfSize:17]; r.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeft; r.contentEdgeInsets = UIEdgeInsetsMake(0, 18, 0, 18); [r addTarget:self action:@selector(menuPick:) forControlEvents:UIControlEventTouchUpInside]; [b addSubview:r];
         if (i) { UIView *l = [[UIView alloc] initWithFrame:CGRectMake(0, i * h, w, 0.5)]; l.backgroundColor = RGB(206, 206, 212); [b addSubview:l]; }
@@ -1711,8 +1712,8 @@ static NSMutableArray *SMCopy2(NSArray<NSArray *> *l) { NSMutableArray *o = [NSM
 - (void)askRemove:(SMTile *)t {
     if (_drag || self.presentedViewController) return;
     BOOL s = t.ids.count > 1; NSString *n = SMKind(t.ids.firstObject)[@"n"];
-    UIAlertController *a = [UIAlertController alertControllerWithTitle:s ? @"移除小工具堆疊？" : [NSString stringWithFormat:@"移除「%@」小工具？", n] message:s ? @"這一疊裡的小工具會一起移除，App 和資料都不會刪掉。" : @"App 和資料都不會刪掉。" preferredStyle:UIAlertControllerStyleAlert];
-    [a addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]]; [a addAction:[UIAlertAction actionWithTitle:@"移除" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *x) { [self remove:t]; }]]; [self presentViewController:a animated:YES completion:nil];
+    UIAlertController *a = [UIAlertController alertControllerWithTitle:s ? L(@"移除小工具堆疊？") : [NSString stringWithFormat:L(@"移除「%@」小工具？"), n] message:s ? L(@"這一疊裡的小工具會一起移除，App 和資料都不會刪掉。") : L(@"App 和資料都不會刪掉。") preferredStyle:UIAlertControllerStyleAlert];
+    [a addAction:[UIAlertAction actionWithTitle:L(@"取消") style:UIAlertActionStyleCancel handler:nil]]; [a addAction:[UIAlertAction actionWithTitle:L(@"移除") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *x) { [self remove:t]; }]]; [self presentViewController:a animated:YES completion:nil];
 }
 - (void)drop:(SMTile *)t { for (SMGrid *g in [@[_left] arrayByAddingObjectsFromArray:_grids]) for (NSMutableArray *l in g.lists) [l removeObject:t]; }
 - (void)remove:(SMTile *)t {
@@ -1758,7 +1759,7 @@ static NSMutableArray *SMCopy2(NSArray<NSArray *> *l) { NSMutableArray *o = [NSM
     NSUInteger at = MAX(0, _h - 2);   // 左邊那個半頁；一半是 -1 頁時加在主畫面那半
     if (at >= l.count) return;
     [l[at] insertObject:t atIndex:0];
-    if (!SMFlow(l, left ? 1 : kMaxPages)) { [self showToast:left ? @"這一頁滿了，先移除一個再加" : @"頁數滿了，先移除一個再加"]; return; }
+    if (!SMFlow(l, left ? 1 : kMaxPages)) { [self showToast:left ? L(@"這一頁滿了，先移除一個再加") : L(@"頁數滿了，先移除一個再加")]; return; }
     [self steal:k except:nil]; if (left) [self setLeft:l]; else [self setMain:l];
     [self fill:t dark:left]; for (int h = 0; h < 2; h++) for (SMGrid *g in [@[_left] arrayByAddingObjectsFromArray:_grids]) if ([g.lists[h] containsObject:t]) t.center = [self spot:t half:h];
     t.alpha = 0; t.transform = CGAffineTransformMakeScale(0.6, 0.6); [self spring:^{ t.alpha = 1; t.transform = CGAffineTransformIdentity; [self placeAll]; }];
@@ -1848,7 +1849,7 @@ static NSMutableArray *SMCopy2(NSArray<NSArray *> *l) { NSMutableArray *o = [NSM
         [UIView animateWithDuration:0.2 animations:^{ t.alpha = 0; t.transform = CGAffineTransformMakeScale(0.7, 0.7); } completion:^(BOOL f) { [t removeFromSuperview]; }]; [self buzz]; [self spring:^{ [self placeAll]; }]; [self store]; return;
     }
     [self over:nil]; UIView *home = _dock; if (!t.dock) for (SMGrid *g in [@[_left] arrayByAddingObjectsFromArray:_grids]) if ([[self tilesIn:g] containsObject:t]) home = g;
-    if (home != _dock) { NSInteger u = [self unit:home] + ([((SMGrid *)home).lists[1] containsObject:t] ? 1 : 0); if (u < _h || u > _h + 1) { if (ok && t.size && _h < 2 && home != _left) [self showToast:@"這一頁放不下"]; [self goTo:u < _h ? u : u - 1]; } }
+    if (home != _dock) { NSInteger u = [self unit:home] + ([((SMGrid *)home).lists[1] containsObject:t] ? 1 : 0); if (u < _h || u > _h + 1) { if (ok && t.size && _h < 2 && home != _left) [self showToast:L(@"這一頁放不下")]; [self goTo:u < _h ? u : u - 1]; } }
     CGPoint c = [self.view convertPoint:t.center toView:home]; [home addSubview:t]; t.center = c; _drag = nil; [t lifted:NO]; [self fillAll];
     [UIView animateWithDuration:0.36 delay:0 usingSpringWithDamping:0.82 initialSpringVelocity:0 options:UIViewAnimationOptionAllowUserInteraction animations:^{ t.transform = CGAffineTransformIdentity; t.alpha = 1; [self placeAll]; } completion:^(BOOL f) { if (self->_editing && self->_drag != t) [t jiggle:YES]; }];
     [self store];
@@ -1856,8 +1857,8 @@ static NSMutableArray *SMCopy2(NSArray<NSArray *> *l) { NSMutableArray *o = [NSM
 
 - (void)buildControls {
     _ctl = [[SMGlass alloc] initWithRadius:26 tint:[UIColor colorWithWhite:0.05 alpha:0.42]]; _ctl.frame = CGRectMake(0, 0, 378, 178);
-    NSArray *def = @[ @[@(SMGlyphFilm), @"看片", @"sceneMovie"], @[@(SMGlyphCase), @"工作", @"sceneWork"],
-                      @[@(SMGlyphMoon), @"睡覺／出門", @"sceneSleep"], @[@(SMGlyphLamp), @"檯燈", @"toggleLamp"] ];
+    NSArray *def = @[ @[@(SMGlyphFilm), L(@"看片"), @"sceneMovie"], @[@(SMGlyphCase), L(@"工作"), @"sceneWork"],
+                      @[@(SMGlyphMoon), L(@"睡覺／出門"), @"sceneSleep"], @[@(SMGlyphLamp), L(@"檯燈"), @"toggleLamp"] ];
     NSMutableArray *b = [NSMutableArray array], *l = [NSMutableArray array];
     for (NSArray *d in def) {
         SMRoundBtn *r = [SMRoundBtn glyph:[d[0] integerValue] scale:0.44 name:d[1] target:self action:NSSelectorFromString(d[2])];
@@ -1871,7 +1872,7 @@ static NSMutableArray *SMCopy2(NSArray<NSArray *> *l) { NSMutableArray *o = [NSM
     _bright.value = [UIScreen mainScreen].brightness;
     [_bright addTarget:self action:@selector(brightnessChanged) forControlEvents:UIControlEventValueChanged];
     [_ctl addSubview:_bright];
-    _awake = [SMRoundBtn glyph:SMGlyphAwake scale:0.50 name:@"螢幕常亮" target:self action:@selector(toggleAwake)];
+    _awake = [SMRoundBtn glyph:SMGlyphAwake scale:0.50 name:L(@"螢幕常亮") target:self action:@selector(toggleAwake)];
     _awake.on = YES;
     [_ctl addSubview:_awake];
 }
@@ -1903,7 +1904,7 @@ static NSMutableArray *SMCopy2(NSArray<NSArray *> *l) { NSMutableArray *o = [NSM
     if ([m[@"msg"] isKindOfClass:[NSString class]]) [self showToast:m[@"msg"]];
     if (m[@"apps"] && !_deckOn) {
         _deckOn = YES; [self settle];
-        [self showToast:@"已接上 Mac，往左滑是快捷鍵"];
+        [self showToast:L(@"已接上 Mac，往左滑是快捷鍵")];
     }
 }
 - (void)deckGone {
@@ -1985,7 +1986,7 @@ static const CGFloat kHalf = 443;   // 半頁的寬
     _railTime.font = [UIFont monospacedDigitSystemFontOfSize:17 weight:UIFontWeightSemibold];
     _railTime.textAlignment = NSTextAlignmentCenter; _railTime.userInteractionEnabled = YES;
     [_railTime addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(openStandBy)]];
-    _railTime.accessibilityHint = @"點一下看大時鐘";
+    _railTime.accessibilityHint = L(@"點一下看大時鐘");
     [self.view addSubview:_railTime];
     _ring = [[SMStatusRing alloc] initWithFrame:CGRectMake(0, 0, 52, 52)];
     [_ring addTarget:self action:@selector(openCC) forControlEvents:UIControlEventTouchUpInside];
@@ -1993,7 +1994,7 @@ static const CGFloat kHalf = 443;   // 半頁的寬
     _dock = [self glass:27 tint:RGBA(20, 20, 24, 0.36)]; _dock.plain = YES;
     for (SMTile *t in _dockTiles) [_dock addSubview:t];
     _search = [self glass:27 tint:RGBA(20, 20, 24, 0.36)]; _search.plain = YES;
-    SMRoundBtn *b = [SMRoundBtn glyph:SMGlyphSearch scale:0.44 name:@"搜尋 App" target:self action:@selector(openSearch)];
+    SMRoundBtn *b = [SMRoundBtn glyph:SMGlyphSearch scale:0.44 name:L(@"搜尋 App") target:self action:@selector(openSearch)];
     b.idle = [UIColor clearColor]; b.frame = CGRectMake(0, 0, 54, 54);
     [_search addSubview:b];
 }
@@ -2015,11 +2016,11 @@ static const CGFloat kHalf = 443;   // 半頁的寬
     else if (g.state == UIGestureRecognizerStateEnded) [_cc finish:[g velocityInView:self.view].y > 250 || (d > 0.4 && [g velocityInView:self.view].y > -250)];
     else if (g.state == UIGestureRecognizerStateCancelled) [_cc finish:NO];
 }
-- (void)ccSync { _cc.linked = _linked; _cc.why = _locked ? @"要重新解鎖" : SMOffline(); _cc.homeVol = _macVol; _bright.value = [UIScreen mainScreen].brightness; [_cc song:_song.text artist:_artist.text source:_src.text cover:_cover.image playing:_playing]; }
+- (void)ccSync { _cc.linked = _linked; _cc.why = _locked ? L(@"要重新解鎖") : SMOffline(); _cc.homeVol = _macVol; _bright.value = [UIScreen mainScreen].brightness; [_cc song:_song.text artist:_artist.text source:_src.text cover:_cover.image playing:_playing]; }
 - (void)ccAct:(NSString *)s {
     if ([s isEqual:@"prev"]) [self mediaPrev]; else if ([s isEqual:@"play"]) [self mediaToggle]; else if ([s isEqual:@"next"]) [self mediaNext]; else if ([s isEqual:@"lamp"]) [self toggleLamp]; else if ([s isEqual:@"awake"]) [self toggleAwake];
     else if ([s isEqual:@"clock"]) SMOpenBundleID(@"com.apple.mobiletimer"); else if ([s isEqual:@"camera"]) [self openCamera];
-    else if ([s isEqual:@"power"]) { if (!SMOpenBundleID(@"com.ichitaso.powerselectorapp")) [self showToast:@"打不開電源選單"]; }
+    else if ([s isEqual:@"power"]) { if (!SMOpenBundleID(@"com.ichitaso.powerselectorapp")) [self showToast:L(@"打不開電源選單")]; }
     else if ([s isEqual:@"scan"]) { SMScanVC *v = [SMScanVC new]; v.modalPresentationStyle = UIModalPresentationFullScreen; [self presentViewController:v animated:YES completion:nil]; }
 }
 
@@ -2092,10 +2093,10 @@ static const CGFloat kHalf = 443;   // 半頁的寬
 - (void)applyTheme {
     NSArray *t = @[
         @[ @"Duo" ],
-        @[ @"暮色", @[RGB(26, 32, 84), RGB(92, 80, 150), RGB(214, 142, 170), RGB(250, 196, 170)], RGB(74, 62, 104), @YES ],
-        @[ @"午夜", @[RGB(6, 10, 26), RGB(16, 30, 66), RGB(38, 66, 112), RGB(84, 118, 158)],        RGB(26, 40, 68),  @YES ],
-        @[ @"晨霧", @[RGB(66, 118, 168), RGB(120, 168, 200), RGB(196, 212, 214), RGB(240, 224, 200)], RGB(78, 112, 128), @NO ],
-        @[ @"石墨", @[RGB(18, 18, 20), RGB(34, 35, 40), RGB(58, 60, 66), RGB(84, 86, 92)],          RGB(38, 39, 44),  @NO ]
+        @[ L(@"暮色"), @[RGB(26, 32, 84), RGB(92, 80, 150), RGB(214, 142, 170), RGB(250, 196, 170)], RGB(74, 62, 104), @YES ],
+        @[ L(@"午夜"), @[RGB(6, 10, 26), RGB(16, 30, 66), RGB(38, 66, 112), RGB(84, 118, 158)],        RGB(26, 40, 68),  @YES ],
+        @[ L(@"晨霧"), @[RGB(66, 118, 168), RGB(120, 168, 200), RGB(196, 212, 214), RGB(240, 224, 200)], RGB(78, 112, 128), @NO ],
+        @[ L(@"石墨"), @[RGB(18, 18, 20), RGB(34, 35, 40), RGB(58, 60, 66), RGB(84, 86, 92)],          RGB(38, 39, 44),  @NO ]
     ];
     NSInteger n = t.count; _theme = ((_theme % n) + n) % n;
     UIImage *img = _theme == 0 ? SMDuoWallpaper(self.view.bounds.size) : SMWallpaper(self.view.bounds.size, t[_theme][1], t[_theme][2], [t[_theme][3] boolValue]);
@@ -2109,7 +2110,7 @@ static const CGFloat kHalf = 443;   // 半頁的寬
     _theme++;
     [self applyTheme];
     [[NSUserDefaults standardUserDefaults] setInteger:_theme forKey:@"theme5"];
-    [self showToast:[NSString stringWithFormat:@"桌布：%@　%@", self.title, [_ring summary]]];
+    [self showToast:[NSString stringWithFormat:L(@"桌布：%@　%@"), self.title, [_ring summary]]];
 }
 
 // ---- 每秒更新 ----
@@ -2157,14 +2158,14 @@ static const CGFloat kHalf = 443;   // 半頁的寬
     NSDictionary *h = _wxData[@"hourly"]; NSArray *p = [h[@"precipitation_probability"] isKindOfClass:[NSArray class]] ? h[@"precipitation_probability"] : @[], *t = [h[@"time"] isKindOfClass:[NSArray class]] ? h[@"time"] : @[]; NSString *s = nil;
     if (!SMWxOld() && !SMWet([_wxData[@"current"][@"weather_code"] intValue])) for (NSUInteger i = 0; i < 4 && i < p.count && i < t.count && !s; i++) {   // 已經在下就不用提醒
         if (![p[i] isKindOfClass:[NSNumber class]] || [p[i] intValue] < 60 || SMStr(t[i]).length < 13) continue;
-        s = [NSString stringWithFormat:i ? @"%d 點左右可能下雨・機率 %d%%" : @"%d 點這一小時可能下雨・機率 %d%%", [[t[i] substringWithRange:NSMakeRange(11, 2)] intValue], [p[i] intValue]];
+        s = [NSString stringWithFormat:i ? L(@"%d 點左右可能下雨・機率 %d%%") : L(@"%d 點這一小時可能下雨・機率 %d%%"), [[t[i] substringWithRange:NSMakeRange(11, 2)] intValue], [p[i] intValue]];
     }
     if (s && _wetOff && -_wetOff.timeIntervalSinceNow < 3 * 3600) s = nil;
     if (s && !_wet) {
         _wet = [[SMPress alloc] init]; _wet.backgroundColor = RGBA(24, 96, 204, 0.94); _wet.layer.cornerRadius = 18; _wet.alpha = 0; _wet.isAccessibilityElement = YES; [_wet addTarget:self action:@selector(wetTap) forControlEvents:UIControlEventTouchUpInside];
         _wetLbl = SMLabel(15, UIFontWeightSemibold, 1); _wetLbl.textAlignment = NSTextAlignmentCenter; [_wet addSubview:_wetLbl]; [self.view addSubview:_wet];
     }
-    _wetLbl.text = s; if (s) { CGFloat w = ceil([s sizeWithAttributes:@{ NSFontAttributeName: _wetLbl.font }].width) + 44; _wet.bounds = CGRectMake(0, 0, w, 36); _wet.center = CGPointMake(463, 30); _wetLbl.frame = _wet.bounds; _wet.accessibilityLabel = [s stringByAppendingString:@"，點一下收掉"]; }
+    _wetLbl.text = s; if (s) { CGFloat w = ceil([s sizeWithAttributes:@{ NSFontAttributeName: _wetLbl.font }].width) + 44; _wet.bounds = CGRectMake(0, 0, w, 36); _wet.center = CGPointMake(463, 30); _wetLbl.frame = _wet.bounds; _wet.accessibilityLabel = [s stringByAppendingString:L(@"，點一下收掉")]; }
     [self wetShow];
 }
 - (void)wetTap { _wetOff = [NSDate date]; _wetLbl.text = nil; [self wetShow]; }
@@ -2207,9 +2208,9 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
 
 - (void)showSong:(NSString *)title artist:(NSString *)artist source:(NSString *)src cover:(NSString *)cover playing:(BOOL)playing {
     if (!_artist.text.length != !artist.length) [self.view setNeedsLayout];   // 只有歌手有無會影響排版
-    _song.text = title; _artist.text = artist; _src.text = [@[@"沒有在播放", @"讀取中"] containsObject:title] ? src : [@"正在播放・" stringByAppendingString:src ?: @""];
+    _song.text = title; _artist.text = artist; _src.text = [@[L(@"沒有在播放"), L(@"讀取中")] containsObject:title] ? src : [L(@"正在播放・") stringByAppendingString:src ?: @""];
     _playing = playing;
-    [_play setGlyph:playing ? SMGlyphPause : SMGlyphPlay]; _play.word = playing ? @"暫停" : @"播放";
+    [_play setGlyph:playing ? SMGlyphPause : SMGlyphPlay]; _play.word = playing ? L(@"暫停") : L(@"播放");
     cover = cover ?: @"";
     if ([_coverURL isEqualToString:cover]) return;
     _coverURL = cover;
@@ -2249,7 +2250,7 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
 - (void)needUnlock {
     for (UILabel *l in [_mktName arrayByAddingObjectsFromArray:_mktPct]) l.text = @"";
     _unlock.hidden = NO;
-    [self setNews:@[@"輸入一次桌上面板的密碼，就能看新聞和切情境，之後記住一年"]];
+    [self setNews:@[L(@"輸入一次桌上面板的密碼，就能看新聞和切情境，之後記住一年")]];
 }
 
 - (void)refresh {
@@ -2269,8 +2270,8 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
             }
         }
         self->_local = it != nil;   // 家裡沒在播就看 iPad 自己
-        if (it) [self showSong:it.title.length ? it.title : @"未知曲目" artist:it.artist ?: @"" source:@"iPad" cover:nil playing:mp.playbackState == MPMusicPlaybackStatePlaying];
-        else [self showSong:@"沒有在播放" artist:@"" source:code == 200 ? @"家裡" : code > 0 ? @"伺服器出錯了" : SMOffline() cover:nil playing:NO];
+        if (it) [self showSong:it.title.length ? it.title : L(@"未知曲目") artist:it.artist ?: @"" source:@"iPad" cover:nil playing:mp.playbackState == MPMusicPlaybackStatePlaying];
+        else [self showSong:L(@"沒有在播放") artist:@"" source:code == 200 ? L(@"家裡") : code > 0 ? L(@"伺服器出錯了") : SMOffline() cover:nil playing:NO];
     }];
 
     CFTimeInterval now = CACurrentMediaTime();   // 歌曲每 5 秒、音量每 15 秒（控制中心開著時 5 秒）、新聞每 5 分鐘
@@ -2280,7 +2281,7 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
         self->_locked = NO; self->_unlock.hidden = YES;
         if ([j[@"vol"] isKindOfClass:[NSNumber class]] && now > self->_volAt) {   // 問到一半自己改過音量，就不用這次的舊數字
             self->_macVol = [j[@"vol"] integerValue];
-            self->_vol.text = [j[@"muted"] isKindOfClass:[NSNumber class]] && [j[@"muted"] boolValue] ? @"靜音" : [NSString stringWithFormat:@"%ld%%", (long)self->_macVol];
+            self->_vol.text = [j[@"muted"] isKindOfClass:[NSNumber class]] && [j[@"muted"] boolValue] ? L(@"靜音") : [NSString stringWithFormat:@"%ld%%", (long)self->_macVol];
         }
     }]; }
 
@@ -2298,22 +2299,22 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
         NSMutableArray *l = [NSMutableArray array];
         for (NSDictionary *s in ([j[@"stories"] isKindOfClass:[NSArray class]] ? j[@"stories"] : @[]))
             if (l.count < 3 && SMStr(s[@"title"]).length) [l addObject:s[@"title"]];
-        [self setNews:l.count ? l : @[@"目前沒有新聞"]];
+        [self setNews:l.count ? l : @[L(@"目前沒有新聞")]];
     }];
 }
 
 - (void)promptUnlockPanel {
-    UIAlertController *ac = [UIAlertController alertControllerWithTitle:@"解鎖桌上面板" message:@"輸入一次，之後記住一年" preferredStyle:UIAlertControllerStyleAlert];
-    [ac addTextFieldWithConfigurationHandler:^(UITextField *tf) { tf.secureTextEntry = YES; tf.placeholder = @"面板密碼"; }];
-    [ac addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    UIAlertController *ac = [UIAlertController alertControllerWithTitle:L(@"解鎖桌上面板") message:L(@"輸入一次，之後記住一年") preferredStyle:UIAlertControllerStyleAlert];
+    [ac addTextFieldWithConfigurationHandler:^(UITextField *tf) { tf.secureTextEntry = YES; tf.placeholder = L(@"面板密碼"); }];
+    [ac addAction:[UIAlertAction actionWithTitle:L(@"取消") style:UIAlertActionStyleCancel handler:nil]];
     __weak UIAlertController *wac = ac;
-    [ac addAction:[UIAlertAction actionWithTitle:@"解鎖" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
+    [ac addAction:[UIAlertAction actionWithTitle:L(@"解鎖") style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
         NSString *enc = [wac.textFields.firstObject.text ?: @"" stringByAddingPercentEncodingWithAllowedCharacters:[NSCharacterSet alphanumericCharacterSet]];
         [self deskRequest:@"/unlock" method:@"POST" body:[@"key=" stringByAppendingString:enc] completion:^(NSInteger code, id j) {
             if (code == 200 || code == 303) {
                 self->_unlock.hidden = YES; self->_locked = NO; self->_ctlAt = self->_newsAt = 0;
-                [self showToast:@"已解鎖"]; [self refresh];
-            } else [self showToast:code < 0 ? SMOffline() : @"密碼不對"];
+                [self showToast:L(@"已解鎖")]; [self refresh];
+            } else [self showToast:code < 0 ? SMOffline() : L(@"密碼不對")];
         }];
     }]];
     [self presentViewController:ac animated:YES completion:nil];
@@ -2326,7 +2327,7 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
     NSString *hash = a.item[@"hash"];
     if (hash) { [self openPanel:hash]; return; }
     if ([self openInside:a.item[@"id"]]) return;
-    if (!SMOpenBundleID(a.item[@"id"])) [self showToast:[NSString stringWithFormat:@"打不開%@", a.item[@"title"]]];
+    if (!SMOpenBundleID(a.item[@"id"])) [self showToast:[NSString stringWithFormat:L(@"打不開%@"), a.item[@"title"]]];
 }
 - (void)openPanel:(NSString *)hash {
     SMPanelModalVC *vc = [[SMPanelModalVC alloc] init];
@@ -2366,7 +2367,7 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
     return YES;
 }
 - (void)openCamera {
-    if (![UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypeCamera]) { [self showToast:@"相機現在不能用"]; return; }
+    if (![UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypeCamera]) { [self showToast:L(@"相機現在不能用")]; return; }
     UIImagePickerController *v = [[UIImagePickerController alloc] init]; v.sourceType = UIImagePickerControllerSourceTypeCamera;
     v.mediaTypes = @[(NSString *)kUTTypeImage, (NSString *)kUTTypeMovie]; v.videoQuality = UIImagePickerControllerQualityTypeHigh; v.delegate = self; v.modalPresentationStyle = UIModalPresentationFullScreen;
     [self presentViewController:v animated:YES completion:nil];
@@ -2376,7 +2377,7 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
     if (mov) UISaveVideoAtPathToSavedPhotosAlbum(mov, self, @selector(saved:error:ctx:), NULL); else if (img) UIImageWriteToSavedPhotosAlbum(img, self, @selector(saved:error:ctx:), NULL);
     [v dismissViewControllerAnimated:YES completion:nil];
 }
-- (void)saved:(id)x error:(NSError *)e ctx:(void *)c { dispatch_async(dispatch_get_main_queue(), ^{ [self showToast:e ? @"沒存成功，檢查「設定 › 隱私權 › 照片」" : @"已存到照片"]; }); }
+- (void)saved:(id)x error:(NSError *)e ctx:(void *)c { dispatch_async(dispatch_get_main_queue(), ^{ [self showToast:e ? L(@"沒存成功，檢查「設定 › 隱私權 › 照片」") : L(@"已存到照片")]; }); }
 - (void)imagePickerControllerDidCancel:(UIImagePickerController *)v { [v dismissViewControllerAnimated:YES completion:nil]; }
 - (void)documentPicker:(UIDocumentPickerViewController *)v didPickDocumentsAtURLs:(NSArray<NSURL *> *)u {
     if (!u.count) return;
@@ -2394,7 +2395,7 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
 - (id<QLPreviewItem>)previewController:(QLPreviewController *)c previewItemAtIndex:(NSInteger)i { return _file; }
 - (void)previewControllerDidDismiss:(QLPreviewController *)c { [_file stopAccessingSecurityScopedResource]; _file = nil; }
 - (void)openWeather {
-    if (!_wxData) { [self showToast:@"天氣還沒讀到，再試一次"]; [self weather]; return; }
+    if (!_wxData) { [self showToast:L(@"天氣還沒讀到，再試一次")]; [self weather]; return; }
     SMWeatherVC *vc = [[SMWeatherVC alloc] init];
     vc.data = _wxData; vc.linked = _linked;
     vc.modalPresentationStyle = UIModalPresentationFullScreen; vc.modalTransitionStyle = UIModalTransitionStyleCrossDissolve;
@@ -2413,25 +2414,25 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
 - (void)scene:(NSString *)name label:(NSString *)label {
     [self deskRequest:[@"/api/scene?name=" stringByAppendingString:name] method:@"POST" body:nil completion:^(NSInteger code, id j) {
         if (code == 401) [self promptUnlockPanel];
-        else [self showToast:code == 200 ? [@"已切換：" stringByAppendingString:label] : SMOffline()];
+        else [self showToast:code == 200 ? [L(@"已切換：") stringByAppendingString:label] : SMOffline()];
     }];
 }
-- (void)sceneMovie { [self scene:@"movie" label:@"看片"]; }
-- (void)sceneWork  { [self scene:@"work" label:@"工作"]; }
+- (void)sceneMovie { [self scene:@"movie" label:L(@"看片")]; }
+- (void)sceneWork  { [self scene:@"work" label:L(@"工作")]; }
 - (void)armSleep:(BOOL)on {
     _sleepArmed = on;
     _scene[2].on = on;
-    _sceneLbl[2].text = on ? @"再按一次" : @"睡覺／出門";
+    _sceneLbl[2].text = on ? L(@"再按一次") : L(@"睡覺／出門");
 }
 - (void)sceneSleep {
-    if (_sleepArmed) { [self armSleep:NO]; [self scene:@"sleep" label:@"睡覺／出門"]; return; }
+    if (_sleepArmed) { [self armSleep:NO]; [self scene:@"sleep" label:L(@"睡覺／出門")]; return; }
     [self armSleep:YES];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ if (self->_sleepArmed) [self armSleep:NO]; });
 }
 - (void)toggleLamp {
     [self deskRequest:@"/api/lamp?toggle=1" method:@"POST" body:nil completion:^(NSInteger code, id j) {
         if (code == 401) [self promptUnlockPanel];
-        else [self showToast:code == 200 ? @"已切換檯燈" : @"檯燈沒有反應"];
+        else [self showToast:code == 200 ? L(@"已切換檯燈") : L(@"檯燈沒有反應")];
     }];
 }
 - (void)media:(NSString *)path {
@@ -2464,7 +2465,7 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
     BOOL on = ![UIApplication sharedApplication].idleTimerDisabled;
     [UIApplication sharedApplication].idleTimerDisabled = on;
     _awake.on = on;
-    [self showToast:[NSString stringWithFormat:@"螢幕常亮：%@　IP %@", on ? @"開" : @"關", SMGetWiFiIP()]];
+    [self showToast:[NSString stringWithFormat:L(@"螢幕常亮：%@　IP %@"), on ? L(@"開") : L(@"關"), SMGetWiFiIP()]];
 }
 
 - (void)showToast:(NSString *)msg {
@@ -2499,7 +2500,23 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
     [self after:30 run:^{ [self save:@"set_6_pagesaved"]; [@"1" writeToFile:@"/tmp/miniduo_again" atomically:YES encoding:NSUTF8StringEncoding error:nil]; [v leave]; }];   // 這裡會重新開啟
 }
 - (void)after:(double)s run:(dispatch_block_t)b { dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(s * NSEC_PER_SEC)), dispatch_get_main_queue(), b); }
+- (void)shotMore {   // 其他頁面，看不同語言的版面用
+    SMSettingsVC *v = [SMSettingsVC new]; __block double t = 6; void (^page)(NSString *, SMPageVC *(^)(void), double) = ^(NSString *n, SMPageVC *(^f)(void), double w) {
+        [self after:t run:^{ [self show:f()]; }]; t += w; [self after:t run:^{ [self save:n]; [self dismissViewControllerAnimated:NO completion:nil]; }]; t += 1; };
+    [self after:t run:^{ [self openCC]; }]; for (int i = 0; i < 3; i++) { [self after:t + 1.5 run:^{ [self->_cc page:i]; }]; [self after:t + 3 run:^{ [self save:[NSString stringWithFormat:@"cc%d", i]]; }]; t += 2; }
+    t += 2; [self after:t run:^{ [self->_cc finish:NO]; [self openSearch]; }]; t += 3; [self after:t run:^{ [self save:@"library"]; [self goTo:1]; }]; t += 2;
+    [self after:t run:^{ [self save:@"home2"]; }]; t += 1;
+    page(@"reminders", ^{ return (SMPageVC *)[SMTodoVC new]; }, 3); page(@"photos", ^{ return (SMPageVC *)[SMPhotosVC new]; }, 3); page(@"display", ^{ return (SMPageVC *)[SMDisplayVC new]; }, 3);
+    page(@"spotify", ^{ return (SMPageVC *)[SMSpotifyVC new]; }, 4); page(@"days", ^{ return (SMPageVC *)[SMDaysVC new]; }, 3);
+    [self after:t run:^{ [self show:v]; }]; for (NSInteger i = 0; i < 3; i++) { [self after:t + 1.5 run:^{ if (i) [v pick:i]; }]; [self after:t + 3 run:^{ [self save:[NSString stringWithFormat:@"settings%ld", (long)i]]; }]; t += 2; }
+    t += 2; [self after:t run:^{ [v pick:2 + [SMConfig()[@"pages"] count]]; }]; [self after:t + 2 run:^{ [self save:@"settings_new"]; [self dismissViewControllerAnimated:NO completion:nil]; }]; t += 3;
+    for (NSString *k in [SMKinds() valueForKey:@"k"]) { [self after:t run:^{ if (!self->_gallery.superview) { [self edit:YES]; [self openGallery]; } [self->_gallery pick:k page:0]; }]; [self after:t + 2 run:^{ [self save:[@"g_" stringByAppendingString:k]]; }]; t += 2.5;
+        [self after:t run:^{ [self->_gallery pick:k page:1]; }]; [self after:t + 1.5 run:^{ [self save:[NSString stringWithFormat:@"g_%@_2", k]]; }]; t += 2; }
+    [self after:t run:^{ [self save:@"end"]; }];
+}
 - (void)shot {   // 只看畫面，不送任何控制
+    for (int i = 1; i < 30; i++) [self after:i * 10 run:^{ [UIApplication sharedApplication].idleTimerDisabled = YES; }];   // 拍到一半不要鎖定
+    if ([[NSFileManager defaultManager] fileExistsAtPath:@"/tmp/miniduo_more"]) { [self shotMore]; return; }
     if ([[NSFileManager defaultManager] fileExistsAtPath:@"/tmp/miniduo_settings"]) { [self shotSettings]; return; }   // 建這個檔案就改成走一遍設定頁，會改到 config.json
     [self after:8 run:^{ [self save:@"home"]; [self goTo:0]; }];
     [self after:11 run:^{ [self save:@"left"]; [self goTo:2]; }];
@@ -2531,5 +2548,11 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
 
 int main(int argc, char *argv[]) {
     if (argc == 2 && !strcmp(argv[1], "--open")) @autoreleasepool { return SMOpenSelf(); }   // 設定頁改完，請另一個自己把 App 再打開；也可以從 SSH 用
+#ifdef SM_SHOT   // 測試版：/tmp/miniduo_lang 寫 en，下一次打開就是英文；不用改 iPad 的系統語言
+    @autoreleasepool {
+        NSString *l = [[NSString stringWithContentsOfFile:@"/tmp/miniduo_lang" encoding:NSUTF8StringEncoding error:nil] stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]]; NSUserDefaults *u = [NSUserDefaults standardUserDefaults];
+        if (l.length) [u setObject:@[l] forKey:@"AppleLanguages"]; else [u removeObjectForKey:@"AppleLanguages"]; [u synchronize];
+    }
+#endif
     @autoreleasepool { return UIApplicationMain(argc, argv, NSStringFromClass([SMApp class]), NSStringFromClass([SoloAppDelegate class])); }
 }

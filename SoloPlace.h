@@ -2,14 +2,14 @@
 #import <CoreLocation/CoreLocation.h>
 
 static double gLat = 25.04, gLon = 121.56;
-static NSString *gCity = @"台北";
-static void SMHome(void) { gLat = SMConfigNum(@"lat", 25.04); gLon = SMConfigNum(@"lon", 121.56); gCity = SMConfigText(@"city", @"台北"); }
+static NSString *gCity = @"";   // SMHome 會填
+static void SMHome(void) { gLat = SMConfigNum(@"lat", 25.04); gLon = SMConfigNum(@"lon", 121.56); gCity = SMConfigText(@"city", L(@"台北")); }
 // ---- 資料過期：超過時間沒拿到新的，才標出是什麼時候的資料 ----
 static NSDate *gWxAt;   // 上次天氣更新成功
 static BOOL gWxBad;     // 最近一次天氣沒抓到
 static NSString *SMOldText(NSDate *d) {
     NSDateFormatter *f = [[NSDateFormatter alloc] init]; f.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"]; f.dateFormat = [[NSCalendar currentCalendar] isDateInToday:d] ? @"H:mm" : @"M/d H:mm";
-    return [[f stringFromDate:d] stringByAppendingString:@" 的資料"];
+    return [NSString stringWithFormat:L(@"%@ 的資料"), [f stringFromDate:d]];
 }
 static BOOL SMWxOld(void) { return gWxAt && -gWxAt.timeIntervalSinceNow > 45 * 60; }   // 平常 15 分鐘一次，漏三次才算
 
@@ -40,7 +40,7 @@ static BOOL SMWxOld(void) { return gWxAt && -gWxAt.timeIntervalSinceNow > 45 * 6
 - (void)reload {
     if (SMConfigLocate()) { [self refresh]; return; }
     [_m stopUpdatingLocation]; [_g cancelGeocode]; [[NSUserDefaults standardUserDefaults] removeObjectForKey:@"place1"];
-    [self use:SMConfigNum(@"lat", 25.04) lon:SMConfigNum(@"lon", 121.56) city:SMConfigText(@"city", @"台北")];
+    [self use:SMConfigNum(@"lat", 25.04) lon:SMConfigNum(@"lon", 121.56) city:SMConfigText(@"city", L(@"台北"))];
 }
 - (void)use:(double)lat lon:(double)lon city:(NSString *)city {
     if (fabs(lat - gLat) < 0.01 && fabs(lon - gLon) < 0.01 && [city isEqualToString:gCity]) return;
@@ -48,16 +48,18 @@ static BOOL SMWxOld(void) { return gWxAt && -gWxAt.timeIntervalSinceNow > 45 * 6
 }
 - (void)locationManager:(CLLocationManager *)m didChangeAuthorizationStatus:(CLAuthorizationStatus)s {
     if ([self allowed]) [self refresh];
-    else if (s != kCLAuthorizationStatusNotDetermined) { [[NSUserDefaults standardUserDefaults] removeObjectForKey:@"place1"]; [self use:SMConfigNum(@"lat", 25.04) lon:SMConfigNum(@"lon", 121.56) city:SMConfigText(@"city", @"台北")]; }
+    else if (s != kCLAuthorizationStatusNotDetermined) { [[NSUserDefaults standardUserDefaults] removeObjectForKey:@"place1"]; [self use:SMConfigNum(@"lat", 25.04) lon:SMConfigNum(@"lon", 121.56) city:SMConfigText(@"city", L(@"台北"))]; }
 }
 - (void)locationManager:(CLLocationManager *)m didFailWithError:(NSError *)e {}   // 沿用上次的，十五分鐘後跟著天氣再試
 - (void)locationManager:(CLLocationManager *)m didUpdateLocations:(NSArray<CLLocation *> *)a {
     CLLocation *l = a.lastObject; if (![self allowed] || !l || l.horizontalAccuracy < 0) return; [_m stopUpdatingLocation];
     double lat = round(l.coordinate.latitude * 10) / 10, lon = round(l.coordinate.longitude * 10) / 10;
     [_g cancelGeocode];
-    [_g reverseGeocodeLocation:l preferredLocale:[NSLocale localeWithLocaleIdentifier:@"zh_TW"] completionHandler:^(NSArray<CLPlacemark *> *p, NSError *e) {
-        NSString *c = p.firstObject.administrativeArea ?: p.firstObject.subAdministrativeArea ?: p.firstObject.locality;
+    [_g reverseGeocodeLocation:l preferredLocale:SMLocale() completionHandler:^(NSArray<CLPlacemark *> *p, NSError *e) {
+        CLPlacemark *k = p.firstObject; NSString *c = k.administrativeArea ?: k.subAdministrativeArea ?: k.locality;
+        if (!SMZh() && ![k.ISOcountryCode isEqual:@"TW"]) c = k.locality ?: k.subAdministrativeArea ?: k.administrativeArea;   // 台灣以外，第一級常常是州或省，不是城市
         if (!c.length || ![self allowed]) return;   // 城市名查不到就先不換，免得名字和氣溫對不上
+        if (!SMZh() && [k.ISOcountryCode isEqual:@"TW"]) c = [c stringByReplacingOccurrencesOfString:@" City" withString:@""];
         c = [c stringByReplacingOccurrencesOfString:@"臺" withString:@"台"];
         if (c.length > 2 && ([c hasSuffix:@"市"] || [c hasSuffix:@"縣"])) c = [c substringToIndex:c.length - 1];
         [[NSUserDefaults standardUserDefaults] setObject:@{ @"lat": @(lat), @"lon": @(lon), @"city": c } forKey:@"place1"];

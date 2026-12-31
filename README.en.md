@@ -2,15 +2,15 @@
 
 [繁體中文](README.md) | **English**
 
-Turn a jailbroken iPad mini 2 (iOS 12) into a desk console: a launcher with widgets, a control center, a second display for your Mac, and hooks for your own home server. It is a standalone app, not a SpringBoard tweak. Plain Objective‑C, no Xcode project, no external dependencies. The app UI is currently in Traditional Chinese.
+Turn a jailbroken iPad mini 2 (iOS 12) into a desk console: a launcher with widgets, a control center, a second display for your Mac, and hooks for your own home server. It is a standalone app, not a SpringBoard tweak. Plain Objective‑C, no Xcode project, no external dependencies. The interface follows the iPad’s language: Traditional Chinese on Chinese systems, English on everything else.
 
-![Home screen](docs/images/home.jpg)
+![Home screen](docs/images/en/home.jpg)
 
 | | |
 |---|---|
-| ![-1 page](docs/images/left.jpg) | ![Widget gallery](docs/images/gallery.jpg) |
-| ![Weather](docs/images/weather.jpg) | ![Calendar](docs/images/calendar.jpg) |
-| ![Inspiration wall](docs/images/wall.jpg) | ![Custom web page](docs/images/panel.jpg) |
+| ![-1 page](docs/images/en/left.jpg) | ![Widget gallery](docs/images/en/gallery.jpg) |
+| ![Weather](docs/images/en/weather.jpg) | ![Calendar](docs/images/en/calendar.jpg) |
+| ![Inspiration wall](docs/images/en/wall.jpg) | ![Custom web page](docs/images/en/panel.jpg) |
 
 Events, songs, and devices shown in the screenshots are mock data.
 
@@ -39,13 +39,13 @@ Works without a home server — only the "Now Playing", "Today", and "Home" widg
 ### Install from `.deb` (no computer required)
 
 1. On your iPad, download the `.deb` from [Releases](https://github.com/Wei04827/miniDuo/releases) and install it with Sileo or Filza.
-2. Launch miniDuo and open **miniDuo 設定** (Settings) on the home screen to configure your weather location, server address, and custom web pages.
+2. Launch miniDuo and open **miniDuo Settings** on the home screen to configure your weather location, server address, and custom web pages.
 
 Or install over SSH from a computer:
 
 ```sh
-scp dev.miniduo.app_1.0_iphoneos-arm.deb root@<iPad IP>:/var/root/
-ssh root@<iPad IP> dpkg -i /var/root/dev.miniduo.app_1.0_iphoneos-arm.deb
+scp dev.miniduo.app_1.1_iphoneos-arm.deb root@<iPad IP>:/var/root/
+ssh root@<iPad IP> dpkg -i /var/root/dev.miniduo.app_1.1_iphoneos-arm.deb
 ```
 
 Installing a newer `.deb` preserves your settings and home screen layout. Uninstalling also keeps user data; delete `/var/mobile/Library/miniDuo/` to remove everything cleanly.
@@ -76,11 +76,17 @@ The in-app Settings page edits `/var/mobile/Library/miniDuo/config.json` on the 
 | `locate` | Set to `false` to disable location lookup and always use the fixed coordinates above |
 | `pages` | Custom web pages pinned to the home screen: `title`, `path`, `glyph` (`panel`, `remote`, `music`, `ball`, `chart`, `flag`, `cloud`), `color`; set `stay: true` to prevent returning to the home screen after 10 minutes of inactivity |
 
+### Languages
+
+The app follows the iPad’s system language: Traditional Chinese on Chinese systems, English on everything else. Dates, city names and permission prompts change with it. Content sent by your own server is shown as is.
+
+To add a language, copy `en.lproj` (for example to `ja.lproj`), translate the right side of both files, and build again. The build stops if a line is missing. The layout was tuned for Chinese and English, so check long strings on the device.
+
 ## Try it with mock data
 
 ```sh
-python3 server/demo_server.py                  # Uses Python standard library only
-python3 server/make_events.py > events.json    # Copy to /var/mobile/Library/miniDuo/events.json on the iPad
+python3 server/demo_server.py --lang en        # Uses Python standard library only
+python3 server/make_events.py en > events.json # Copy to /var/mobile/Library/miniDuo/events.json on the iPad
 ```
 
 - Connect your own devices: adapt `demo_server.py` following [docs/API.md](docs/API.md)

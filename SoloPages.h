@@ -36,7 +36,7 @@
     _time = SMLabel(17, UIFontWeightSemibold, 1); _time.textAlignment = NSTextAlignmentCenter;
     _time.font = [UIFont monospacedDigitSystemFontOfSize:17 weight:UIFontWeightSemibold]; _time.frame = CGRectMake(kRailX - 42, kRailTimeY - 12, 84, 24);
     _ring = [[SMStatusRing alloc] initWithFrame:CGRectMake(0, 0, 52, 52)]; _ring.center = CGPointMake(kRailX, kRailRingY); _ring.userInteractionEnabled = NO;
-    SMRoundBtn *b = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:@"返回主畫面" target:self action:@selector(leave)]; b.frame = CGRectMake(kRailX - 27, 136, 54, 54);
+    SMRoundBtn *b = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"返回主畫面") target:self action:@selector(leave)]; b.frame = CGRectMake(kRailX - 27, 136, 54, 54);
     for (UIView *x in @[_time, _ring, b]) [self.view addSubview:x];
     [self tick];
 }
@@ -114,19 +114,19 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
 @end
 @implementation SMCalVC { EKEventStore *_store; NSDate *_month, *_day; UIView *_grid; UILabel *_title, *_dayT, *_none; UITableView *_table; NSDictionary<NSDate *, NSArray<SMEv *> *> *_map; NSDate *_seen; UILabel *_at; SMRoundBtn *_add; }
 - (void)viewDidLoad {
-    self.head = @"行事曆"; [super viewDidLoad];
+    self.head = L(@"行事曆"); [super viewDidLoad];
     NSCalendar *c = [NSCalendar currentCalendar];
     _day = [c startOfDayForDate:[NSDate date]]; _month = [c dateFromComponents:[c components:NSCalendarUnitYear | NSCalendarUnitMonth fromDate:_day]];
     UIView *l = [self box:CGRectMake(53, 108, 470, 605)], *r = [self box:CGRectMake(543, 108, 331, 605)];
     _title = SMLabel(22, UIFontWeightSemibold, 1); _title.frame = CGRectMake(26, 20, 220, 44); [l addSubview:_title];
-    SMRoundBtn *p = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:@"上個月" target:self action:@selector(prev)]; p.frame = CGRectMake(350, 20, 44, 44); [l addSubview:p];
-    SMRoundBtn *n = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:@"下個月" target:self action:@selector(next)]; n.frame = CGRectMake(404, 20, 44, 44); n.transform = CGAffineTransformMakeScale(-1, 1); [l addSubview:n];
-    UIButton *t = [UIButton buttonWithType:UIButtonTypeSystem]; [t setTitle:@"今天" forState:UIControlStateNormal]; t.tintColor = RGB(255, 105, 97);
+    SMRoundBtn *p = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"上個月") target:self action:@selector(prev)]; p.frame = CGRectMake(350, 20, 44, 44); [l addSubview:p];
+    SMRoundBtn *n = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"下個月") target:self action:@selector(next)]; n.frame = CGRectMake(404, 20, 44, 44); n.transform = CGAffineTransformMakeScale(-1, 1); [l addSubview:n];
+    UIButton *t = [UIButton buttonWithType:UIButtonTypeSystem]; [t setTitle:L(@"今天") forState:UIControlStateNormal]; t.tintColor = RGB(255, 105, 97);
     t.titleLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightSemibold]; t.frame = CGRectMake(276, 20, 64, 44); [t addTarget:self action:@selector(today) forControlEvents:UIControlEventTouchUpInside]; [l addSubview:t];
     _grid = [[UIView alloc] initWithFrame:CGRectMake(18, 82, 434, 510)]; [l addSubview:_grid];
     _dayT = SMLabel(20, UIFontWeightSemibold, 1); _dayT.frame = CGRectMake(22, 16, 240, 28); [r addSubview:_dayT];
     _at = SMLabel(13, UIFontWeightMedium, 0.6); _at.frame = CGRectMake(22, 45, 290, 18); [r addSubview:_at];
-    SMRoundBtn *add = [SMRoundBtn glyph:SMGlyphPlus scale:0.42 name:@"新增行程" target:self action:@selector(add)]; add.frame = CGRectMake(267, 20, 44, 44); [r addSubview:add]; _add = add;
+    SMRoundBtn *add = [SMRoundBtn glyph:SMGlyphPlus scale:0.42 name:L(@"新增行程") target:self action:@selector(add)]; add.frame = CGRectMake(267, 20, 44, 44); [r addSubview:add]; _add = add;
     _table = SMTable(CGRectMake(0, 76, 331, 529), self); [r addSubview:_table];
     UIView *ln = [[UIView alloc] initWithFrame:CGRectMake(20, 75, 291, 0.5)]; ln.backgroundColor = WHITE(0.16); [r addSubview:ln];
     _none = [self note:@"" in:r];
@@ -147,14 +147,14 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
         do { if (!m[d]) m[d] = [NSMutableArray array]; [m[d] addObject:e]; d = [self from:d unit:NSCalendarUnitDay add:1]; } while ([d compare:e.end] == NSOrderedAscending && [d compare:b] == NSOrderedAscending);   // 跨日的每天都列
     }
     BOOL tt = SMFeed() != nil; _seen = SMFeedStamp(); _add.hidden = tt; _at.text = @"";
-    if (tt) { NSDateFormatter *f = [[NSDateFormatter alloc] init]; f.dateFormat = [c isDateInToday:sFeedAt] ? @"HH:mm" : @"M/d HH:mm"; _at.text = [NSString stringWithFormat:@"行程檔　%@ 更新", [f stringFromDate:sFeedAt]]; }
+    if (tt) { NSDateFormatter *f = [[NSDateFormatter alloc] init]; f.dateFormat = [c isDateInToday:sFeedAt] ? @"HH:mm" : @"M/d HH:mm"; _at.text = [NSString stringWithFormat:L(@"行程檔　%@ 更新"), [f stringFromDate:sFeedAt]]; }
     _map = m; [self paint];
 }
 - (void)paint {
     NSCalendar *c = [NSCalendar currentCalendar]; NSDateComponents *mc = [c components:NSCalendarUnitYear | NSCalendarUnitMonth | NSCalendarUnitWeekday fromDate:_month];
-    _title.text = [NSString stringWithFormat:@"%ld年%ld月", (long)mc.year, (long)mc.month];
+    NSDateFormatter *mf = [[NSDateFormatter alloc] init]; mf.locale = SMLocale(); mf.dateFormat = L(@"yyyy年M月"); _title.text = [mf stringFromDate:_month];
     [_grid.subviews makeObjectsPerformSelector:@selector(removeFromSuperview)];
-    NSArray *wd = @[@"日", @"一", @"二", @"三", @"四", @"五", @"六"]; const CGFloat w = 62, h = 78;
+    NSArray *wd = @[L(@"日"), L(@"一"), L(@"二"), L(@"三"), L(@"四"), L(@"五"), L(@"六")]; const CGFloat w = 62, h = 78;
     for (int i = 0; i < 7; i++) { UILabel *l = SMLabel(14, UIFontWeightSemibold, 0.6); l.text = wd[i]; l.textAlignment = NSTextAlignmentCenter; l.frame = CGRectMake(i * w, 0, w, 24); [_grid addSubview:l]; }
     NSInteger lead = mc.weekday - 1, days = [c rangeOfUnit:NSCalendarUnitDay inUnit:NSCalendarUnitMonth forDate:_month].length;
     for (NSInteger i = 0; i < days; i++) {
@@ -165,19 +165,19 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
         UILabel *l = SMLabel(21, now || sel ? UIFontWeightBold : UIFontWeightMedium, s % 7 == 0 || s % 7 == 6 ? 0.75 : 1); l.text = [NSString stringWithFormat:@"%ld", (long)i + 1]; l.textAlignment = NSTextAlignmentCenter;
         l.frame = CGRectMake(11, 5, 40, 40); l.layer.cornerRadius = 20; l.clipsToBounds = YES;
         if (sel) { l.backgroundColor = now ? RGB(255, 69, 58) : [UIColor whiteColor]; l.textColor = now ? [UIColor whiteColor] : [UIColor blackColor]; } else if (now) l.textColor = RGB(255, 105, 97);
-        [b addSubview:l]; b.isAccessibilityElement = YES; b.accessibilityLabel = [NSString stringWithFormat:@"%ld日，%lu 個行程", (long)i + 1, (unsigned long)_map[d].count];
+        [b addSubview:l]; b.isAccessibilityElement = YES; b.accessibilityLabel = [NSString stringWithFormat:L(@"%ld日，%lu 個行程"), (long)i + 1, (unsigned long)_map[d].count];
         NSUInteger n = MIN((NSUInteger)3, _map[d].count);
         for (NSUInteger k = 0; k < n; k++) { UIView *o = [[UIView alloc] initWithFrame:CGRectMake(w / 2 - n * 4.5 + 1.5 + k * 9, 53, 6, 6)]; o.layer.cornerRadius = 3; o.backgroundColor = _map[d][k].color; [b addSubview:o]; }
         [_grid addSubview:b];
     }
-    NSDateFormatter *f = [[NSDateFormatter alloc] init]; f.locale = [NSLocale localeWithLocaleIdentifier:@"zh_TW"]; f.dateFormat = @"M月d日 EEEE"; _dayT.text = [f stringFromDate:_day];
-    _none.text = !SMFeed() && !SMEKOK() ? @"到 iPad 的「設定 › 隱私權 › 行事曆」\n允許 miniDuo" : _map[_day].count ? @"" : @"沒有行程";
+    NSDateFormatter *f = [[NSDateFormatter alloc] init]; f.locale = SMLocale(); f.dateFormat = L(@"M月d日 EEEE"); _dayT.text = [f stringFromDate:_day];
+    _none.text = !SMFeed() && !SMEKOK() ? L(@"到 iPad 的「設定 › 隱私權 › 行事曆」\n允許 miniDuo") : _map[_day].count ? @"" : L(@"沒有行程");
     [_table reloadData];
 }
 - (NSString *)when:(SMEv *)e {
     NSCalendar *c = [NSCalendar currentCalendar]; NSDate *last = [e.end dateByAddingTimeInterval:e.end.timeIntervalSince1970 > e.start.timeIntervalSince1970 ? -1 : 0]; BOOL one = [c isDate:e.start inSameDayAsDate:last];
     NSDateFormatter *f = [[NSDateFormatter alloc] init]; f.dateFormat = e.all ? @"M/d" : one ? @"HH:mm" : @"M/d HH:mm";
-    if (e.all) return one ? @"整天" : [NSString stringWithFormat:@"%@–%@ 整天", [f stringFromDate:e.start], [f stringFromDate:last]];
+    if (e.all) return one ? L(@"整天") : [NSString stringWithFormat:L(@"%@–%@ 整天"), [f stringFromDate:e.start], [f stringFromDate:last]];
     return [NSString stringWithFormat:@"%@–%@", [f stringFromDate:e.start], [f stringFromDate:e.end]];
 }
 - (void)pick:(UIView *)b { _day = [self from:_month unit:NSCalendarUnitDay add:b.tag]; [self paint]; }
@@ -195,16 +195,16 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
 - (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { return _map[_day].count; }
 - (CGFloat)tableView:(UITableView *)t heightForRowAtIndexPath:(NSIndexPath *)p { return 76; }
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)p {
-    UITableViewCell *c = SMCell(t); SMEv *e = _map[_day][p.row]; c.textLabel.text = e.title.length ? e.title : @"（沒有標題）";
+    UITableViewCell *c = SMCell(t); SMEv *e = _map[_day][p.row]; c.textLabel.text = e.title.length ? e.title : L(@"（沒有標題）");
     NSMutableArray *w = [NSMutableArray arrayWithObject:[self when:e]]; if (e.cal.length) [w addObject:e.cal]; if (e.loc.length) [w addObject:e.loc];
-    c.detailTextLabel.text = [w componentsJoinedByString:@"　"]; c.imageView.image = SMDotImage(e.color, 12, NO); return c;
+    c.detailTextLabel.text = [w componentsJoinedByString:L(@"　")]; c.imageView.image = SMDotImage(e.color, 12, NO); return c;
 }
 - (void)tableView:(UITableView *)t didSelectRowAtIndexPath:(NSIndexPath *)p {
     [t deselectRowAtIndexPath:p animated:YES]; SMEv *e = _map[_day][p.row]; if (e.ek) { [self edit:e.ek]; return; }
     NSMutableArray *w = [NSMutableArray arrayWithObject:[self when:e]]; for (NSString *x in @[e.cal ?: @"", e.loc ?: @""]) if (x.length) [w addObject:x];
     if (e.note.length) [w addObject:[@"\n" stringByAppendingString:e.note]];
     UIAlertController *a = [UIAlertController alertControllerWithTitle:e.title message:[w componentsJoinedByString:@"\n"] preferredStyle:UIAlertControllerStyleAlert];
-    [a addAction:[UIAlertAction actionWithTitle:@"好" style:UIAlertActionStyleDefault handler:nil]]; [self presentViewController:a animated:YES completion:nil];
+    [a addAction:[UIAlertAction actionWithTitle:L(@"好") style:UIAlertActionStyleDefault handler:nil]]; [self presentViewController:a animated:YES completion:nil];
 }
 @end
 
@@ -213,10 +213,10 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
 @end
 @implementation SMTodoVC { EKEventStore *_store; NSArray<EKReminder *> *_list; NSMutableSet *_done; UITableView *_table; UILabel *_none; UITextField *_in; BOOL _ok; }
 - (void)viewDidLoad {
-    self.head = @"提醒事項"; [super viewDidLoad];
+    self.head = L(@"提醒事項"); [super viewDidLoad];
     UIView *top = [self box:CGRectMake(53, 108, 821, 60)], *b = [self box:CGRectMake(53, 184, 821, 529)];
     _in = [[UITextField alloc] initWithFrame:CGRectMake(24, 0, 773, 60)]; _in.textColor = [UIColor whiteColor]; _in.font = [UIFont systemFontOfSize:19 weight:UIFontWeightMedium];
-    _in.attributedPlaceholder = [[NSAttributedString alloc] initWithString:@"新增一件事，按換行存起來" attributes:@{ NSForegroundColorAttributeName: WHITE(0.5) }];
+    _in.attributedPlaceholder = [[NSAttributedString alloc] initWithString:L(@"新增一件事，按換行存起來") attributes:@{ NSForegroundColorAttributeName: WHITE(0.5) }];
     _in.returnKeyType = UIReturnKeyDone; _in.keyboardAppearance = UIKeyboardAppearanceDark; _in.delegate = self; [top addSubview:_in];
     _table = SMTable(b.bounds, self); [b addSubview:_table]; _none = [self note:@"" in:b]; _done = [NSMutableSet set];
     _store = [[EKEventStore alloc] init];
@@ -226,11 +226,11 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
     [_store requestAccessToEntityType:EKEntityTypeReminder completion:^(BOOL ok, NSError *e) { dispatch_async(dispatch_get_main_queue(), ^{ self->_ok = ok; [self load]; }); }];
 }
 - (void)load {
-    if (!_ok) { _none.text = @"到 iPad 的「設定 › 隱私權 › 提醒事項」允許 miniDuo"; return; }
+    if (!_ok) { _none.text = L(@"到 iPad 的「設定 › 隱私權 › 提醒事項」允許 miniDuo"); return; }
     [_store fetchRemindersMatchingPredicate:[_store predicateForIncompleteRemindersWithDueDateStarting:nil ending:nil calendars:nil] completion:^(NSArray<EKReminder *> *r) {
         NSArray *s = [r sortedArrayUsingComparator:^NSComparisonResult(EKReminder *x, EKReminder *y) {
             NSDate *p = [self due:x] ?: [NSDate distantFuture], *q = [self due:y] ?: [NSDate distantFuture]; return [p compare:q]; }];
-        dispatch_async(dispatch_get_main_queue(), ^{ self->_list = s; [self->_done removeAllObjects]; self->_none.text = s.count ? @"" : @"都做完了"; [self->_table reloadData]; });
+        dispatch_async(dispatch_get_main_queue(), ^{ self->_list = s; [self->_done removeAllObjects]; self->_none.text = s.count ? @"" : L(@"都做完了"); [self->_table reloadData]; });
     }];
 }
 - (NSDate *)due:(EKReminder *)r { return r.dueDateComponents ? [[NSCalendar currentCalendar] dateFromComponents:r.dueDateComponents] : nil; }
@@ -238,7 +238,7 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
     NSString *t = [f.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
     if (!t.length || !_ok) { [f resignFirstResponder]; return YES; }
     EKReminder *r = [EKReminder reminderWithEventStore:_store]; r.title = t; r.calendar = [_store defaultCalendarForNewReminders];
-    if (r.calendar && [_store saveReminder:r commit:YES error:nil]) { f.text = @""; [self load]; } else _none.text = @"沒有存成功";
+    if (r.calendar && [_store saveReminder:r commit:YES error:nil]) { f.text = @""; [self load]; } else _none.text = L(@"沒有存成功");
     return YES;
 }
 - (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { return _list.count; }
@@ -246,7 +246,7 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)p {
     UITableViewCell *c = SMCell(t); EKReminder *r = _list[p.row]; BOOL d = [_done containsObject:r]; NSDate *u = [self due:r];
     c.textLabel.text = r.title; c.textLabel.alpha = d ? 0.45 : 1; c.imageView.image = SMDotImage(d ? RGB(48, 209, 88) : WHITE(0.7), 26, !d);
-    NSDateFormatter *f = [[NSDateFormatter alloc] init]; f.dateFormat = r.dueDateComponents.hour == NSDateComponentUndefined ? @"M月d日" : @"M月d日 HH:mm";
+    NSDateFormatter *f = [[NSDateFormatter alloc] init]; f.locale = SMLocale(); f.dateFormat = r.dueDateComponents.hour == NSDateComponentUndefined ? L(@"M月d日") : L(@"M月d日 HH:mm");
     c.detailTextLabel.text = u ? [f stringFromDate:u] : r.calendar.title ?: @""; return c;
 }
 - (void)tableView:(UITableView *)t didSelectRowAtIndexPath:(NSIndexPath *)p {
@@ -281,14 +281,14 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
     c.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever; [c registerClass:[SMPicCell class] forCellWithReuseIdentifier:@"p"]; return c;
 }
 - (void)viewDidLoad {
-    self.head = @"照片"; [super viewDidLoad];
+    self.head = L(@"照片"); [super viewDidLoad];
     UIView *b = [self box:CGRectMake(53, 108, 821, 605)]; _none = [self note:@"" in:b];
     _wall = [self grid:b.bounds item:CGSizeMake(162, 162) gap:2.75 page:NO]; [b addSubview:_wall];
 #ifndef SM_SHOT
     [PHPhotoLibrary requestAuthorization:^(PHAuthorizationStatus s) { dispatch_async(dispatch_get_main_queue(), ^{
-        if (s != PHAuthorizationStatusAuthorized) { self->_none.text = @"到 iPad 的「設定 › 隱私權 › 照片」允許 miniDuo"; return; }
+        if (s != PHAuthorizationStatusAuthorized) { self->_none.text = L(@"到 iPad 的「設定 › 隱私權 › 照片」允許 miniDuo"); return; }
         PHFetchOptions *o = [[PHFetchOptions alloc] init]; o.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"creationDate" ascending:NO]];
-        self->_all = [PHAsset fetchAssetsWithOptions:o]; self->_none.text = self->_all.count ? @"" : @"沒有照片"; [self->_wall reloadData];
+        self->_all = [PHAsset fetchAssetsWithOptions:o]; self->_none.text = self->_all.count ? @"" : L(@"沒有照片"); [self->_wall reloadData];
     }); }];
 #endif
 }
@@ -304,7 +304,7 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
     x.iv.backgroundColor = [UIColor colorWithHue:p.item / 28.0 saturation:0.35 brightness:0.7 alpha:1]; x.len.text = p.item % 5 ? @"" : @"0:12"; return x;
 #endif
     PHAsset *a = _all[p.item]; BOOL v = a.mediaType == PHAssetMediaTypeVideo;
-    x.len.text = !v ? @"" : big ? @"點一下播放" : [NSString stringWithFormat:@"%d:%02d", (int)a.duration / 60, (int)a.duration % 60];
+    x.len.text = !v ? @"" : big ? L(@"點一下播放") : [NSString stringWithFormat:@"%d:%02d", (int)a.duration / 60, (int)a.duration % 60];
     PHImageRequestOptions *o = [[PHImageRequestOptions alloc] init]; o.networkAccessAllowed = YES; o.deliveryMode = PHImageRequestOptionsDeliveryModeOpportunistic; o.resizeMode = PHImageRequestOptionsResizeModeFast;
     x.req = [[PHImageManager defaultManager] requestImageForAsset:a targetSize:big ? CGSizeMake(2048, 1536) : CGSizeMake(324, 324) contentMode:big ? PHImageContentModeAspectFit : PHImageContentModeAspectFill options:o resultHandler:^(UIImage *i, NSDictionary *d) { if (i) x.iv.image = i; }];
     return x;
@@ -320,7 +320,7 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
     if (_viewer) return;   // 連點兩下只開一層
     _viewer = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 1024, 768)]; _viewer.backgroundColor = [UIColor blackColor]; _viewer.alpha = 0;
     _big = [self grid:_viewer.bounds item:CGSizeMake(1024, 768) gap:0 page:YES]; [_viewer addSubview:_big];
-    SMRoundBtn *b = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:@"回照片" target:self action:@selector(shut)]; b.idle = [UIColor colorWithWhite:0.2 alpha:0.6]; b.frame = CGRectMake(kRailX - 27, 136, 54, 54); [_viewer addSubview:b];
+    SMRoundBtn *b = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"回照片") target:self action:@selector(shut)]; b.idle = [UIColor colorWithWhite:0.2 alpha:0.6]; b.frame = CGRectMake(kRailX - 27, 136, 54, 54); [_viewer addSubview:b];
     [self.view addSubview:_viewer]; [_big layoutIfNeeded]; [_big scrollToItemAtIndexPath:p atScrollPosition:UICollectionViewScrollPositionCenteredHorizontally animated:NO];
     [UIView animateWithDuration:0.2 animations:^{ self->_viewer.alpha = 1; }];
 }
@@ -333,13 +333,13 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
 @end
 @implementation SMWebVC { WKWebView *_web; UITextField *_url; UIView *_bar; }
 - (void)viewDidLoad {
-    if (_bare) self.head = @"充電上限";
+    if (_bare) self.head = L(@"充電上限");
     [super viewDidLoad];
     CGFloat y = _bare ? 108 : 92;
     UIView *b = [self box:CGRectMake(53, y, 821, 713 - y)];
     _web = [[WKWebView alloc] initWithFrame:b.bounds]; _web.navigationDelegate = self; _web.UIDelegate = self; _web.allowsBackForwardNavigationGestures = !_bare; [b addSubview:_web];
     if (!_bare) {
-        SMRoundBtn *k = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:@"上一頁" target:_web action:@selector(goBack)], *n = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:@"下一頁" target:_web action:@selector(goForward)];
+        SMRoundBtn *k = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"上一頁") target:_web action:@selector(goBack)], *n = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"下一頁") target:_web action:@selector(goForward)];
         k.frame = CGRectMake(53, 34, 46, 46); n.frame = CGRectMake(107, 34, 46, 46); n.transform = CGAffineTransformMakeScale(-1, 1); [self.view addSubview:k]; [self.view addSubview:n];
         UIView *f = [self box:CGRectMake(165, 34, 709, 46)]; SMRound(f.layer, 23);
         _url = [[UITextField alloc] initWithFrame:CGRectMake(20, 0, 669, 46)]; _url.textColor = [UIColor whiteColor]; _url.font = [UIFont systemFontOfSize:17 weight:UIFontWeightMedium];
@@ -370,7 +370,7 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
 }
 - (void)webView:(WKWebView *)w didFailProvisionalNavigation:(WKNavigation *)n withError:(NSError *)e {
     if (e.code == NSURLErrorCancelled || [e.domain isEqualToString:@"WebKitErrorDomain"]) return;
-    [w loadHTMLString:@"<meta name=viewport content='width=device-width'><body style='background:#1c1c1e;color:#fff;font:20px -apple-system;text-align:center;padding-top:38vh'>打不開這一頁" baseURL:nil];
+    [w loadHTMLString:[@"<meta name=viewport content='width=device-width'><body style='background:#1c1c1e;color:#fff;font:20px -apple-system;text-align:center;padding-top:38vh'>" stringByAppendingString:L(@"打不開這一頁")] baseURL:nil];
 }
 @end
 
@@ -395,7 +395,7 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
     if ((self = [super initWithFrame:f])) {
         _sc = [[SMStackScroll alloc] init]; _sc.pagingEnabled = YES; _sc.showsVerticalScrollIndicator = NO; _sc.delegate = self; _sc.delaysContentTouches = NO; _sc.scrollsToTop = NO;
         _sc.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever; SMRound(_sc.layer, 26); _sc.clipsToBounds = YES; [self addSubview:_sc];
-        _empty = SMLabel(15, UIFontWeightMedium, 0.8); _empty.text = @"按住加小工具"; _empty.textAlignment = NSTextAlignmentCenter; _empty.backgroundColor = WHITE(0.14); [_sc addSubview:_empty];
+        _empty = SMLabel(15, UIFontWeightMedium, 0.8); _empty.text = L(@"按住加小工具"); _empty.textAlignment = NSTextAlignmentCenter; _empty.backgroundColor = WHITE(0.14); [_sc addSubview:_empty];
         _dots = [NSMutableArray array]; _dotBox = [[UIView alloc] init]; _dotBox.userInteractionEnabled = NO; _dotBox.alpha = 0; [self addSubview:_dotBox];
     }
     return self;
@@ -437,7 +437,7 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
 @end
 @implementation SMStackEditVC
 - (void)viewDidLoad {
-    self.head = @"編輯堆疊"; [super viewDidLoad];
+    self.head = L(@"編輯堆疊"); [super viewDidLoad];
     UIView *b = [self box:CGRectMake(53, 108, 821, 605)]; UITableView *t = SMTable(b.bounds, self); t.editing = YES; [b addSubview:t];
 }
 - (void)viewWillDisappear:(BOOL)a { [super viewWillDisappear:a]; if (_done) _done(_mine); _done = nil; }
@@ -446,13 +446,13 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
 - (CGFloat)tableView:(UITableView *)t heightForRowAtIndexPath:(NSIndexPath *)p { return 58; }
 - (CGFloat)tableView:(UITableView *)t heightForHeaderInSection:(NSInteger)s { return 40; }
 - (UIView *)tableView:(UITableView *)t viewForHeaderInSection:(NSInteger)s {
-    UIView *v = [UIView new]; v.backgroundColor = [UIColor colorWithWhite:0 alpha:0.18]; UILabel *l = SMLabel(14, UIFontWeightSemibold, 0.7); l.text = s ? @"可以加的" : @"這一疊（由上往下滑的順序）"; l.frame = CGRectMake(20, 0, 600, 40); [v addSubview:l]; return v;
+    UIView *v = [UIView new]; v.backgroundColor = [UIColor colorWithWhite:0 alpha:0.18]; UILabel *l = SMLabel(14, UIFontWeightSemibold, 0.7); l.text = s ? L(@"可以加的") : L(@"這一疊（由上往下滑的順序）"); l.frame = CGRectMake(20, 0, 600, 40); [v addSubview:l]; return v;
 }
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)p {
-    UITableViewCell *c = SMCell(t); NSString *k = (p.section ? _others : _mine)[p.row]; c.textLabel.text = _names[k]; NSString *u = p.section ? _used[k] : nil; c.detailTextLabel.text = u ? @"已經放在別格，加了會搬過來" : @""; return c;
+    UITableViewCell *c = SMCell(t); NSString *k = (p.section ? _others : _mine)[p.row]; c.textLabel.text = _names[k]; NSString *u = p.section ? _used[k] : nil; c.detailTextLabel.text = u ? L(@"已經放在別格，加了會搬過來") : @""; return c;
 }
 - (UITableViewCellEditingStyle)tableView:(UITableView *)t editingStyleForRowAtIndexPath:(NSIndexPath *)p { return p.section ? UITableViewCellEditingStyleInsert : UITableViewCellEditingStyleDelete; }
-- (NSString *)tableView:(UITableView *)t titleForDeleteConfirmationButtonForRowAtIndexPath:(NSIndexPath *)p { return @"拿掉"; }
+- (NSString *)tableView:(UITableView *)t titleForDeleteConfirmationButtonForRowAtIndexPath:(NSIndexPath *)p { return L(@"拿掉"); }
 - (void)tableView:(UITableView *)t commitEditingStyle:(UITableViewCellEditingStyle)e forRowAtIndexPath:(NSIndexPath *)p {
     NSMutableArray *a = p.section ? _others : _mine, *b = p.section ? _mine : _others; NSString *k = a[p.row]; [a removeObjectAtIndex:p.row]; [b addObject:k];
     [t moveRowAtIndexPath:p toIndexPath:[NSIndexPath indexPathForRow:b.count - 1 inSection:!p.section]];

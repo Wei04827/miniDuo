@@ -26,7 +26,7 @@ Author: Wei
 Homepage: https://github.com/Wei04827/miniDuo
 Description: Desk console for a jailbroken iPad mini 2 (iOS 12)
  Launcher with widgets, control center, second display for your Mac,
- and hooks for your own home server. Interface in Traditional Chinese.
+ and hooks for your own home server. English and Traditional Chinese.
 """
 APP = "/Applications/miniDuo.app"
 POSTINST = f"#!/bin/sh\nuicache -p {APP} || true\nexit 0\n"

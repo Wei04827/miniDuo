@@ -24,7 +24,7 @@ static NSString *SMServer(void) {   // 例：http://192.0.2.10:8787，結尾不�
     dispatch_once(&o, ^{ id v = SMConfig()[@"server"]; s = [v isKindOfClass:[NSString class]] ? v : @""; while ([s hasSuffix:@"/"]) s = [s substringToIndex:s.length - 1]; });
     return s;
 }
-static NSString *SMOffline(void) { return SMServer().length ? @"連不到伺服器" : @"還沒設定伺服器"; }
+static NSString *SMOffline(void) { return SMServer().length ? L(@"連不到伺服器") : L(@"還沒設定伺服器"); }
 static NSArray<NSDictionary *> *SMConfigPages(void) {   // 主畫面上要放哪些自己伺服器的網頁
     id a = SMConfig()[@"pages"]; NSMutableArray *m = [NSMutableArray array];
     if ([a isKindOfClass:[NSArray class]] && SMServer().length) for (NSDictionary *d in a) if ([d isKindOfClass:[NSDictionary class]] && [d[@"title"] isKindOfClass:[NSString class]] && [d[@"path"] isKindOfClass:[NSString class]]) [m addObject:d];

@@ -2,7 +2,7 @@
 
 **繁體中文** | [English](README.en.md)
 
-Turn a jailbroken iPad mini 2 (iOS 12) into a desk console: a launcher with widgets, a control center, a second display for your Mac, and hooks for your own home server. It is a standalone app, not a SpringBoard tweak. Plain Objective‑C, no Xcode project, no dependencies. The interface is in Traditional Chinese.
+Turn a jailbroken iPad mini 2 (iOS 12) into a desk console: a launcher with widgets, a control center, a second display for your Mac, and hooks for your own home server. It is a standalone app, not a SpringBoard tweak. Plain Objective‑C, no Xcode project, no dependencies. The interface follows the iPad’s language: Traditional Chinese on Chinese systems, English on everything else.
 
 把越獄的 iPad mini 2（iOS 12）變成桌上主控台：小工具主畫面、控制中心、Mac 副螢幕，還能接自己家裡的伺服器。純 Objective‑C，不用 Xcode 專案，沒有外部套件。
 
@@ -46,8 +46,8 @@ Turn a jailbroken iPad mini 2 (iOS 12) into a desk console: a launcher with widg
 也可以從電腦裝：
 
 ```sh
-scp dev.miniduo.app_1.0_iphoneos-arm.deb root@<iPad 的 IP>:/var/root/
-ssh root@<iPad 的 IP> dpkg -i /var/root/dev.miniduo.app_1.0_iphoneos-arm.deb
+scp dev.miniduo.app_1.1_iphoneos-arm.deb root@<iPad 的 IP>:/var/root/
+ssh root@<iPad 的 IP> dpkg -i /var/root/dev.miniduo.app_1.1_iphoneos-arm.deb
 ```
 
 更新時直接裝新的，設定和排好的主畫面會留著。移除也是，要清乾淨再刪 `/var/mobile/Library/miniDuo/`。
@@ -77,6 +77,12 @@ SSH 要用特定金鑰就加 `SSH_KEY=~/.ssh/<金鑰>`。越獄後請馬上改�
 | `city`、`lat`、`lon` | 抓不到定位時，天氣用的地點 |
 | `locate` | 設 `false` 就不用定位，固定用上面的地點 |
 | `pages` | 主畫面上要放的網頁：`title`、`path`、`glyph`（panel、remote、music、ball、chart、flag、cloud）、`color`；`stay` 設 `true` 就不會在閒置十分鐘後自動回主畫面 |
+
+### 介面語言
+
+跟著 iPad 的系統語言：中文系統顯示繁體中文，其他語言顯示英文。日期、天氣地名、權限說明會一起換；自己伺服器送來的內容照原樣顯示。
+
+要加別的語言：把 `en.lproj` 複製一份改名（日文是 `ja.lproj`），翻譯裡面兩個檔案等號右邊的字，重新編譯。編譯時會檢查有沒有漏翻。版面是照中文和英文調的，字太長的要自己看一遍。
 
 ## 先用假資料試
 

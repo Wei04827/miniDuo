@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>zh_TW</string>
+	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>miniDuo</string>
 	<key>CFBundleExecutable</key>
@@ -30,31 +30,31 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>1.1</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>2</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>MinimumOSVersion</key>
 	<string>12.0</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>顯示你所在城市的天氣</string>
+	<string>Shows the weather for the city you’re in.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>在 miniDuo 裡看和新增行程</string>
+	<string>View and add events in miniDuo.</string>
 	<key>NSRemindersUsageDescription</key>
-	<string>在 miniDuo 裡看、打勾和新增提醒事項</string>
+	<string>View, check off and add reminders in miniDuo.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>在 miniDuo 裡看照片</string>
+	<string>View your photos in miniDuo.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>把拍的照片存起來</string>
+	<string>Saves the pictures you take.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>在 miniDuo 裡拍照</string>
+	<string>Take pictures and scan QR codes in miniDuo.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>錄影時收音</string>
+	<string>Records sound with video.</string>
 	<key>NSContactsUsageDescription</key>
-	<string>行程邀請對象用</string>
+	<string>Used when inviting people to events.</string>
 	<key>NSAppleMusicUsageDescription</key>
-	<string>用來在這台 iPad 播放點的歌</string>
+	<string>Plays the songs you pick on this iPad.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

@@ -17,6 +17,8 @@ rm -rf build
 mkdir -p "$APP_DIR"
 cp Info.plist "$APP_DIR/Info.plist"
 cp icons/*.png "$APP_DIR/"
+python3 check_lang.py   # 語言檔少翻或格式不對就停
+cp -R *.lproj "$APP_DIR/"
 [ -f config.json ] && [ "${1:-}" != "--deb" ] && cp config.json "$APP_DIR/config.json"   # 自己的設定；沒有也能編
 
 # 產生 App Icon (152x152 與 120x120)

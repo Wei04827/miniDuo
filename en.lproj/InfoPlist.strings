@@ -1,0 +1,9 @@
+"NSLocationWhenInUseUsageDescription" = "Shows the weather for the city you’re in.";
+"NSCalendarsUsageDescription" = "View and add events in miniDuo.";
+"NSRemindersUsageDescription" = "View, check off and add reminders in miniDuo.";
+"NSPhotoLibraryUsageDescription" = "View your photos in miniDuo.";
+"NSPhotoLibraryAddUsageDescription" = "Saves the pictures you take.";
+"NSCameraUsageDescription" = "Take pictures and scan QR codes in miniDuo.";
+"NSMicrophoneUsageDescription" = "Records sound with video.";
+"NSContactsUsageDescription" = "Used when inviting people to events.";
+"NSAppleMusicUsageDescription" = "Plays the songs you pick on this iPad.";

@@ -29,8 +29,8 @@ static BOOL SMQuitOldDisplay(void) {
     [super viewDidLoad];
     UIView *b = [self box:CGRectMake(262, 234, 380, 300)];
     UIImageView *iv = [[UIImageView alloc] initWithImage:SMSym(@"display", 64, [UIColor whiteColor])]; iv.contentMode = UIViewContentModeCenter; iv.frame = CGRectMake(0, 40, 380, 96); [b addSubview:iv];
-    _status = SMLabel(22, UIFontWeightSemibold, 1); _status.textAlignment = NSTextAlignmentCenter; _status.numberOfLines = 2; _status.frame = CGRectMake(24, 146, 332, 56); _status.text = @"準備中"; [b addSubview:_status];
-    UILabel *how = SMLabel(15, UIFontWeightRegular, 0.7); how.numberOfLines = 0; how.textAlignment = NSTextAlignmentCenter; how.frame = CGRectMake(24, 206, 332, 60); how.text = @"在 Mac 上打開 OpenDisplay，\n再接上 USB 線，或連同一個 Wi‑Fi"; [b addSubview:how];
+    _status = SMLabel(22, UIFontWeightSemibold, 1); _status.textAlignment = NSTextAlignmentCenter; _status.numberOfLines = 2; _status.frame = CGRectMake(24, 146, 332, 56); _status.text = L(@"準備中"); [b addSubview:_status];
+    UILabel *how = SMLabel(15, UIFontWeightRegular, 0.7); how.numberOfLines = 0; how.textAlignment = NSTextAlignmentCenter; how.frame = CGRectMake(24, 206, 332, 60); how.text = L(@"在 Mac 上打開 OpenDisplay，\n再接上 USB 線，或連同一個 Wi‑Fi"); [b addSubview:how];
 
     _video = [[SMVideoView alloc] initWithFrame:self.view.bounds]; _video.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     _video.backgroundColor = [UIColor blackColor]; _video.multipleTouchEnabled = YES; _video.hidden = YES; [self.view addSubview:_video];
@@ -39,8 +39,8 @@ static BOOL SMQuitOldDisplay(void) {
     UIPanGestureRecognizer *pan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(scroll:)]; pan.minimumNumberOfTouches = pan.maximumNumberOfTouches = 2; pan.cancelsTouchesInView = NO; [_video addGestureRecognizer:pan];
     UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(toggleStats)]; tap.numberOfTouchesRequired = 3; tap.cancelsTouchesInView = NO; [_video addGestureRecognizer:tap];
 
-    _hint = SMLabel(15, UIFontWeightMedium, 1); _hint.text = @"四指點一下，叫出返回鍵"; _hint.textAlignment = NSTextAlignmentCenter; _hint.backgroundColor = [UIColor colorWithWhite:0.05 alpha:0.7]; _hint.frame = CGRectMake(kRailX - 27 - 12 - 220, 143, 220, 40); _hint.layer.cornerRadius = 20; _hint.clipsToBounds = YES;
-    _out = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:@"返回主畫面" target:self action:@selector(leave)]; _out.idle = [UIColor colorWithWhite:0.05 alpha:0.7]; _out.frame = CGRectMake(kRailX - 27, 136, 54, 54);
+    _hint = SMLabel(15, UIFontWeightMedium, 1); _hint.text = L(@"四指點一下，叫出返回鍵"); _hint.textAlignment = NSTextAlignmentCenter; _hint.backgroundColor = [UIColor colorWithWhite:0.05 alpha:0.7]; _hint.frame = CGRectMake(kRailX - 27 - 12 - 220, 143, 220, 40); _hint.layer.cornerRadius = 20; _hint.clipsToBounds = YES;
+    _out = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"返回主畫面") target:self action:@selector(leave)]; _out.idle = [UIColor colorWithWhite:0.05 alpha:0.7]; _out.frame = CGRectMake(kRailX - 27, 136, 54, 54);
     for (UIView *x in @[_hint, _out]) { x.alpha = 0; [self.view addSubview:x]; }
 
     _awake = [UIApplication sharedApplication].idleTimerDisabled; [UIApplication sharedApplication].idleTimerDisabled = YES;
@@ -100,8 +100,8 @@ static BOOL SMQuitOldDisplay(void) {
 // ---- 連線狀態 ----
 - (void)receiver:(LDStreamReceiver *)r statusDidChange:(NSString *)s {
     if (_stuck) return;
-    NSString *t = @{ @"Waiting for your Mac": @"等 Mac 連線", @"Couldn't open port 9000": @"連線埠被佔用，返回再開一次", @"Listener failed, retrying": @"連線埠忙碌，重試中", @"Asleep: reconnects when unlocked": @"睡眠中，解鎖後再連" }[s];
-    _status.text = t ?: [s hasPrefix:@"The Mac chose"] ? @"Mac 傳來的格式，這台 iPad 播不了" : s;
+    NSString *t = @{ @"Waiting for your Mac": L(@"等 Mac 連線"), @"Couldn't open port 9000": L(@"連線埠被佔用，返回再開一次"), @"Listener failed, retrying": L(@"連線埠忙碌，重試中"), @"Asleep: reconnects when unlocked": L(@"睡眠中，解鎖後再連") }[s];
+    _status.text = t ?: [s hasPrefix:@"The Mac chose"] ? L(@"Mac 傳來的格式，這台 iPad 播不了") : s;
 }
 - (void)receiver:(LDStreamReceiver *)r connectedDidChange:(BOOL)on {
     if (on && _stuck) return;
@@ -109,7 +109,7 @@ static BOOL SMQuitOldDisplay(void) {
     if (!on) { [self hideOut]; _cursor.hidden = YES; _stats.text = nil; _finger = nil; _many = NO; }
     _video.hidden = !on;
 }
-- (void)receiver:(LDStreamReceiver *)r updateRequired:(NSString *)m { _stuck = YES; _video.hidden = YES; [self hideOut]; _status.text = @"Mac 的 OpenDisplay 版本不合"; }
+- (void)receiver:(LDStreamReceiver *)r updateRequired:(NSString *)m { _stuck = YES; _video.hidden = YES; [self hideOut]; _status.text = L(@"Mac 的 OpenDisplay 版本不合"); }
 - (void)receiver:(LDStreamReceiver *)r videoSizeDidChange:(CGSize)s { _size = s; [self placeCursor]; }
 - (void)receiver:(LDStreamReceiver *)r statsDidUpdate:(NSString *)s { _stats.text = [NSString stringWithFormat:@" %@", s]; }
 - (void)receiver:(LDStreamReceiver *)r cursorMovedTo:(CGPoint)p visible:(BOOL)v { _cursorAt = p; _cursorOn = v; _cursor.hidden = !v || !_cursor.contents; [self placeCursor]; }

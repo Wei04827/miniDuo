@@ -96,14 +96,14 @@ static void SMSetVolume(CGFloat v) { id a = SMAudio(); SEL s = SEL_("setVolumeTo
 - (void)viewDidLoad {
     [super viewDidLoad]; self.view.backgroundColor = [UIColor blackColor]; CGSize z = CGSizeMake(1024, 768);
     UIView *box = [[UIView alloc] initWithFrame:CGRectMake(z.width / 2 - 150, z.height / 2 - 150, 300, 300)]; box.layer.borderWidth = 4; box.layer.borderColor = WHITE(0.9).CGColor; SMRound(box.layer, 36); [self.view addSubview:box];
-    _tip = SMLabel(17, UIFontWeightSemibold, 1); _tip.text = @"把 QR Code 放進框裡"; _tip.textAlignment = NSTextAlignmentCenter; _tip.numberOfLines = 2; _tip.frame = CGRectMake(162, 560, 700, 50); [self.view addSubview:_tip];
-    SMRoundBtn *x = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:@"返回主畫面" target:self action:@selector(leave)]; x.idle = WHITE(0.24); x.frame = CGRectMake(kRailX - 27, 136, 54, 54); [self.view addSubview:x];
-    _go = [SMRoundBtn glyph:SMGlyphNone scale:0 name:@"打開" target:self action:@selector(open)]; _go.word = @"打開"; _go.idle = RGB(10, 132, 255); _go.frame = CGRectMake(442, 624, 140, 48); _go.hidden = YES; [self.view addSubview:_go];
-    [AVCaptureDevice requestAccessForMediaType:AVMediaTypeVideo completionHandler:^(BOOL ok) { dispatch_async(dispatch_get_main_queue(), ^{ if (ok) [self start]; else self->_tip.text = @"沒有相機權限，到「設定 › 隱私權 › 相機」打開"; }); }];
+    _tip = SMLabel(17, UIFontWeightSemibold, 1); _tip.text = L(@"把 QR Code 放進框裡"); _tip.textAlignment = NSTextAlignmentCenter; _tip.numberOfLines = 2; _tip.frame = CGRectMake(162, 560, 700, 50); [self.view addSubview:_tip];
+    SMRoundBtn *x = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"返回主畫面") target:self action:@selector(leave)]; x.idle = WHITE(0.24); x.frame = CGRectMake(kRailX - 27, 136, 54, 54); [self.view addSubview:x];
+    _go = [SMRoundBtn glyph:SMGlyphNone scale:0 name:L(@"打開") target:self action:@selector(open)]; _go.word = L(@"打開"); _go.idle = RGB(10, 132, 255); _go.frame = CGRectMake(442, 624, 140, 48); _go.hidden = YES; [self.view addSubview:_go];
+    [AVCaptureDevice requestAccessForMediaType:AVMediaTypeVideo completionHandler:^(BOOL ok) { dispatch_async(dispatch_get_main_queue(), ^{ if (ok) [self start]; else self->_tip.text = L(@"沒有相機權限，到「設定 › 隱私權 › 相機」打開"); }); }];
 }
 - (void)start {
     AVCaptureDevice *d = [AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo]; AVCaptureDeviceInput *i = d ? [AVCaptureDeviceInput deviceInputWithDevice:d error:nil] : nil; _s = [[AVCaptureSession alloc] init];
-    if (!i || ![_s canAddInput:i]) { _tip.text = @"相機現在不能用"; return; }
+    if (!i || ![_s canAddInput:i]) { _tip.text = L(@"相機現在不能用"); return; }
     [_s addInput:i]; AVCaptureMetadataOutput *o = [[AVCaptureMetadataOutput alloc] init]; [_s addOutput:o]; [o setMetadataObjectsDelegate:self queue:dispatch_get_main_queue()]; if ([o.availableMetadataObjectTypes containsObject:AVMetadataObjectTypeQRCode]) o.metadataObjectTypes = @[AVMetadataObjectTypeQRCode];
     _l = [AVCaptureVideoPreviewLayer layerWithSession:_s]; _l.videoGravity = AVLayerVideoGravityResizeAspectFill; _l.frame = self.view.bounds; [self.view.layer insertSublayer:_l atIndex:0]; [self turn];
     AVCaptureSession *s = _s; dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ [s startRunning]; });
@@ -112,10 +112,10 @@ static void SMSetVolume(CGFloat v) { id a = SMAudio(); SEL s = SEL_("setVolumeTo
 - (void)viewDidLayoutSubviews { [super viewDidLayoutSubviews]; _l.frame = self.view.bounds; [self turn]; }
 - (void)captureOutput:(AVCaptureOutput *)o didOutputMetadataObjects:(NSArray<AVMetadataObject *> *)a fromConnection:(AVCaptureConnection *)c {
     AVMetadataMachineReadableCodeObject *m = [a.firstObject isKindOfClass:[AVMetadataMachineReadableCodeObject class]] ? (AVMetadataMachineReadableCodeObject *)a.firstObject : nil; NSString *t = m.stringValue; if (!t.length || [t isEqual:_got]) return;
-    _got = t; _tip.text = t; BOOL web = [t.lowercaseString hasPrefix:@"http://"] || [t.lowercaseString hasPrefix:@"https://"]; _go.word = web ? @"打開" : @"拷貝"; _go.accessibilityLabel = _go.word; _go.hidden = NO;   // 先給他看內容，按了才開
+    _got = t; _tip.text = t; BOOL web = [t.lowercaseString hasPrefix:@"http://"] || [t.lowercaseString hasPrefix:@"https://"]; _go.word = web ? L(@"打開") : L(@"拷貝"); _go.accessibilityLabel = _go.word; _go.hidden = NO;   // 先給他看內容，按了才開
 }
 - (void)open {
-    if ([_go.word isEqual:@"拷貝"]) { [UIPasteboard generalPasteboard].string = _got; _tip.text = @"已拷貝"; return; }
+    if ([_go.word isEqual:L(@"拷貝")]) { [UIPasteboard generalPasteboard].string = _got; _tip.text = L(@"已拷貝"); return; }
     NSURL *u = [NSURL URLWithString:_got]; if (u) [[UIApplication sharedApplication] openURL:u options:@{} completionHandler:nil]; [self leave];
 }
 - (void)leave { AVCaptureSession *s = _s; dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ [s stopRunning]; }); [self dismissViewControllerAnimated:YES completion:nil]; }
@@ -151,7 +151,7 @@ static CGRect SMSlot(int c, int r, int w, int h) { return CGRectMake(kCX + c * k
     b.sym = @{ @(SMGlyphAir): @"airplane", @(SMGlyphWifi): @"wifi", @(SMGlyphBT): @"bluetooth", @(SMGlyphPrev): @"backward.fill", @(SMGlyphPlay): @"play.fill", @(SMGlyphNext): @"forward.fill", @(SMGlyphAwake): @"eye.fill", @(SMGlyphMute): @"bell.fill", @(SMGlyphLamp): @"lamp.desk.fill", @(SMGlyphQR): @"qrcode.viewfinder", @(SMGlyphTimer): @"clock", @(SMGlyphCamera): @"camera.fill", @(SMGlyphPanel): @"display", @(SMGlyphHeart): @"heart.fill", @(SMGlyphNote): @"music.note", @(SMGlyphSignal): @"antenna.radiowaves.left.and.right" }[@(g)]; b.onColor = c; b.frame = f; [v addSubview:b]; return b; }
 - (SMRoundBtn *)round:(SMGlyph)g name:(NSString *)n act:(SEL)a col:(int)c row:(int)r on:(UIView *)v color:(UIColor *)k { SMGlass *q = [self glass:SMSlot(c, r, 1, 1) radius:38 on:v]; return [self btn:g name:n act:a frame:q.bounds on:q color:k]; }
 - (UILabel *)text:(CGFloat)z weight:(UIFontWeight)w alpha:(CGFloat)a frame:(CGRect)f on:(UIView *)v { UILabel *l = SMLabel(z, w, a); l.frame = f; [v addSubview:l]; return l; }
-- (AVRoutePickerView *)route:(CGRect)f on:(UIView *)v { AVRoutePickerView *a = [[AVRoutePickerView alloc] initWithFrame:f]; a.tintColor = [UIColor whiteColor]; a.activeTintColor = RGB(100, 210, 255); a.accessibilityLabel = @"AirPlay，選 iPad 的播放喇叭"; [v addSubview:a]; return a; }
+- (AVRoutePickerView *)route:(CGRect)f on:(UIView *)v { AVRoutePickerView *a = [[AVRoutePickerView alloc] initWithFrame:f]; a.tintColor = [UIColor whiteColor]; a.activeTintColor = RGB(100, 210, 255); a.accessibilityLabel = L(@"AirPlay，選 iPad 的播放喇叭"); [v addSubview:a]; return a; }
 - (instancetype)initWithFrame:(CGRect)f {
     if ((self = [super initWithFrame:f])) {
         SMSysLoad(); _glass = [NSMutableArray array]; self.hidden = YES; UIColor *blue = RGB(10, 132, 255);
@@ -159,39 +159,39 @@ static CGRect SMSlot(int c, int r, int w, int h) { return CGRectMake(kCX + c * k
         _body = [[UIView alloc] initWithFrame:self.bounds]; _body.layer.anchorPoint = CGPointMake(0.9, 0.05); _body.frame = self.bounds; [self addSubview:_body];
         _rail = [[UIView alloc] initWithFrame:self.bounds]; [self addSubview:_rail];
         UIView *a = [[UIView alloc] initWithFrame:self.bounds], *b = [[UIView alloc] initWithFrame:self.bounds], *c = [[UIView alloc] initWithFrame:self.bounds]; _pages = @[a, b, c]; for (UIView *v in _pages) [_body addSubview:v];
-        SMRoundBtn *pw = [SMRoundBtn glyph:SMGlyphPower scale:0.56 name:@"電源選單" target:self action:@selector(power)]; pw.sym = @"power"; pw.scale = 0.72; pw.idle = WHITE(0.24); pw.frame = CGRectMake(860, 38, 36, 36); [_body addSubview:pw];
+        SMRoundBtn *pw = [SMRoundBtn glyph:SMGlyphPower scale:0.56 name:L(@"電源選單") target:self action:@selector(power)]; pw.sym = @"power"; pw.scale = 0.72; pw.idle = WHITE(0.24); pw.frame = CGRectMake(860, 38, 36, 36); [_body addSubview:pw];
 
         // 第一頁
         SMGlass *n = [self glass:SMSlot(0, 0, 2, 2) radius:34 on:a];
-        _air = [self btn:SMGlyphAir name:@"飛航模式" act:@selector(air) frame:CGRectMake(14, 14, 64, 64) on:n color:RGB(255, 149, 0)]; _air.idle = WHITE(0.22);
+        _air = [self btn:SMGlyphAir name:L(@"飛航模式") act:@selector(air) frame:CGRectMake(14, 14, 64, 64) on:n color:RGB(255, 149, 0)]; _air.idle = WHITE(0.22);
         UIView *ap = [[UIView alloc] initWithFrame:CGRectMake(88, 14, 64, 64)]; ap.backgroundColor = WHITE(0.22); ap.layer.cornerRadius = 32; [n addSubview:ap]; [self route:CGRectMake(12, 12, 40, 40) on:ap];
         _wifi = [self btn:SMGlyphWifi name:@"Wi-Fi" act:@selector(net) frame:CGRectMake(14, 88, 64, 64) on:n color:blue]; _wifi.idle = WHITE(0.22);
-        _bt = [self btn:SMGlyphBT name:@"藍牙" act:@selector(tooth) frame:CGRectMake(88, 88, 64, 64) on:n color:blue]; _bt.idle = WHITE(0.22);
+        _bt = [self btn:SMGlyphBT name:L(@"藍牙") act:@selector(tooth) frame:CGRectMake(88, 88, 64, 64) on:n color:blue]; _bt.idle = WHITE(0.22);
         SMGlass *m = [self glass:SMSlot(2, 0, 2, 2) radius:34 on:a];
         _cover = [[UIImageView alloc] initWithFrame:CGRectMake(16, 16, 46, 46)]; _cover.contentMode = UIViewContentModeScaleAspectFill; _cover.clipsToBounds = YES; SMRound(_cover.layer, 9); [m addSubview:_cover]; UIView *mr = [[UIView alloc] initWithFrame:CGRectMake(114, 14, 38, 38)]; mr.backgroundColor = WHITE(0.16); mr.layer.cornerRadius = 19; [m addSubview:mr]; [self route:CGRectMake(5, 5, 28, 28) on:mr];
         _song = [self text:15 weight:UIFontWeightSemibold alpha:1 frame:CGRectMake(16, 68, 136, 19) on:m]; _artist = [self text:13 weight:UIFontWeightMedium alpha:0.7 frame:CGRectMake(16, 87, 136, 17) on:m];
-        [self btn:SMGlyphPrev name:@"上一首" act:@selector(prev) frame:CGRectMake(10, 110, 46, 46) on:m color:nil].scale = 0.72; _play = [self btn:SMGlyphPlay name:@"播放／暫停" act:@selector(play) frame:CGRectMake(57, 107, 52, 52) on:m color:nil]; _play.scale = 0.85; [self btn:SMGlyphNext name:@"下一首" act:@selector(next) frame:CGRectMake(110, 110, 46, 46) on:m color:nil].scale = 0.72;
-        _awake = [self round:SMGlyphAwake name:@"螢幕常亮" act:@selector(awake) col:0 row:2 on:a color:WHITE(0.97)]; _awake.onInk = RGB(255, 149, 0);
-        _quiet = [self round:SMGlyphMute name:@"iPad 靜音" act:@selector(quiet) col:1 row:2 on:a color:WHITE(0.97)]; _quiet.onInk = RGB(255, 59, 48);
+        [self btn:SMGlyphPrev name:L(@"上一首") act:@selector(prev) frame:CGRectMake(10, 110, 46, 46) on:m color:nil].scale = 0.72; _play = [self btn:SMGlyphPlay name:L(@"播放／暫停") act:@selector(play) frame:CGRectMake(57, 107, 52, 52) on:m color:nil]; _play.scale = 0.85; [self btn:SMGlyphNext name:L(@"下一首") act:@selector(next) frame:CGRectMake(110, 110, 46, 46) on:m color:nil].scale = 0.72;
+        _awake = [self round:SMGlyphAwake name:L(@"螢幕常亮") act:@selector(awake) col:0 row:2 on:a color:WHITE(0.97)]; _awake.onInk = RGB(255, 149, 0);
+        _quiet = [self round:SMGlyphMute name:L(@"iPad 靜音") act:@selector(quiet) col:1 row:2 on:a color:WHITE(0.97)]; _quiet.onInk = RGB(255, 59, 48);
         SMGlass *g1 = [self glass:SMSlot(2, 2, 1, 2) radius:38 on:a], *g2 = [self glass:SMSlot(3, 2, 1, 2) radius:38 on:a];
-        _bright = [[SMLevel alloc] initWithFrame:g1.bounds sound:NO name:@"iPad 亮度"]; [_bright addTarget:self action:@selector(brighten) forControlEvents:UIControlEventValueChanged]; [g1 addSubview:_bright];
-        _vol = [[SMLevel alloc] initWithFrame:g2.bounds sound:YES name:@"iPad 音量"]; [_vol addTarget:self action:@selector(louder) forControlEvents:UIControlEventValueChanged]; [g2 addSubview:_vol];
-        SMGlass *fo = [self glass:SMSlot(0, 3, 2, 1) radius:38 on:a]; _focus = [self btn:SMGlyphNone name:@"勿擾模式" act:@selector(focus) frame:fo.bounds on:fo color:[UIColor clearColor]];
-        _moon = [[UIImageView alloc] initWithFrame:CGRectMake(12, 12, 52, 52)]; _moon.layer.cornerRadius = 26; _moon.contentMode = UIViewContentModeCenter; [_focus addSubview:_moon]; _fname = [self text:15 weight:UIFontWeightSemibold alpha:1 frame:CGRectMake(74, 0, 86, 76) on:_focus]; _fname.text = @"勿擾模式"; _fstate = [self text:13 weight:UIFontWeightMedium alpha:0.75 frame:CGRectMake(74, 39, 86, 17) on:_focus]; _fstate.text = @"開啟"; [self moon];
-        [self round:SMGlyphLamp name:@"檯燈" act:@selector(lamp) col:0 row:4 on:a color:nil]; [self round:SMGlyphQR name:@"掃描 QR Code" act:@selector(scan) col:1 row:4 on:a color:nil];
-        [self round:SMGlyphTimer name:@"時鐘" act:@selector(clock) col:2 row:4 on:a color:nil]; [self round:SMGlyphCamera name:@"相機" act:@selector(camera) col:3 row:4 on:a color:nil];
+        _bright = [[SMLevel alloc] initWithFrame:g1.bounds sound:NO name:L(@"iPad 亮度")]; [_bright addTarget:self action:@selector(brighten) forControlEvents:UIControlEventValueChanged]; [g1 addSubview:_bright];
+        _vol = [[SMLevel alloc] initWithFrame:g2.bounds sound:YES name:L(@"iPad 音量")]; [_vol addTarget:self action:@selector(louder) forControlEvents:UIControlEventValueChanged]; [g2 addSubview:_vol];
+        SMGlass *fo = [self glass:SMSlot(0, 3, 2, 1) radius:38 on:a]; _focus = [self btn:SMGlyphNone name:L(@"勿擾模式") act:@selector(focus) frame:fo.bounds on:fo color:[UIColor clearColor]];
+        _moon = [[UIImageView alloc] initWithFrame:CGRectMake(12, 12, 52, 52)]; _moon.layer.cornerRadius = 26; _moon.contentMode = UIViewContentModeCenter; [_focus addSubview:_moon]; _fname = [self text:15 weight:UIFontWeightSemibold alpha:1 frame:CGRectMake(74, 0, 86, 76) on:_focus]; _fname.text = L(@"勿擾模式"); _fname.numberOfLines = 2; _fstate = [self text:13 weight:UIFontWeightMedium alpha:0.75 frame:CGRectMake(74, 39, 86, 17) on:_focus]; _fstate.text = L(@"開啟"); [self moon];
+        [self round:SMGlyphLamp name:L(@"檯燈") act:@selector(lamp) col:0 row:4 on:a color:nil]; [self round:SMGlyphQR name:L(@"掃描 QR Code") act:@selector(scan) col:1 row:4 on:a color:nil];
+        [self round:SMGlyphTimer name:L(@"時鐘") act:@selector(clock) col:2 row:4 on:a color:nil]; [self round:SMGlyphCamera name:L(@"相機") act:@selector(camera) col:3 row:4 on:a color:nil];
 
         // 第二頁：正在播放
         SMGlass *w = [self glass:SMSlot(0, 0, 4, 4) radius:34 on:b];
         _cover2 = [[UIImageView alloc] initWithFrame:CGRectMake(22, 22, 104, 104)]; _cover2.contentMode = UIViewContentModeScaleAspectFill; _cover2.clipsToBounds = YES; SMRound(_cover2.layer, 16); [w addSubview:_cover2]; [self route:CGRectMake(290, 18, 40, 40) on:w];
         _src2 = [self text:12 weight:UIFontWeightBold alpha:0.65 frame:CGRectMake(142, 32, 144, 16) on:w]; _song2 = [self text:20 weight:UIFontWeightBold alpha:1 frame:CGRectMake(142, 54, 186, 26) on:w]; _artist2 = [self text:16 weight:UIFontWeightMedium alpha:0.7 frame:CGRectMake(142, 82, 186, 21) on:w];
-        [self btn:SMGlyphPrev name:@"上一首" act:@selector(prev) frame:CGRectMake(46, 158, 72, 72) on:w color:nil]; _play2 = [self btn:SMGlyphPlay name:@"播放／暫停" act:@selector(play) frame:CGRectMake(133, 154, 80, 80) on:w color:nil]; [self btn:SMGlyphNext name:@"下一首" act:@selector(next) frame:CGRectMake(228, 158, 72, 72) on:w color:nil];
-        _home2 = [[SMLevel alloc] initWithFrame:CGRectMake(22, 268, 302, 54) sound:YES name:@"家裡音量"]; _home2.flat = YES; _home2.backgroundColor = WHITE(0.16);
+        [self btn:SMGlyphPrev name:L(@"上一首") act:@selector(prev) frame:CGRectMake(46, 158, 72, 72) on:w color:nil]; _play2 = [self btn:SMGlyphPlay name:L(@"播放／暫停") act:@selector(play) frame:CGRectMake(133, 154, 80, 80) on:w color:nil]; [self btn:SMGlyphNext name:L(@"下一首") act:@selector(next) frame:CGRectMake(228, 158, 72, 72) on:w color:nil];
+        _home2 = [[SMLevel alloc] initWithFrame:CGRectMake(22, 268, 302, 54) sound:YES name:L(@"家裡音量")]; _home2.flat = YES; _home2.backgroundColor = WHITE(0.16);
         [_home2 addTarget:self action:@selector(homeDrag) forControlEvents:UIControlEventValueChanged]; [_home2 addTarget:self action:@selector(homeSend) forControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside]; [w addSubview:_home2];
-        UILabel *hl = [self text:12 weight:UIFontWeightMedium alpha:0.7 frame:CGRectMake(24, 248, 200, 16) on:w]; hl.text = @"家裡音量";
+        UILabel *hl = [self text:12 weight:UIFontWeightMedium alpha:0.7 frame:CGRectMake(24, 248, 200, 16) on:w]; hl.text = L(@"家裡音量");
 
         // 第三頁：連線
-        NSArray *rows = @[@[@(SMGlyphAir), @"飛航模式", @"air", RGB(255, 159, 10)], @[@(SMGlyphWifi), @"Wi-Fi", @"net", blue], @[@(SMGlyphBT), @"藍牙", @"tooth", blue], @[@(SMGlyphPanel), @"桌上面板", @"", RGB(48, 209, 88)]]; NSMutableArray *rb = [NSMutableArray array], *rs = [NSMutableArray array];
+        NSArray *rows = @[@[@(SMGlyphAir), L(@"飛航模式"), @"air", RGB(255, 159, 10)], @[@(SMGlyphWifi), @"Wi-Fi", @"net", blue], @[@(SMGlyphBT), L(@"藍牙"), @"tooth", blue], @[@(SMGlyphPanel), L(@"桌上面板"), @"", RGB(48, 209, 88)]]; NSMutableArray *rb = [NSMutableArray array], *rs = [NSMutableArray array];
         for (int i = 0; i < 4; i++) {
             SMGlass *g = [self glass:SMSlot(0, i, 4, 1) radius:38 on:c]; BOOL tap = [rows[i][2] length] > 0; SMRoundBtn *k = [self btn:[rows[i][0] integerValue] name:rows[i][1] act:tap ? NSSelectorFromString(rows[i][2]) : @selector(noop) frame:CGRectMake(10, 10, 56, 56) on:g color:rows[i][3]]; k.idle = WHITE(0.22); k.userInteractionEnabled = tap; [rb addObject:k];
             [self text:17 weight:UIFontWeightSemibold alpha:1 frame:CGRectMake(82, 17, 240, 22) on:g].text = rows[i][1]; [rs addObject:[self text:14 weight:UIFontWeightMedium alpha:0.7 frame:CGRectMake(82, 40, 240, 19) on:g]];
@@ -203,7 +203,7 @@ static CGRect SMSlot(int c, int r, int w, int h) { return CGRectMake(kCX + c * k
         _pct = [self text:14 weight:UIFontWeightSemibold alpha:1 frame:CGRectMake(kRailX - 40, 80, 80, 18) on:_rail]; _pct.textAlignment = NSTextAlignmentCenter;
         UIImageView *wf = [[UIImageView alloc] initWithImage:SMSym(@"wifi", 34, [UIColor whiteColor])]; wf.center = CGPointMake(kRailX, 126); [_rail addSubview:wf];
         _net = [self text:12 weight:UIFontWeightSemibold alpha:1 frame:CGRectMake(kRailX - 42, 140, 84, 17) on:_rail]; _net.textAlignment = NSTextAlignmentCenter;
-        NSMutableArray *tb = [NSMutableArray array]; NSArray *tn = @[@"常用", @"正在播放", @"連線"]; const SMGlyph tg[] = {SMGlyphHeart, SMGlyphNote, SMGlyphSignal};
+        NSMutableArray *tb = [NSMutableArray array]; NSArray *tn = @[L(@"常用"), L(@"正在播放"), L(@"連線")]; const SMGlyph tg[] = {SMGlyphHeart, SMGlyphNote, SMGlyphSignal};
         for (int i = 0; i < 3; i++) { SMRoundBtn *t = [self btn:tg[i] name:tn[i] act:@selector(tab:) frame:CGRectMake(kRailX - 23, 588 + i * 56, 46, 46) on:_rail color:WHITE(0.30)]; t.tag = i; t.onInk = [UIColor whiteColor]; t.scale = 0.66; [tb addObject:t]; } _tab = tb;
 
         UITapGestureRecognizer *tp = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(shut)]; tp.delegate = self; [self addGestureRecognizer:tp];
@@ -217,7 +217,7 @@ static CGRect SMSlot(int c, int r, int w, int h) { return CGRectMake(kCX + c * k
 - (void)noop {}
 - (void)moon {   // 開：白圓紫月，兩行字；關：玻璃圓白月，一行字
     BOOL o = _focus.on; if (_lit == o + 1) return; _lit = o + 1;
-    _moon.backgroundColor = o ? WHITE(0.97) : WHITE(0.22); _moon.image = SMSym(@"moon.fill", 38, o ? RGB(94, 92, 230) : [UIColor whiteColor]); _fstate.hidden = !o; _fname.frame = o ? CGRectMake(74, 20, 86, 19) : CGRectMake(74, 0, 86, 76); _focus.accessibilityValue = o ? @"開啟" : @"關閉";
+    _moon.backgroundColor = o ? WHITE(0.97) : WHITE(0.22); _moon.image = SMSym(@"moon.fill", 38, o ? RGB(94, 92, 230) : [UIColor whiteColor]); _fstate.hidden = !o; _fname.frame = !o ? CGRectMake(74, 0, 86, 76) : SMZh() ? CGRectMake(74, 20, 86, 19) : CGRectMake(74, 10, 86, 38); if (!SMZh()) _fstate.frame = CGRectMake(74, 48, 86, 17); _focus.accessibilityValue = o ? L(@"開啟") : L(@"關閉");
 }
 - (void)tab:(UIView *)v { [self page:v.tag]; }
 - (void)page:(NSInteger)i { _at = i; for (int k = 0; k < 3; k++) { _tab[k].on = k == i; _tab[k].alpha = 1; _pages[k].userInteractionEnabled = k == i; } [UIView animateWithDuration:0.22 animations:^{ for (int k = 0; k < 3; k++) { self->_pages[k].alpha = k == i; self->_pages[k].transform = CGAffineTransformMakeTranslation(0, k == i ? 0 : k > i ? 40 : -40); } }]; }
@@ -266,18 +266,18 @@ static UIImage *SMVivid(UIImage *src, CGFloat r) {   // 模糊、加飽和、把
     NSString *n = nil; BOOL w = SMWifi(&n), a = SMAirplane(), b = SMBluetooth(); float v = SMVolume();
     if (![self waiting:_air]) _air.on = _rowBtn[0].on = a; if (![self waiting:_wifi]) _wifi.on = _rowBtn[1].on = w; if (![self waiting:_bt]) _bt.on = _rowBtn[2].on = b; if (![self waiting:_focus]) { _focus.on = SMDND(); [self moon]; }
     _awake.on = [UIApplication sharedApplication].idleTimerDisabled; _quiet.on = v < 0.001; _quiet.sym = _quiet.on ? @"bell.slash.fill" : @"bell.fill"; if (!_vol.tracking) _vol.value = v; if (!_bright.tracking) _bright.value = [UIScreen mainScreen].brightness; if (!_home2.tracking) _home2.value = _homeVol / 100.0;
-    _rowBtn[3].on = _linked; _rowState[0].text = a ? @"開啟" : @"關閉"; _rowState[1].text = !w ? @"關閉" : n ?: @"沒有連線"; _rowState[2].text = !b ? @"關閉" : SMBTName() ?: @"開啟，沒有連裝置"; _rowState[3].text = _linked ? @"已連上伺服器" : _why ?: @"連不到伺服器";
-    _pct.text = [NSString stringWithFormat:@"%d", (int)lround(MAX(0, [UIDevice currentDevice].batteryLevel) * 100)]; _net.text = a && !w ? @"飛航" : !w ? @"已關閉" : n ?: @"未連線"; [_batt setNeedsDisplay];
+    _rowBtn[3].on = _linked; _rowState[0].text = a ? L(@"開啟") : L(@"關閉"); _rowState[1].text = !w ? L(@"關閉") : n ?: L(@"沒有連線"); _rowState[2].text = !b ? L(@"關閉") : SMBTName() ?: L(@"開啟，沒有連裝置"); _rowState[3].text = _linked ? L(@"已連上伺服器") : _why ?: L(@"連不到伺服器");
+    _pct.text = [NSString stringWithFormat:@"%d", (int)lround(MAX(0, [UIDevice currentDevice].batteryLevel) * 100)]; _net.text = a && !w ? L(@"飛航") : !w ? L(@"已關閉") : n ?: L(@"未連線"); [_batt setNeedsDisplay];
 }
 - (void)song:(NSString *)t artist:(NSString *)a source:(NSString *)s cover:(UIImage *)i playing:(BOOL)p { _song.text = _song2.text = t; _artist.text = _artist2.text = a; _src2.text = s; if (_cover.image != i) _cover.image = _cover2.image = i; _play.sym = _play2.sym = p ? @"pause.fill" : @"play.fill"; }
 - (BOOL)waiting:(SMRoundBtn *)b { return [_wait containsObject:b.accessibilityLabel ?: @""]; }   // 每個開關各等各的
 - (void)flip:(SMRoundBtn *)b row:(NSInteger)r to:(BOOL)on say:(NSString *)s do:(dispatch_block_t)x {   // 先變色再等系統跟上
     b.on = on; if (b == _focus) [self moon]; if (r >= 0) _rowBtn[r].on = on; NSString *me = b.accessibilityLabel ?: @""; if (!_wait) _wait = [NSMutableSet set]; [_wait addObject:me]; x(); if (_say && s) _say(s); dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [self->_wait removeObject:me]; if (self->_open) [self look]; });
 }
-- (void)air { if ([self waiting:_air]) return; BOOL o = !_air.on; [self flip:_air row:0 to:o say:o ? @"飛航模式：開，家裡的控制會斷線" : @"飛航模式：關" do:^{ SMSetAirplane(o); }]; }
-- (void)net { if ([self waiting:_wifi]) return; BOOL o = !_wifi.on; [self flip:_wifi row:1 to:o say:o ? @"Wi-Fi：開" : @"Wi-Fi：關，家裡的控制會斷線" do:^{ SMSetWifi(o); }]; }
-- (void)tooth { if ([self waiting:_bt]) return; BOOL o = !_bt.on; [self flip:_bt row:2 to:o say:o ? @"藍牙：開" : @"藍牙：關" do:^{ SMSetBluetooth(o); }]; }
-- (void)focus { if ([self waiting:_focus]) return; BOOL o = !_focus.on; [self flip:_focus row:-1 to:o say:o ? @"勿擾模式：開" : @"勿擾模式：關" do:^{ SMSetDND(o); }]; }
+- (void)air { if ([self waiting:_air]) return; BOOL o = !_air.on; [self flip:_air row:0 to:o say:o ? L(@"飛航模式：開，家裡的控制會斷線") : L(@"飛航模式：關") do:^{ SMSetAirplane(o); }]; }
+- (void)net { if ([self waiting:_wifi]) return; BOOL o = !_wifi.on; [self flip:_wifi row:1 to:o say:o ? L(@"Wi-Fi：開") : L(@"Wi-Fi：關，家裡的控制會斷線") do:^{ SMSetWifi(o); }]; }
+- (void)tooth { if ([self waiting:_bt]) return; BOOL o = !_bt.on; [self flip:_bt row:2 to:o say:o ? L(@"藍牙：開") : L(@"藍牙：關") do:^{ SMSetBluetooth(o); }]; }
+- (void)focus { if ([self waiting:_focus]) return; BOOL o = !_focus.on; [self flip:_focus row:-1 to:o say:o ? L(@"勿擾模式：開") : L(@"勿擾模式：關") do:^{ SMSetDND(o); }]; }
 - (void)quiet { CGFloat v = SMVolume(); if (v > 0.001) { _mute = v; SMSetVolume(0); } else SMSetVolume(_mute > 0 ? _mute : 0.4); [self look]; }
 - (void)brighten { [UIScreen mainScreen].brightness = _bright.value; }
 - (void)louder { SMSetVolume(_vol.value); _quiet.on = _vol.value < 0.001; _quiet.sym = _quiet.on ? @"bell.slash.fill" : @"bell.fill"; }

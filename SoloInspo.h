@@ -14,7 +14,7 @@ static void SMDeskJSON(NSString *path, NSString *file, void (^cb)(NSInteger code
     NSDictionary *old = SMJSON([NSData dataWithContentsOfFile:SMKeep(file)]); if (old) cb(0, old);
     SMDeskGet(path, ^(NSInteger c, NSData *d) { NSDictionary *j = SMJSON(d); if (j) [d writeToFile:SMKeep(file) atomically:YES]; cb(j ? 200 : c == 200 ? -1 : c, j ?: old); });
 }
-static NSString *SMDeskWhy(NSInteger c) { return c == 401 ? @"打開「桌上面板」輸入一次密碼" : @"連不到桌上面板"; }
+static NSString *SMDeskWhy(NSInteger c) { return c == 401 ? L(@"打開「桌上面板」輸入一次密碼") : L(@"連不到桌上面板"); }
 
 // ---- 靈感卡 ----
 static NSArray<NSDictionary *> *sWall; static NSDate *sWallAt;
@@ -28,6 +28,7 @@ static void SMWall(void (^cb)(NSInteger code, NSArray<NSDictionary *> *cards)) {
 static NSString *SMWallName(NSDictionary *c) {   // 標題多半是「名稱：說明」，小地方只放名稱
     NSString *t = [c[@"title"] isKindOfClass:[NSString class]] ? c[@"title"] : @""; NSRange r = [t rangeOfString:@"：" options:NSBackwardsSearch];
     while (r.location != NSNotFound && r.location > 24) r = [t rangeOfString:@"：" options:NSBackwardsSearch range:NSMakeRange(0, r.location)];
+    if (r.location == NSNotFound) r = [t rangeOfString:@": "];
     return r.location != NSNotFound && r.location > 1 ? [t substringToIndex:r.location] : t;
 }
 static void SMWallPic(NSString *h, CGFloat px, void (^cb)(UIImage *i)) {   // 照要用的大小解碼，省記憶體；檔名就是內容，存過就不再下載
@@ -74,26 +75,26 @@ static void SMWallPic(NSString *h, CGFloat px, void (^cb)(UIImage *i)) {   // �
     c.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever; [c registerClass:[SMInspoCell class] forCellWithReuseIdentifier:@"i"]; return c;
 }
 - (void)viewDidLoad {
-    self.head = @"靈感庫"; [super viewDidLoad];
+    self.head = L(@"靈感庫"); [super viewDidLoad];
     _seg = [[UIView alloc] initWithFrame:CGRectMake(454, 48, 420, 36)]; _seg.backgroundColor = RGBA(118, 118, 128, 0.36); SMRound(_seg.layer, 10); [self.view addSubview:_seg];
     _thumb = [[UIView alloc] initWithFrame:CGRectMake(2, 2, 66, 32)]; _thumb.backgroundColor = RGBA(140, 140, 148, 0.9); SMRound(_thumb.layer, 8); [_seg addSubview:_thumb];
     for (NSInteger i = 0; i < 6; i++) {
-        UIButton *b = [UIButton buttonWithType:UIButtonTypeCustom]; b.frame = CGRectMake(70 * i, -4, 70, 44); b.tag = i; [b setTitle:[self cats][i] forState:UIControlStateNormal]; b.titleLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightMedium];
+        UIButton *b = [UIButton buttonWithType:UIButtonTypeCustom]; b.frame = CGRectMake(70 * i, -4, 70, 44); b.tag = i; [b setTitle:L([self cats][i]) forState:UIControlStateNormal]; b.titleLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightMedium];
         [b addTarget:self action:@selector(turn:) forControlEvents:UIControlEventTouchUpInside]; [_seg addSubview:b];
     }
-    UIView *b = [self box:CGRectMake(53, 108, 821, 605)]; _none = [self note:@"讀取中" in:b];
+    UIView *b = [self box:CGRectMake(53, 108, 821, 605)]; _none = [self note:L(@"讀取中") in:b];
     UICollectionViewFlowLayout *l = [[UICollectionViewFlowLayout alloc] init]; l.itemSize = CGSizeMake(184, 232); l.minimumInteritemSpacing = 12; l.minimumLineSpacing = 16; l.sectionInset = UIEdgeInsetsMake(20, 20, 20, 20);
     _wall = [self grid:b.bounds layout:l]; _wall.alwaysBounceVertical = YES; [b addSubview:_wall];
     __weak SMInspoVC *w = self; SMWall(^(NSInteger c, NSArray *a) { [w got:a code:c]; });
 }
 - (void)got:(NSArray *)a code:(NSInteger)c {
-    if (!a.count) { _none.text = c ? SMDeskWhy(c) : @"讀取中"; return; }
+    if (!a.count) { _none.text = c ? SMDeskWhy(c) : L(@"讀取中"); return; }
     if ([a isEqual:_all]) return;
     _all = a; [self filter];
 }
 - (void)filter {
     NSString *k = [self cats][_cat]; _hit = _cat ? [_all filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSDictionary *d, id b) { return [d[@"cat"] isEqual:k]; }]] : _all;
-    _none.text = _hit.count || !_all ? @"" : [NSString stringWithFormat:@"還沒有%@的靈感", k]; [_wall reloadData]; _wall.contentOffset = CGPointZero;
+    _none.text = _hit.count || !_all ? @"" : [NSString stringWithFormat:L(@"還沒有%@的靈感"), L(k)]; [_wall reloadData]; _wall.contentOffset = CGPointZero;
 }
 - (void)turn:(UIButton *)b {
     if (b.tag == _cat) return;
@@ -105,7 +106,7 @@ static void SMWallPic(NSString *h, CGFloat px, void (^cb)(UIImage *i)) {   // �
     SMInspoCell *x = [c dequeueReusableCellWithReuseIdentifier:@"i" forIndexPath:p];
     if (c == _big) { x.iv.frame = x.bounds; x.iv.contentMode = UIViewContentModeScaleAspectFit; [x show:_card[@"imgs"][p.item] px:900]; return x; }
     NSDictionary *d = _hit[p.item]; x.iv.frame = CGRectMake(0, 0, 184, 184); x.mark.frame = x.iv.frame; SMRound(x.iv.layer, 16); x.iv.backgroundColor = WHITE(0.10);
-    NSString *h = [d[@"imgs"] firstObject]; x.mark.text = h ? @"" : d[@"cat"]; x.name.frame = CGRectMake(2, 191, 180, 36); x.name.text = SMWallName(d); [x.name sizeToFit]; x.name.frame = CGRectMake(2, 191, 180, MIN(36, x.name.bounds.size.height));
+    NSString *h = [d[@"imgs"] firstObject]; x.mark.text = h ? @"" : L(d[@"cat"] ?: @""); x.name.frame = CGRectMake(2, 191, 180, 36); x.name.text = SMWallName(d); [x.name sizeToFit]; x.name.frame = CGRectMake(2, 191, 180, MIN(36, x.name.bounds.size.height));
     x.isAccessibilityElement = YES; x.accessibilityLabel = d[@"title"]; [x show:h px:560]; return x;
 }
 - (void)collectionView:(UICollectionView *)c didSelectItemAtIndexPath:(NSIndexPath *)p { if (c == _wall) [self open:_hit[p.item]]; }
@@ -116,7 +117,7 @@ static void SMWallPic(NSString *h, CGFloat px, void (^cb)(UIImage *i)) {   // �
     for (NSString *raw in [c[@"body"] componentsSeparatedByString:@"\n"]) {
         NSString *l = [[[raw stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]] stringByReplacingOccurrencesOfString:@"**" withString:@""] stringByReplacingOccurrencesOfString:@"`" withString:@""];
         if (!l.length || [l hasPrefix:@"# "] || [l hasPrefix:@"---"]) continue;
-        if ([l hasPrefix:@"##"]) { l = [l stringByTrimmingCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@"# "]]; cur = [NSMutableArray arrayWithObject:l]; [[l hasPrefix:@"好在哪"] ? good : rest addObject:cur]; continue; }
+        if ([l hasPrefix:@"##"]) { l = [l stringByTrimmingCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@"# "]]; cur = [NSMutableArray arrayWithObject:l]; [[l hasPrefix:@"好在哪"] || [l hasPrefix:@"Why it works"] ? good : rest addObject:cur]; continue; }
         [cur addObject:l];
     }
     NSMutableAttributedString *o = [[NSMutableAttributedString alloc] init];
@@ -124,7 +125,7 @@ static void SMWallPic(NSString *h, CGFloat px, void (^cb)(UIImage *i)) {   // �
         NSMutableParagraphStyle *g = [[NSMutableParagraphStyle alloc] init]; g.lineSpacing = z * 0.24; g.paragraphSpacingBefore = before; g.headIndent = hang; g.tabStops = @[[[NSTextTab alloc] initWithTextAlignment:NSTextAlignmentLeft location:MAX(1, hang) options:@{}]];
         [o appendAttributedString:[[NSAttributedString alloc] initWithString:[t stringByAppendingString:@"\n"] attributes:@{ NSFontAttributeName: [UIFont systemFontOfSize:z weight:w], NSForegroundColorAttributeName: WHITE(a), NSParagraphStyleAttributeName: g }]];
     };
-    add([NSString stringWithFormat:@"%@・%@", c[@"cat"], [c[@"date"] stringByReplacingOccurrencesOfString:@"-" withString:@"/"]], 14, UIFontWeightSemibold, 0.55, 0, 0); add(c[@"title"], 23, UIFontWeightBold, 1, 6, 0);
+    add([NSString stringWithFormat:L(@"%@・%@"), L(c[@"cat"] ?: @""), [c[@"date"] stringByReplacingOccurrencesOfString:@"-" withString:@"/"]], 14, UIFontWeightSemibold, 0.55, 0, 0); add(c[@"title"], 23, UIFontWeightBold, 1, 6, 0);
     for (NSArray<NSString *> *s in [good arrayByAddingObjectsFromArray:rest]) {
         if (s.count < 2) continue;
         if (s[0].length) add(s[0], 17, UIFontWeightSemibold, 1, 22, 0);
@@ -142,7 +143,7 @@ static void SMWallPic(NSString *h, CGFloat px, void (^cb)(UIImage *i)) {   // �
     }
     UITextView *t = [[UITextView alloc] initWithFrame:CGRectMake(x, 0, 886 - x, 768)]; t.backgroundColor = [UIColor clearColor]; t.editable = NO; t.selectable = NO; t.textContainerInset = UIEdgeInsetsMake(54, 0, 54, 8); t.textContainer.lineFragmentPadding = 0; t.indicatorStyle = UIScrollViewIndicatorStyleWhite;
     t.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever; t.attributedText = [self words:c]; [_viewer addSubview:t];
-    SMRoundBtn *b = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:@"回靈感庫" target:self action:@selector(shut)]; b.frame = CGRectMake(kRailX - 27, 136, 54, 54); [_viewer addSubview:b];
+    SMRoundBtn *b = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"回靈感庫") target:self action:@selector(shut)]; b.frame = CGRectMake(kRailX - 27, 136, 54, 54); [_viewer addSubview:b];
     [self.view addSubview:_viewer]; _viewer.transform = CGAffineTransformMakeScale(0.96, 0.96);
     [UIView animateWithDuration:0.28 delay:0 usingSpringWithDamping:0.9 initialSpringVelocity:0 options:0 animations:^{ self->_viewer.alpha = 1; self->_viewer.transform = CGAffineTransformIdentity; } completion:nil];
 }

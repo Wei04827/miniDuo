@@ -92,7 +92,7 @@ static void SMSpPic(NSString *u, CGFloat px, void (^cb)(UIImage *i)) {   // 照�
 - (NSInteger)collectionView:(UICollectionView *)c numberOfItemsInSection:(NSInteger)s { return _items.count; }
 - (UICollectionViewCell *)collectionView:(UICollectionView *)c cellForItemAtIndexPath:(NSIndexPath *)p {
     SMShelfItem *x = [c dequeueReusableCellWithReuseIdentifier:@"s" forIndexPath:p]; NSDictionary *d = _items[p.item]; NSString *y = SMTxt(d[@"year"]);
-    x.a.text = SMTxt(d[@"title"]); x.b.text = y.length ? [NSString stringWithFormat:@"%@・%@", y, SMTxt(d[@"kind"])] : SMTxt(d[@"artist"]); [x.pic show:d[@"cover"]]; x.accessibilityLabel = x.a.text; return x;
+    x.a.text = SMTxt(d[@"title"]); x.b.text = y.length ? [NSString stringWithFormat:L(@"%@・%@"), y, SMTxt(d[@"kind"])] : SMTxt(d[@"artist"]); [x.pic show:d[@"cover"]]; x.accessibilityLabel = x.a.text; return x;
 }
 - (void)collectionView:(UICollectionView *)c didSelectItemAtIndexPath:(NSIndexPath *)p { if (_onPick) _onPick(p.item); }
 @end
@@ -106,8 +106,8 @@ static void SMSpPic(NSString *u, CGFloat px, void (^cb)(UIImage *i)) {   // 照�
     if ((self = [super initWithStyle:s reuseIdentifier:r])) {
         self.backgroundColor = [UIColor clearColor]; self.selectionStyle = UITableViewCellSelectionStyleNone; _pic = [[SMCover alloc] initWithFrame:CGRectMake(20, 20, 200, 200)];
         _a = SMLabel(30, UIFontWeightBold, 1); _a.numberOfLines = 2; _b = SMLabel(16, UIFontWeightMedium, 0.66);
-        _play = [SMRoundBtn glyph:SMGlyphPlay scale:0.40 name:@"播放" target:self action:@selector(go)]; _play.word = @"播放"; _play.on = YES; _play.frame = CGRectMake(244, 172, 124, 48);
-        _mix = [SMRoundBtn glyph:SMGlyphNone scale:0.50 name:@"隨機播放" target:self action:@selector(goMix)]; _mix.sym = @"shuffle"; _mix.word = @"隨機"; _mix.frame = CGRectMake(380, 172, 124, 48);
+        _play = [SMRoundBtn glyph:SMGlyphPlay scale:0.40 name:L(@"播放") target:self action:@selector(go)]; _play.word = L(@"播放"); _play.on = YES; _play.frame = CGRectMake(244, 172, 124, 48);
+        _mix = [SMRoundBtn glyph:SMGlyphNone scale:0.50 name:L(@"隨機播放") target:self action:@selector(goMix)]; _mix.sym = @"shuffle"; _mix.word = L(@"隨機"); _mix.frame = CGRectMake(380, 172, 124, 48);
         for (UIView *x in @[_pic, _a, _b, _play, _mix]) [self.contentView addSubview:x];
     }
     return self;
@@ -141,13 +141,13 @@ static void SMSpPic(NSString *u, CGFloat px, void (^cb)(UIImage *i)) {   // 照�
     self.head = @"Spotify"; [super viewDidLoad];
     _seg = [[UIView alloc] initWithFrame:CGRectMake(544, 48, 330, 36)]; _seg.backgroundColor = RGBA(118, 118, 128, 0.36); SMRound(_seg.layer, 10); [self.view addSubview:_seg];
     _thumb = [[UIView alloc] initWithFrame:CGRectMake(2, 2, 106, 32)]; _thumb.backgroundColor = RGBA(140, 140, 148, 0.9); SMRound(_thumb.layer, 8); [_seg addSubview:_thumb];
-    for (NSInteger i = 0; i < 3; i++) { UIButton *b = [self word:@[@"首頁", @"搜尋", @"音樂庫"][i] frame:CGRectMake(110 * i, -4, 110, 44) action:@selector(turn:)]; b.tag = i; [_seg addSubview:b]; }
+    for (NSInteger i = 0; i < 3; i++) { UIButton *b = [self word:@[L(@"首頁"), L(@"搜尋"), L(@"音樂庫")][i] frame:CGRectMake(110 * i, -4, 110, 44) action:@selector(turn:)]; b.tag = i; [_seg addSubview:b]; }
     _box = [self box:CGRectMake(53, 108, 821, 516)]; _none = [self note:@"" in:_box];
     _table = SMTable(_box.bounds, self); _table.separatorStyle = UITableViewCellSeparatorStyleNone; _table.keyboardDismissMode = UIScrollViewKeyboardDismissModeOnDrag; _table.contentInset = UIEdgeInsetsMake(0, 0, 12, 0); [_box addSubview:_table];
     for (Class c in @[[SMSpCell class], [SMShelf class], [SMHero class]]) [_table registerClass:c forCellReuseIdentifier:NSStringFromClass(c)];
     _top = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 821, 112)]; [_box addSubview:_top]; [self buildTop]; [self buildBar];
     _toast = SMLabel(16, UIFontWeightSemibold, 1); _toast.textAlignment = NSTextAlignmentCenter; _toast.backgroundColor = RGBA(40, 40, 46, 0.96); _toast.clipsToBounds = YES; _toast.alpha = 0; [self.view addSubview:_toast];
-    _roots = @[[SMSpPage kind:@"home"], [SMSpPage kind:@"search"], [SMSpPage kind:@"library"]]; _roots[1].say = @"找歌、專輯、歌手或播放清單"; _stack = [NSMutableArray arrayWithObject:_roots[0]]; [self showPage]; [self load];
+    _roots = @[[SMSpPage kind:@"home"], [SMSpPage kind:@"search"], [SMSpPage kind:@"library"]]; _roots[1].say = L(@"找歌、專輯、歌手或播放清單"); _stack = [NSMutableArray arrayWithObject:_roots[0]]; [self showPage]; [self load];
     NSNotificationCenter *n = [NSNotificationCenter defaultCenter]; [n addObserver:self selector:@selector(kb:) name:UIKeyboardWillChangeFrameNotification object:nil]; [n addObserver:self selector:@selector(awake) name:UIApplicationDidBecomeActiveNotification object:nil];
 }
 - (UIButton *)word:(NSString *)t frame:(CGRect)f action:(SEL)a { UIButton *b = [UIButton buttonWithType:UIButtonTypeCustom]; b.frame = f; [b setTitle:t forState:UIControlStateNormal]; b.titleLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightMedium]; [b addTarget:self action:a forControlEvents:UIControlEventTouchUpInside]; return b; }
@@ -169,20 +169,20 @@ static void SMSpPic(NSString *u, CGFloat px, void (^cb)(UIImage *i)) {   // 照�
     UIView *f = [[UIView alloc] initWithFrame:CGRectMake(20, 16, 781, 44)]; f.backgroundColor = WHITE(0.12); SMRound(f.layer, 14); f.tag = 9; [_top addSubview:f];
     UIImageView *m = [[UIImageView alloc] initWithImage:SMGlyphImage(SMGlyphSearch, 20, WHITE(0.6))]; m.frame = CGRectMake(14, 12, 20, 20); [f addSubview:m];
     _q = [[UITextField alloc] initWithFrame:CGRectMake(44, 0, 684, 44)]; _q.textColor = [UIColor whiteColor]; _q.tintColor = [UIColor whiteColor]; _q.font = [UIFont systemFontOfSize:18 weight:UIFontWeightMedium]; _q.keyboardAppearance = UIKeyboardAppearanceDark; _q.returnKeyType = UIReturnKeySearch; _q.autocorrectionType = UITextAutocorrectionTypeNo; _q.delegate = self;
-    _q.attributedPlaceholder = [[NSAttributedString alloc] initWithString:@"搜尋 Spotify" attributes:@{ NSForegroundColorAttributeName: WHITE(0.5) }]; [f addSubview:_q];
-    UIButton *x = [UIButton buttonWithType:UIButtonTypeCustom]; x.frame = CGRectMake(0, 0, 44, 44); [x setImage:SMGlyphImage(SMGlyphPlus, 20, WHITE(0.7)) forState:UIControlStateNormal]; x.transform = CGAffineTransformMakeRotation(M_PI_4); x.accessibilityLabel = @"清除"; [x addTarget:self action:@selector(clearQ) forControlEvents:UIControlEventTouchUpInside]; x.center = CGPointMake(755, 22); x.hidden = YES; _x = x; [f addSubview:x]; [_q addTarget:self action:@selector(typed) forControlEvents:UIControlEventEditingChanged];
+    _q.attributedPlaceholder = [[NSAttributedString alloc] initWithString:L(@"搜尋 Spotify") attributes:@{ NSForegroundColorAttributeName: WHITE(0.5) }]; [f addSubview:_q];
+    UIButton *x = [UIButton buttonWithType:UIButtonTypeCustom]; x.frame = CGRectMake(0, 0, 44, 44); [x setImage:SMGlyphImage(SMGlyphPlus, 20, WHITE(0.7)) forState:UIControlStateNormal]; x.transform = CGAffineTransformMakeRotation(M_PI_4); x.accessibilityLabel = L(@"清除"); [x addTarget:self action:@selector(clearQ) forControlEvents:UIControlEventTouchUpInside]; x.center = CGPointMake(755, 22); x.hidden = YES; _x = x; [f addSubview:x]; [_q addTarget:self action:@selector(typed) forControlEvents:UIControlEventEditingChanged];
     _chips = [NSMutableArray array]; for (NSInteger i = 0; i < 4; i++) { UIButton *b = [self word:@"" frame:CGRectMake(20 + 104 * i, 0, 96, 36) action:@selector(chip:)]; b.tag = i; b.layer.cornerRadius = 18; [_chips addObject:b]; [_top addSubview:b]; }
 }
 - (void)paintTop {
     SMSpPage *p = [self page]; BOOL s = [p.kind isEqual:@"search"], l = [p.kind isEqual:@"library"]; _top.hidden = !s && !l; [_top viewWithTag:9].hidden = !s; NSInteger on = s ? _find : _lib; CGFloat y = s ? 70 : 16;
-    NSArray *w = s ? @[@"歌曲", @"專輯", @"歌手", @"播放清單"] : @[@"播放清單", @"已按讚", @"專輯", @"歌手"];
+    NSArray *w = s ? @[L(@"歌曲"), L(@"專輯"), L(@"歌手"), L(@"播放清單")] : @[L(@"播放清單"), L(@"已按讚"), L(@"專輯"), L(@"歌手")];
     for (UIButton *b in _chips) { BOOL o = b.tag == on; b.frame = CGRectMake(20 + 104 * b.tag, y, 96, 36); [b setTitle:w[b.tag] forState:UIControlStateNormal]; b.backgroundColor = WHITE(o ? 0.95 : 0.14); [b setTitleColor:o ? [UIColor colorWithWhite:0.08 alpha:1] : [UIColor whiteColor] forState:UIControlStateNormal]; }
     CGFloat h = _top.hidden ? 0 : y + 46; _top.frame = CGRectMake(0, 0, 821, h); _table.frame = CGRectMake(0, h, 821, 516 - h);
 }
 - (void)chip:(UIButton *)b {
     BOOL s = _tab == 1; if (b.tag == (s ? _find : _lib)) { [_table setContentOffset:CGPointZero animated:YES]; return; }
     if (s) { _find = b.tag; _roots[1].term = _q.text; } else _lib = b.tag;
-    [self wipe:[self page]]; if (s && !_q.text.length) _roots[1].say = @"找歌、專輯、歌手或播放清單"; [self showPage]; [self load];
+    [self wipe:[self page]]; if (s && !_q.text.length) _roots[1].say = L(@"找歌、專輯、歌手或播放清單"); [self showPage]; [self load];
 }
 - (void)wipe:(SMSpPage *)p { p.turn++; p.busy = NO; p.next = @""; p.say = nil; p.y = 0; [p.rows removeAllObjects]; [p.tracks removeAllObjects]; }
 - (void)turn:(UIButton *)b {
@@ -191,9 +191,9 @@ static void SMSpPic(NSString *u, CGFloat px, void (^cb)(UIImage *i)) {   // 照�
     [UIView animateWithDuration:0.3 delay:0 usingSpringWithDamping:0.86 initialSpringVelocity:0 options:UIViewAnimationOptionBeginFromCurrentState animations:^{ self->_thumb.frame = CGRectMake(2 + 110 * self->_tab, 2, 106, 32); } completion:nil];
     [self slide:0]; if (!_roots[_tab].rows.count && _tab != 1) [self load]; else [self renew];
 }
-- (BOOL)textFieldShouldReturn:(UITextField *)f { [f resignFirstResponder]; [self wipe:_roots[1]]; _roots[1].term = f.text; if (!f.text.length) _roots[1].say = @"找歌、專輯、歌手或播放清單"; [self showPage]; [self load]; return NO; }
+- (BOOL)textFieldShouldReturn:(UITextField *)f { [f resignFirstResponder]; [self wipe:_roots[1]]; _roots[1].term = f.text; if (!f.text.length) _roots[1].say = L(@"找歌、專輯、歌手或播放清單"); [self showPage]; [self load]; return NO; }
 - (void)typed { _x.hidden = !_q.text.length; }
-- (void)clearQ { _q.text = @""; [self typed]; [_q becomeFirstResponder]; [self wipe:_roots[1]]; _roots[1].term = nil; _roots[1].say = @"找歌、專輯、歌手或播放清單"; [self showPage]; }
+- (void)clearQ { _q.text = @""; [self typed]; [_q becomeFirstResponder]; [self wipe:_roots[1]]; _roots[1].term = nil; _roots[1].say = L(@"找歌、專輯、歌手或播放清單"); [self showPage]; }
 - (void)kb:(NSNotification *)n { CGRect k = [self.view convertRect:[n.userInfo[UIKeyboardFrameEndUserInfoKey] CGRectValue] fromView:nil]; CGFloat over = MAX(0, 624 - k.origin.y); _table.contentInset = UIEdgeInsetsMake(0, 0, 12 + over, 0); }
 
 // ---- 換頁 ----
@@ -202,7 +202,7 @@ static void SMSpPic(NSString *u, CGFloat px, void (^cb)(UIImage *i)) {   // 照�
     [self showPage];
 }
 - (void)showPage { SMSpPage *p = [self page]; [self paintTop]; [self words]; [_table reloadData]; [_table layoutIfNeeded]; _table.contentOffset = CGPointMake(0, p.y); }
-- (void)words { SMSpPage *p = [self page]; _none.text = p.rows.count ? @"" : p.say ?: p.busy ? @"讀取中" : @""; _none.frame = CGRectMake(60, _table.frame.origin.y, 701, 516 - _table.frame.origin.y); }
+- (void)words { SMSpPage *p = [self page]; _none.text = p.rows.count ? @"" : p.say ?: p.busy ? L(@"讀取中") : @""; _none.frame = CGRectMake(60, _table.frame.origin.y, 701, 516 - _table.frame.origin.y); }
 - (void)open:(NSString *)kind item:(NSDictionary *)d {
     NSString *i = SMTxt(d[@"id"]); if (!i.length) return;
     [_q resignFirstResponder]; [self page].y = _table.contentOffset.y; SMSpPage *p = [SMSpPage kind:kind]; p.cid = i; p.title = SMTxt(d[@"title"]); p.cover = SMTxt(d[@"cover"]); p.sub = SMTxt(d[@"artist"]);
@@ -226,8 +226,8 @@ static void SMSpPic(NSString *u, CGFloat px, void (^cb)(UIImage *i)) {   // 照�
     SMSp(u, NO, ^(NSDictionary *j, NSString *e) {
         SMSpotifyVC *s = w; if (!s || me != p.turn) return;
         p.busy = NO; p.at = [NSDate date];
-        if (e) { if ([[j[@"need"] description] isEqual:@"scope"]) e = [e stringByAppendingString:@"\n搜尋和播放現在就能用"]; if (fresh) { }   // 背景更新失敗就留著舊的
-            else if (more || p.cid) { if ([p.rows.lastObject[@"t"] isEqual:@"more"]) [p.rows removeLastObject]; [p.rows addObject:@{ @"t": @"retry", @"text": [e stringByAppendingString:@"\n點一下重試"] }]; } else p.say = e; }
+        if (e) { if ([[j[@"need"] description] isEqual:@"scope"]) e = [e stringByAppendingString:L(@"\n搜尋和播放現在就能用")]; if (fresh) { }   // 背景更新失敗就留著舊的
+            else if (more || p.cid) { if ([p.rows.lastObject[@"t"] isEqual:@"more"]) [p.rows removeLastObject]; [p.rows addObject:@{ @"t": @"retry", @"text": [e stringByAppendingString:L(@"\n點一下重試")] }]; } else p.say = e; }
         else { if (fresh) { [p.rows removeAllObjects]; [p.tracks removeAllObjects]; } [s fill:p with:j]; }
         if (p != [s page]) return;
         [s words]; [s->_table reloadData];
@@ -239,25 +239,25 @@ static void SMSpPic(NSString *u, CGFloat px, void (^cb)(UIImage *i)) {   // 照�
     if ([@[@"more", @"retry"] containsObject:p.rows.lastObject[@"t"] ?: @""]) [p.rows removeLastObject];
     NSString *k = p.kind; p.next = SMTxt(j[@"next"]);
     if ([k isEqual:@"home"]) {
-        [self shelf:SMArr(j[@"recent"]) named:@"最近播放" kind:@"track" to:p]; [self shelf:SMArr(j[@"artists"]) named:@"常聽的歌手" kind:@"artist" to:p];
-        NSArray *t = SMArr(j[@"tracks"]); if (t.count) { [p.rows addObject:@{ @"t": @"head", @"text": @"最近常聽的歌" }]; [self tracks:t to:p]; }
-        if (!p.rows.count) p.say = @"還沒有聽歌紀錄";
+        [self shelf:SMArr(j[@"recent"]) named:L(@"最近播放") kind:@"track" to:p]; [self shelf:SMArr(j[@"artists"]) named:L(@"常聽的歌手") kind:@"artist" to:p];
+        NSArray *t = SMArr(j[@"tracks"]); if (t.count) { [p.rows addObject:@{ @"t": @"head", @"text": L(@"最近常聽的歌") }]; [self tracks:t to:p]; }
+        if (!p.rows.count) p.say = L(@"還沒有聽歌紀錄");
     } else if ([k isEqual:@"library"] || [k isEqual:@"search"]) {
         BOOL s = [k isEqual:@"search"]; NSString *what = s ? [self findKinds][_find] : @[@"playlist", @"track", @"album", @"artist"][_lib]; NSArray *a = SMArr(j[@"items"]);
         if ([what isEqual:@"track"]) [self tracks:a to:p]; else for (NSDictionary *d in a) [p.rows addObject:@{ @"t": @"item", @"kind": what, @"d": d }];
-        if (!p.rows.count) p.say = s ? @"沒有找到" : @"這裡還沒有東西";
+        if (!p.rows.count) p.say = s ? L(@"沒有找到") : L(@"這裡還沒有東西");
     } else {
         NSArray *t = SMArr(j[@"tracks"]);
-        if ([k isEqual:@"artist"]) { p.sub = @"歌手"; if (SMTxt(j[@"name"]).length) p.title = j[@"name"]; [self shelf:SMArr(j[@"albums"]) named:@"專輯和單曲" kind:@"album" to:p]; if (t.count) [p.rows addObject:@{ @"t": @"head", @"text": @"歌曲" }]; }
+        if ([k isEqual:@"artist"]) { p.sub = L(@"歌手"); if (SMTxt(j[@"name"]).length) p.title = j[@"name"]; [self shelf:SMArr(j[@"albums"]) named:L(@"專輯和單曲") kind:@"album" to:p]; if (t.count) [p.rows addObject:@{ @"t": @"head", @"text": L(@"歌曲") }]; }
         else if (SMTxt(j[@"title"]).length) {
             p.title = j[@"title"]; p.cover = SMTxt(j[@"cover"]); NSMutableArray *b = [NSMutableArray array]; for (NSString *x in @[SMTxt(j[@"artist"]), SMTxt(j[@"year"])]) if (x.length) [b addObject:x];
-            NSInteger n = [j[@"count"] isKindOfClass:[NSNumber class]] ? [j[@"count"] integerValue] : [k isEqual:@"album"] ? (NSInteger)t.count : 0; if (n) [b addObject:[NSString stringWithFormat:@"%ld 首", (long)n]]; p.sub = [b componentsJoinedByString:@"・"];
+            NSInteger n = [j[@"count"] isKindOfClass:[NSNumber class]] ? [j[@"count"] integerValue] : [k isEqual:@"album"] ? (NSInteger)t.count : 0; if (n) [b addObject:[NSString stringWithFormat:LN(@"%ld 首", n), (long)n]]; p.sub = [b componentsJoinedByString:L(@"・")];
         }
         [self tracks:t to:p];
-        if ([j[@"locked"] boolValue]) [p.rows addObject:@{ @"t": @"note", @"text": @"這是別人的播放清單，Spotify 不開放看裡面的歌，只能整張播" }];
-        else if (!p.tracks.count) [p.rows addObject:@{ @"t": @"note", @"text": @"裡面沒有歌" }];
+        if ([j[@"locked"] boolValue]) [p.rows addObject:@{ @"t": @"note", @"text": L(@"這是別人的播放清單，Spotify 不開放看裡面的歌，只能整張播") }];
+        else if (!p.tracks.count) [p.rows addObject:@{ @"t": @"note", @"text": L(@"裡面沒有歌") }];
     }
-    if (p.next.length) [p.rows addObject:@{ @"t": @"more", @"text": @"讀取更多" }];
+    if (p.next.length) [p.rows addObject:@{ @"t": @"more", @"text": L(@"讀取更多") }];
 }
 - (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { return t == _queue ? _up.count : [self page].rows.count; }
 - (CGFloat)tableView:(UITableView *)t heightForRowAtIndexPath:(NSIndexPath *)p { NSString *k = t == _queue ? @"track" : [self page].rows[p.row][@"t"]; return [@{ @"head": @56, @"shelf": @204, @"hero": @240, @"note": @110, @"retry": @76, @"more": @56 }[k] ?: @64 doubleValue]; }
@@ -268,15 +268,15 @@ static void SMSpPic(NSString *u, CGFloat px, void (^cb)(UIImage *i)) {   // 照�
     if (!d) { UITableViewCell *c = SMCell(t); BOOL h = [k isEqual:@"head"]; c.selectionStyle = UITableViewCellSelectionStyleNone; c.textLabel.text = r[@"text"]; c.detailTextLabel.text = nil; c.textLabel.font = [UIFont systemFontOfSize:h ? 21 : 16 weight:h ? UIFontWeightBold : UIFontWeightMedium]; c.textLabel.textColor = WHITE(h ? 1 : 0.6); return c; }
     SMSpCell *c = [t dequeueReusableCellWithIdentifier:@"SMSpCell" forIndexPath:p]; BOOL tr = [k isEqual:@"track"], here = tr && [_now[@"id"] isEqual:d[@"id"]]; NSString *cov = SMTxt(d[@"cover"]), *n = [d[@"count"] isKindOfClass:[NSNumber class]] ? [d[@"count"] stringValue] : @""; BOOL num = [g.kind isEqual:@"album"] && t != _queue;
     c.pic.hidden = num; c.num.hidden = !num; if (num) c.num.text = [NSString stringWithFormat:@"%d", [r[@"n"] intValue] + 1]; else [c.pic show:cov];
-    c.a.text = SMTxt(d[@"title"]); c.a.textColor = here ? RGB(255, 214, 110) : [UIColor whiteColor]; c.b.text = tr || !n.length ? SMTxt(d[@"artist"]) : [NSString stringWithFormat:@"%@・%@ 首", SMTxt(d[@"artist"]), n];
-    c.add.hidden = !tr || t == _queue; c.add.accessibilityLabel = [@"加到接下來播：" stringByAppendingString:c.a.text]; c.selectionStyle = t == _queue ? UITableViewCellSelectionStyleNone : UITableViewCellSelectionStyleDefault;
-    c.onAdd = ^{ [w ctl:[@"add?v=" stringByAppendingString:SMTxt(d[@"id"])] ok:@"已加到接下來播"]; }; [c setNeedsLayout]; return c;
+    c.a.text = SMTxt(d[@"title"]); c.a.textColor = here ? RGB(255, 214, 110) : [UIColor whiteColor]; c.b.text = tr || !n.length ? SMTxt(d[@"artist"]) : [NSString stringWithFormat:L(@"%@・%@ 首"), SMTxt(d[@"artist"]), n];
+    c.add.hidden = !tr || t == _queue; c.add.accessibilityLabel = [L(@"加到接下來播：") stringByAppendingString:c.a.text]; c.selectionStyle = t == _queue ? UITableViewCellSelectionStyleNone : UITableViewCellSelectionStyleDefault;
+    c.onAdd = ^{ [w ctl:[@"add?v=" stringByAppendingString:SMTxt(d[@"id"])] ok:L(@"已加到接下來播")]; }; [c setNeedsLayout]; return c;
 }
 - (void)tableView:(UITableView *)t willDisplayCell:(UITableViewCell *)c forRowAtIndexPath:(NSIndexPath *)p { if (t == _table && [[self page].rows[p.row][@"t"] isEqual:@"more"]) dispatch_async(dispatch_get_main_queue(), ^{ [self load]; }); }
 - (void)tableView:(UITableView *)t didSelectRowAtIndexPath:(NSIndexPath *)p {
     [t deselectRowAtIndexPath:p animated:YES]; if (t == _queue) return;
     SMSpPage *g = [self page]; NSDictionary *r = g.rows[p.row], *d = r[@"d"];
-    if ([r[@"t"] isEqual:@"retry"] && !g.busy) { g.rows[p.row] = @{ @"t": @"more", @"text": @"讀取中" }; [t reloadData]; return; }   // 變回「讀取更多」，一出現就會重讀
+    if ([r[@"t"] isEqual:@"retry"] && !g.busy) { g.rows[p.row] = @{ @"t": @"more", @"text": L(@"讀取中") }; [t reloadData]; return; }   // 變回「讀取更多」，一出現就會重讀
     if (!d) return;
     if ([r[@"t"] isEqual:@"item"]) { [self open:r[@"kind"] item:d]; return; }
     if ([@[@"album", @"playlist"] containsObject:g.kind]) [self start:[NSString stringWithFormat:@"ctx=%@&cid=%@&first=%@", g.kind, g.cid, SMTxt(d[@"id"])]]; else [self playList:g.tracks from:[r[@"n"] integerValue]];
@@ -285,7 +285,7 @@ static void SMSpPic(NSString *u, CGFloat px, void (^cb)(UIImage *i)) {   // 照�
 // ---- 播放 ----
 - (void)playList:(NSArray<NSDictionary *> *)a from:(NSInteger)i { NSArray *b = [a subarrayWithRange:NSMakeRange(i, MIN(60, a.count - i))]; [self start:[@"ids=" stringByAppendingString:[[b valueForKey:@"id"] componentsJoinedByString:@","]]]; }
 - (void)start:(NSString *)q {
-    [self say:@"準備播放"]; __weak SMSpotifyVC *w = self;
+    [self say:L(@"準備播放")]; __weak SMSpotifyVC *w = self;
     if (_starting) { _wait = q; return; }   // 前一首還在送，只記最後點的那首
     _starting = YES; void (^end)(NSString *) = ^(NSString *e) { SMSpotifyVC *s = w; if (!s) return; s->_starting = NO; NSString *n = s->_wait; s->_wait = nil; if (n) { [s start:n]; return; } if (e) [s say:e]; else { s->_toastID++; s->_toast.alpha = 0; } [s soon]; };
     SMHoldSpotify(^(BOOL ok) { if (!ok) { end(SMSpotifyWhy()); return; } SMSp([@"play?" stringByAppendingString:q], YES, ^(NSDictionary *j, NSString *e) { end(e); }); });
@@ -306,7 +306,7 @@ static void SMSpPic(NSString *u, CGFloat px, void (^cb)(UIImage *i)) {   // 照�
 - (double)at { double d = [_now[@"duration"] doubleValue], p = [_now[@"progress"] doubleValue]; if ([self playing]) p -= [_nowAt timeIntervalSinceNow] * 1000; return MAX(0, MIN(d, p)); }
 - (void)toggle {
     if (!SMTxt(_now[@"title"]).length) {   // 停太久 Spotify 會當成沒有裝置，叫醒這台接著放
-        [self say:@"接著上次的播"]; __weak SMSpotifyVC *w = self; SMHoldSpotify(^(BOOL ok) { if (ok) [w ctl:@"toggle?v=1" ok:nil]; else [w say:SMSpotifyWhy()]; }); return;
+        [self say:L(@"接著上次的播")]; __weak SMSpotifyVC *w = self; SMHoldSpotify(^(BOOL ok) { if (ok) [w ctl:@"toggle?v=1" ok:nil]; else [w say:SMSpotifyWhy()]; }); return;
     }
     BOOL on = ![self playing]; NSMutableDictionary *m = [_now mutableCopy]; m[@"progress"] = @([self at]); m[@"playing"] = @(on); _now = m; _nowAt = [NSDate date]; [self paintNow]; [self ctl:[NSString stringWithFormat:@"toggle?v=%d", on] ok:nil];
 }
@@ -326,18 +326,18 @@ static void SMSpPic(NSString *u, CGFloat px, void (^cb)(UIImage *i)) {   // 照�
 }
 - (void)buildBar {
     _bar = [self box:CGRectMake(53, 636, 821, 78)]; _line = [[UIView alloc] init]; _line.backgroundColor = WHITE(0.85); [_bar addSubview:_line];
-    UIControl *o = [[UIControl alloc] initWithFrame:CGRectMake(0, 0, 610, 78)]; [o addTarget:self action:@selector(openFull) forControlEvents:UIControlEventTouchUpInside]; o.isAccessibilityElement = YES; o.accessibilityLabel = @"打開播放頁"; [_bar addSubview:o];
+    UIControl *o = [[UIControl alloc] initWithFrame:CGRectMake(0, 0, 610, 78)]; [o addTarget:self action:@selector(openFull) forControlEvents:UIControlEventTouchUpInside]; o.isAccessibilityElement = YES; o.accessibilityLabel = L(@"打開播放頁"); [_bar addSubview:o];
     _pic = [[SMCover alloc] initWithFrame:CGRectMake(14, 13, 52, 52)]; _song = SMLabel(17, UIFontWeightSemibold, 1); _song.frame = CGRectMake(80, 17, 520, 23); _who = SMLabel(14, UIFontWeightMedium, 0.62); _who.frame = CGRectMake(80, 41, 520, 19); for (UIView *x in @[_pic, _song, _who]) { x.userInteractionEnabled = NO; [o addSubview:x]; }
-    SMRoundBtn *a = [SMRoundBtn glyph:SMGlyphPrev scale:0.42 name:@"上一首" target:self action:@selector(prev)], *b = [SMRoundBtn glyph:SMGlyphNext scale:0.42 name:@"下一首" target:self action:@selector(nextSong)]; _play = [SMRoundBtn glyph:SMGlyphPlay scale:0.40 name:@"播放／暫停" target:self action:@selector(toggle)];
+    SMRoundBtn *a = [SMRoundBtn glyph:SMGlyphPrev scale:0.42 name:L(@"上一首") target:self action:@selector(prev)], *b = [SMRoundBtn glyph:SMGlyphNext scale:0.42 name:L(@"下一首") target:self action:@selector(nextSong)]; _play = [SMRoundBtn glyph:SMGlyphPlay scale:0.40 name:L(@"播放／暫停") target:self action:@selector(toggle)];
     a.idle = b.idle = [UIColor clearColor]; a.frame = CGRectMake(626, 15, 48, 48); _play.frame = CGRectMake(686, 13, 52, 52); b.frame = CGRectMake(750, 15, 48, 48); for (UIView *x in @[a, _play, b]) [_bar addSubview:x];
     [self paintNow];
 }
 - (void)paintNow {
     NSString *t = SMTxt(_now[@"title"]), *dev = SMTxt(_now[@"device"]), *who = SMTxt(_now[@"artist"]); BOOL p = [self playing]; SMGlyph g = p ? SMGlyphPause : SMGlyphPlay;
-    _song.text = t.length ? t : @"沒有在播放"; _who.text = t.length ? dev.length ? [NSString stringWithFormat:@"%@・%@", who, dev] : who : @"選一首歌就會從這台 iPad 播"; [_pic show:_now[@"cover"]]; [_play setGlyph:g]; [self step];
+    _song.text = t.length ? t : L(@"沒有在播放"); _who.text = t.length ? dev.length ? [NSString stringWithFormat:L(@"%@・%@"), who, dev] : who : L(@"選一首歌就會從這台 iPad 播"); [_pic show:_now[@"cover"]]; [_play setGlyph:g]; [self step];
     if (!_full) return;
-    _fSong.text = _song.text; _fWho.text = t.length ? [NSString stringWithFormat:@"%@・%@", who, SMTxt(_now[@"album"])] : @""; _fDev.text = dev.length ? [@"在 " stringByAppendingFormat:@"%@ 播放", dev] : @""; [_fPic show:_now[@"cover"]]; [_fPlay setGlyph:g];
-    _fMix.on = [_now[@"shuffle"] boolValue]; int r = [_now[@"repeat"] intValue]; _fLoop.on = r > 0; _fLoop.sym = r == 2 ? @"repeat.1" : @"repeat"; _fMix.accessibilityValue = _fMix.on ? @"開" : @"關"; _fLoop.accessibilityValue = @[@"關", @"整張", @"單曲"][MAX(0, MIN(2, r))];
+    _fSong.text = _song.text; _fWho.text = t.length ? [NSString stringWithFormat:L(@"%@・%@"), who, SMTxt(_now[@"album"])] : @""; _fDev.text = dev.length ? [L(@"在 ") stringByAppendingFormat:L(@"%@ 播放"), dev] : @""; [_fPic show:_now[@"cover"]]; [_fPlay setGlyph:g];
+    _fMix.on = [_now[@"shuffle"] boolValue]; int r = [_now[@"repeat"] intValue]; _fLoop.on = r > 0; _fLoop.sym = r == 2 ? @"repeat.1" : @"repeat"; _fMix.accessibilityValue = _fMix.on ? L(@"開") : L(@"關"); _fLoop.accessibilityValue = @[L(@"關"), L(@"整張"), L(@"單曲")][MAX(0, MIN(2, r))];
 }
 
 // ---- 播放頁 ----
@@ -346,14 +346,14 @@ static void SMSpPic(NSString *u, CGFloat px, void (^cb)(UIImage *i)) {   // 照�
     [_q resignFirstResponder]; _full = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 900, 768)]; _full.clipsToBounds = YES; _full.backgroundColor = RGB(20, 20, 24);
     UIImageView *bg = [[UIImageView alloc] initWithFrame:CGRectMake(0, 0, 1024, 768)]; bg.image = self.wallpaper; UIView *dim = [[UIView alloc] initWithFrame:bg.bounds]; dim.backgroundColor = [UIColor colorWithWhite:0 alpha:0.5]; [bg addSubview:dim]; [_full addSubview:bg];
     _fPic = [[SMCover alloc] initWithFrame:CGRectMake(53, 54, 400, 400)]; _fSong = SMLabel(26, UIFontWeightBold, 1); _fSong.frame = CGRectMake(53, 474, 400, 34); _fWho = SMLabel(17, UIFontWeightMedium, 0.66); _fWho.frame = CGRectMake(53, 510, 400, 24);
-    _seek = [[UISlider alloc] initWithFrame:CGRectMake(51, 548, 404, 34)]; _seek.minimumTrackTintColor = WHITE(0.95); _seek.maximumTrackTintColor = WHITE(0.24); [_seek setThumbImage:SMDotImage([UIColor whiteColor], 18, NO) forState:UIControlStateNormal]; _seek.accessibilityLabel = @"播放進度";
+    _seek = [[UISlider alloc] initWithFrame:CGRectMake(51, 548, 404, 34)]; _seek.minimumTrackTintColor = WHITE(0.95); _seek.maximumTrackTintColor = WHITE(0.24); [_seek setThumbImage:SMDotImage([UIColor whiteColor], 18, NO) forState:UIControlStateNormal]; _seek.accessibilityLabel = L(@"播放進度");
     [_seek addTarget:self action:@selector(seekStart) forControlEvents:UIControlEventTouchDown]; [_seek addTarget:self action:@selector(seekMove) forControlEvents:UIControlEventValueChanged]; [_seek addTarget:self action:@selector(seekEnd) forControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside]; [_seek addTarget:self action:@selector(seekCancel) forControlEvents:UIControlEventTouchCancel];
     _t0 = SMLabel(13, UIFontWeightMedium, 0.62); _t0.font = [UIFont monospacedDigitSystemFontOfSize:13 weight:UIFontWeightMedium]; _t0.frame = CGRectMake(53, 582, 100, 18); _t1 = SMLabel(13, UIFontWeightMedium, 0.62); _t1.font = _t0.font; _t1.textAlignment = NSTextAlignmentRight; _t1.frame = CGRectMake(353, 582, 100, 18);
-    _fMix = [SMRoundBtn glyph:SMGlyphNone scale:0.50 name:@"隨機" target:self action:@selector(mix)]; _fMix.sym = @"shuffle"; _fLoop = [SMRoundBtn glyph:SMGlyphNone scale:0.50 name:@"循環" target:self action:@selector(loop)]; _fLoop.sym = @"repeat";
-    SMRoundBtn *a = [SMRoundBtn glyph:SMGlyphPrev scale:0.42 name:@"上一首" target:self action:@selector(prev)], *b = [SMRoundBtn glyph:SMGlyphNext scale:0.42 name:@"下一首" target:self action:@selector(nextSong)]; _fPlay = [SMRoundBtn glyph:SMGlyphPlay scale:0.40 name:@"播放／暫停" target:self action:@selector(toggle)]; _fPlay.on = YES;
+    _fMix = [SMRoundBtn glyph:SMGlyphNone scale:0.50 name:L(@"隨機") target:self action:@selector(mix)]; _fMix.sym = @"shuffle"; _fLoop = [SMRoundBtn glyph:SMGlyphNone scale:0.50 name:L(@"循環") target:self action:@selector(loop)]; _fLoop.sym = @"repeat";
+    SMRoundBtn *a = [SMRoundBtn glyph:SMGlyphPrev scale:0.42 name:L(@"上一首") target:self action:@selector(prev)], *b = [SMRoundBtn glyph:SMGlyphNext scale:0.42 name:L(@"下一首") target:self action:@selector(nextSong)]; _fPlay = [SMRoundBtn glyph:SMGlyphPlay scale:0.40 name:L(@"播放／暫停") target:self action:@selector(toggle)]; _fPlay.on = YES;
     _fMix.frame = CGRectMake(53, 630, 48, 48); a.frame = CGRectMake(133, 625, 58, 58); _fPlay.frame = CGRectMake(215, 616, 76, 76); b.frame = CGRectMake(315, 625, 58, 58); _fLoop.frame = CGRectMake(405, 630, 48, 48);
     UIView *r = [[UIView alloc] initWithFrame:CGRectMake(493, 54, 381, 660)]; r.backgroundColor = RGBA(50, 50, 58, 0.50); SMRound(r.layer, 26); r.clipsToBounds = YES; r.layer.borderWidth = 0.5; r.layer.borderColor = WHITE(0.24).CGColor;
-    UILabel *h = SMLabel(21, UIFontWeightBold, 1); h.text = @"接下來播"; h.frame = CGRectMake(20, 16, 341, 28); _fDev = SMLabel(13, UIFontWeightMedium, 0.6); _fDev.frame = CGRectMake(20, 44, 341, 18); _qNone = SMLabel(16, UIFontWeightMedium, 0.6); _qNone.textAlignment = NSTextAlignmentCenter; _qNone.frame = CGRectMake(20, 300, 341, 24);
+    UILabel *h = SMLabel(21, UIFontWeightBold, 1); h.text = L(@"接下來播"); h.frame = CGRectMake(20, 16, 341, 28); _fDev = SMLabel(13, UIFontWeightMedium, 0.6); _fDev.frame = CGRectMake(20, 44, 341, 18); _qNone = SMLabel(16, UIFontWeightMedium, 0.6); _qNone.textAlignment = NSTextAlignmentCenter; _qNone.frame = CGRectMake(20, 300, 341, 24);
     _queue = SMTable(CGRectMake(0, 72, 381, 588), self); _queue.separatorStyle = UITableViewCellSeparatorStyleNone; [_queue registerClass:[SMSpCell class] forCellReuseIdentifier:@"SMSpCell"]; for (UIView *x in @[h, _fDev, _qNone, _queue]) [r addSubview:x];
     for (UIView *x in @[_fPic, _fSong, _fWho, _seek, _t0, _t1, _fMix, a, _fPlay, b, _fLoop, r]) [_full addSubview:x];
     [self.view addSubview:_full]; _upFor = nil; [self paintNow]; [self upNext]; _full.alpha = 0; _full.transform = CGAffineTransformMakeTranslation(0, 60);
@@ -362,6 +362,6 @@ static void SMSpPic(NSString *u, CGFloat px, void (^cb)(UIImage *i)) {   // 照�
 - (void)shut { UIView *v = _full; _full = nil; _drag = NO; _queue.delegate = nil; _queue.dataSource = nil; _queue = nil; _up = nil; [UIView animateWithDuration:0.22 animations:^{ v.alpha = 0; v.transform = CGAffineTransformMakeTranslation(0, 60); } completion:^(BOOL f) { [v removeFromSuperview]; }]; }
 - (void)upNext {   // 換歌才重讀
     NSString *k = SMTxt(_now[@"id"]); if (!_full || [_upFor isEqual:k]) return;
-    _upFor = k; __weak SMSpotifyVC *w = self; SMSp(@"queue", NO, ^(NSDictionary *j, NSString *e) { SMSpotifyVC *s = w; if (!s || !s->_full) return; if (e) s->_upFor = nil; else s->_up = SMArr(j[@"tracks"]); s->_qNone.text = s->_up.count ? @"" : @"沒有排歌"; [s->_queue reloadData]; });
+    _upFor = k; __weak SMSpotifyVC *w = self; SMSp(@"queue", NO, ^(NSDictionary *j, NSString *e) { SMSpotifyVC *s = w; if (!s || !s->_full) return; if (e) s->_upFor = nil; else s->_up = SMArr(j[@"tracks"]); s->_qNone.text = s->_up.count ? @"" : L(@"沒有排歌"); [s->_queue reloadData]; });
 }
 @end
