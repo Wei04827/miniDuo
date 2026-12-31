@@ -1,0 +1,10 @@
+{
+  "server": "http://192.0.2.10:8787",
+  "city": "台北",
+  "lat": 25.04,
+  "lon": 121.56,
+  "pages": [
+    { "title": "燈光", "path": "lights.html", "glyph": "remote", "color": "#8E8E96" },
+    { "title": "圖表", "path": "chart.html",  "glyph": "chart",  "color": "#34343A", "stay": true }
+  ]
+}
