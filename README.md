@@ -1,5 +1,7 @@
 # miniDuo
 
+**繁體中文** | [English](README.en.md)
+
 Turn a jailbroken iPad mini 2 (iOS 12) into a desk console: a launcher with widgets, a control center, a second display for your Mac, and hooks for your own home server. It is a standalone app, not a SpringBoard tweak. Plain Objective‑C, no Xcode project, no dependencies. The interface is in Traditional Chinese.
 
 把越獄的 iPad mini 2（iOS 12）變成桌上主控台：小工具主畫面、控制中心、Mac 副螢幕，還能接自己家裡的伺服器。純 Objective‑C，不用 Xcode 專案，沒有外部套件。
@@ -26,7 +28,7 @@ Turn a jailbroken iPad mini 2 (iOS 12) into a desk console: a launcher with widg
 
 - 主畫面：兩頁並排，圖示和小工具在同一個格子裡拖動、疊放，最多六頁；往右滑是 -1 頁，往左滑到底是 App 資料庫
 - 小工具：天氣、降雨與空氣、行事曆、月曆、提醒事項、照片、時鐘、電池、日期倒數、設備狀態、用量、靈感庫、正在播放、今日、家。資料太久沒更新會標出是幾點的
-- 控制中心：從右上角往下滑。飛航、Wi‑Fi、藍牙、勿擾、亮度、音量、掃 QR Code
+- 控制中心：從右上角往下滑。飛航、Wi‑Fi、藍牙、勿擾、亮度、音量、掃 QR Code（依賴系統相機，部分越獄環境下 mini 2 相機可能無法使用）
 - 設定頁：天氣地點、伺服器、主畫面上的網頁，直接在 iPad 上改
 - 內建頁面：行事曆、提醒事項、照片、檔案、瀏覽器、天氣、大時鐘
 - 副螢幕：接收 Mac 上 [OpenDisplay](https://github.com/peetzweg/opendisplay) 的畫面，USB 或 Wi‑Fi
