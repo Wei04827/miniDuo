@@ -117,7 +117,7 @@ typedef NS_ENUM(NSInteger, SMGlyph) {
     SMGlyphFilm, SMGlyphCase, SMGlyphMoon, SMGlyphLamp, SMGlyphSun, SMGlyphAwake,
     SMGlyphPlay, SMGlyphPause, SMGlyphNext, SMGlyphPrev, SMGlyphMinus, SMGlyphPlus,
     SMGlyphBack, SMGlyphChevron, SMGlyphNote, SMGlyphApp, SMGlyphWifi, SMGlyphSearch, SMGlyphCloud, SMGlyphRain, SMGlyphBolt, SMGlyphFlag,
-    SMGlyphAir, SMGlyphBT, SMGlyphPower, SMGlyphSpeaker, SMGlyphMute, SMGlyphQR, SMGlyphTimer, SMGlyphCamera, SMGlyphBattery, SMGlyphHeart, SMGlyphSignal
+    SMGlyphAir, SMGlyphBT, SMGlyphPower, SMGlyphSpeaker, SMGlyphMute, SMGlyphQR, SMGlyphTimer, SMGlyphCamera, SMGlyphBattery, SMGlyphHeart, SMGlyphSignal, SMGlyphTune
 };
 
 static void SMTri(CGFloat x, CGFloat y, CGFloat w, CGFloat h) {   // 圓角三角形，朝右；w 給負值朝左
@@ -296,6 +296,10 @@ static void SMDrawGlyph(SMGlyph g, CGRect rect, UIColor *tint) {
             UIBezierPath *h = [UIBezierPath bezierPath]; [h moveToPoint:CGPointMake(50, 86)]; [h addCurveToPoint:CGPointMake(10, 36) controlPoint1:CGPointMake(28, 70) controlPoint2:CGPointMake(10, 56)]; [h addCurveToPoint:CGPointMake(50, 30) controlPoint1:CGPointMake(10, 12) controlPoint2:CGPointMake(40, 8)];
             [h addCurveToPoint:CGPointMake(90, 36) controlPoint1:CGPointMake(60, 8) controlPoint2:CGPointMake(90, 12)]; [h addCurveToPoint:CGPointMake(50, 86) controlPoint1:CGPointMake(90, 56) controlPoint2:CGPointMake(72, 70)]; [h fill]; break;
         }
+        case SMGlyphTune:   // 三條調整桿：設定
+            for (int i = 0; i < 3; i++) { CGFloat y = 22 + i * 28; const CGFloat a[] = {12, y, 88, y}; SMLine(a, 2, 8); }
+            CGContextSetBlendMode(c, kCGBlendModeClear); SMDot(66, 22, 17); SMDot(34, 50, 17); SMDot(60, 78, 17);
+            CGContextSetBlendMode(c, kCGBlendModeNormal); SMDot(66, 22, 11); SMDot(34, 50, 11); SMDot(60, 78, 11); break;
         case SMGlyphSignal:
             SMDot(50, 44, 9); { const CGFloat a[] = {50, 48, 50, 88}; SMLine(a, 2, 8); }
             for (int i = 0; i < 4; i++) { CGFloat m = i % 2 ? M_PI : 0, rr = i / 2 ? 40 : 23; UIBezierPath *a = [UIBezierPath bezierPathWithArcCenter:CGPointMake(50, 44) radius:rr startAngle:m - M_PI * 0.25 endAngle:m + M_PI * 0.25 clockwise:YES]; a.lineWidth = 7.5; a.lineCapStyle = kCGLineCapRound; [a stroke]; }
@@ -1304,6 +1308,7 @@ static UIImage *SMB64(id v) {
 #import "SoloInspo.h"
 #import "SoloSpotify.h"
 #import "SoloDays.h"
+#import "SoloSettings.h"
 static BOOL SMWet(int c) { return (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95; }   // 天氣代碼是不是在下雨
 #import "SoloWidgets.h"
 #import "SoloLibrary.h"
@@ -1509,7 +1514,7 @@ static const CFTimeInterval kIdle = 600;
     _unlock.titleLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightSemibold];
     [_unlock addTarget:self action:@selector(promptUnlockPanel) forControlEvents:UIControlEventTouchUpInside];
     [_today addSubview:_unlock];
-    [self setNews:@[@"正在同步新聞"]];
+    [self setNews:@[SMServer().length ? @"正在同步新聞" : @"還沒設定伺服器，到「miniDuo 設定」填"]];
 }
 
 // 主畫面預設的圖示：自己的網頁（config.json 的 pages）、系統 App、有裝才出現的其他 App。標 dock 的放右緣
@@ -1523,6 +1528,7 @@ static NSArray<NSDictionary *> *SMItems(void) {
         UIColor *c = SMHexColor(d[@"color"], RGB(90, 96, 112)); CGFloat h, s, b, a; [c getHue:&h saturation:&s brightness:&b alpha:&a];
         [m addObject:@{ @"title": d[@"title"], @"hash": d[@"path"], @"glyph": g[SMTxt(d[@"glyph"])] ?: @(SMGlyphPanel), @"top": [UIColor colorWithHue:h saturation:s * 0.86 brightness:MIN(1, b * 1.18) alpha:1], @"bottom": [UIColor colorWithHue:h saturation:s brightness:b * 0.82 alpha:1] }];
     }
+    [m addObject:@{ @"title": @"miniDuo 設定", @"id": kSettings, @"glyph": @(SMGlyphTune), @"top": RGB(142, 146, 160), @"bottom": RGB(84, 88, 102) }];
     [m addObjectsFromArray:@[
         @{ @"title": @"充電上限", @"id": @"chaoge.ChargeLimiter", @"icon": @"icon_charge" },
         @{ @"title": @"Sileo",    @"id": @"org.coolstar.SileoStore" },
@@ -1540,7 +1546,7 @@ static NSArray<NSDictionary *> *SMItems(void) {
         @{ @"title": @"Spotify",  @"id": kSpotify, @"dock": @YES },
         @{ @"title": @"設定",     @"id": @"com.apple.Preferences", @"dock": @YES }
     ]];
-    for (NSDictionary *d in [m copy]) if (d[@"id"] && ![d[@"id"] hasPrefix:@"com.apple."] && ![d[@"id"] hasPrefix:@"org.opendisplay"] && ![have containsObject:d[@"id"]]) [m removeObject:d];   // 副螢幕是內建的，一定放
+    for (NSDictionary *d in [m copy]) if (d[@"id"] && ![d[@"id"] hasPrefix:@"com.apple."] && ![d[@"id"] hasPrefix:@"org.opendisplay"] && ![d[@"id"] isEqual:kSettings] && ![have containsObject:d[@"id"]]) [m removeObject:d];   // 副螢幕是內建的，一定放；設定頁也是
     return all = [m copy];
 }
 // 存的順序：[主畫面, Dock]；有新增或拿掉的圖示也不會壞
@@ -2009,7 +2015,7 @@ static const CGFloat kHalf = 443;   // 半頁的寬
     else if (g.state == UIGestureRecognizerStateEnded) [_cc finish:[g velocityInView:self.view].y > 250 || (d > 0.4 && [g velocityInView:self.view].y > -250)];
     else if (g.state == UIGestureRecognizerStateCancelled) [_cc finish:NO];
 }
-- (void)ccSync { _cc.linked = _linked; _cc.why = _locked ? @"要重新解鎖" : @"連不到伺服器"; _cc.homeVol = _macVol; _bright.value = [UIScreen mainScreen].brightness; [_cc song:_song.text artist:_artist.text source:_src.text cover:_cover.image playing:_playing]; }
+- (void)ccSync { _cc.linked = _linked; _cc.why = _locked ? @"要重新解鎖" : SMOffline(); _cc.homeVol = _macVol; _bright.value = [UIScreen mainScreen].brightness; [_cc song:_song.text artist:_artist.text source:_src.text cover:_cover.image playing:_playing]; }
 - (void)ccAct:(NSString *)s {
     if ([s isEqual:@"prev"]) [self mediaPrev]; else if ([s isEqual:@"play"]) [self mediaToggle]; else if ([s isEqual:@"next"]) [self mediaNext]; else if ([s isEqual:@"lamp"]) [self toggleLamp]; else if ([s isEqual:@"awake"]) [self toggleAwake];
     else if ([s isEqual:@"clock"]) SMOpenBundleID(@"com.apple.mobiletimer"); else if ([s isEqual:@"camera"]) [self openCamera];
@@ -2120,6 +2126,7 @@ static const CGFloat kHalf = 443;   // 半頁的寬
 
 // ---- 天氣：跟桌上面板同一個來源；地點看 SoloPlace.h ----
 - (void)weather { [_place refresh]; [self fetchWx]; }
+- (void)placeChanged { [_place reload]; }   // 設定頁改了地點
 - (void)fetchWx {
     double la = gLat, lo = gLon;
     NSURL *u = [NSURL URLWithString:[NSString stringWithFormat:@"https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day&hourly=temperature_2m,weather_code,is_day,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7&forecast_hours=24", gLat, gLon]];
@@ -2263,7 +2270,7 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
         }
         self->_local = it != nil;   // 家裡沒在播就看 iPad 自己
         if (it) [self showSong:it.title.length ? it.title : @"未知曲目" artist:it.artist ?: @"" source:@"iPad" cover:nil playing:mp.playbackState == MPMusicPlaybackStatePlaying];
-        else [self showSong:@"沒有在播放" artist:@"" source:code == 200 ? @"家裡" : code > 0 ? @"伺服器出錯了" : @"連不到伺服器" cover:nil playing:NO];
+        else [self showSong:@"沒有在播放" artist:@"" source:code == 200 ? @"家裡" : code > 0 ? @"伺服器出錯了" : SMOffline() cover:nil playing:NO];
     }];
 
     CFTimeInterval now = CACurrentMediaTime();   // 歌曲每 5 秒、音量每 15 秒（控制中心開著時 5 秒）、新聞每 5 分鐘
@@ -2306,7 +2313,7 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
             if (code == 200 || code == 303) {
                 self->_unlock.hidden = YES; self->_locked = NO; self->_ctlAt = self->_newsAt = 0;
                 [self showToast:@"已解鎖"]; [self refresh];
-            } else [self showToast:code < 0 ? @"連不到伺服器" : @"密碼不對"];
+            } else [self showToast:code < 0 ? SMOffline() : @"密碼不對"];
         }];
     }]];
     [self presentViewController:ac animated:YES completion:nil];
@@ -2343,6 +2350,7 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
 // 能在這裡開的都在這裡開；回傳 NO 的（設定、App Store、Sileo、備忘錄）才跳出去
 - (BOOL)openInside:(NSString *)b {
     if ([b isEqual:kSpotify]) [self openSpotify];
+    else if ([b isEqual:kSettings]) { SMSettingsVC *v = [SMSettingsVC new]; __weak SoloHomeVC *me = self; v.placeChanged = ^{ [me placeChanged]; }; [self show:v]; }
     else if ([b isEqual:@"com.apple.mobilecal"]) [self show:[SMCalVC new]];
     else if ([b isEqual:@"com.apple.reminders"]) [self show:[SMTodoVC new]];
     else if ([b isEqual:@"com.apple.mobileslideshow"]) [self show:[SMPhotosVC new]];
@@ -2405,7 +2413,7 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
 - (void)scene:(NSString *)name label:(NSString *)label {
     [self deskRequest:[@"/api/scene?name=" stringByAppendingString:name] method:@"POST" body:nil completion:^(NSInteger code, id j) {
         if (code == 401) [self promptUnlockPanel];
-        else [self showToast:code == 200 ? [@"已切換：" stringByAppendingString:label] : @"連不到伺服器"];
+        else [self showToast:code == 200 ? [@"已切換：" stringByAppendingString:label] : SMOffline()];
     }];
 }
 - (void)sceneMovie { [self scene:@"movie" label:@"看片"]; }
@@ -2479,8 +2487,20 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
     [UIImagePNGRepresentation(UIGraphicsGetImageFromCurrentImageContext()) writeToFile:[NSString stringWithFormat:@"/tmp/miniduo_%@.png", name] atomically:YES];
     UIGraphicsEndImageContext();
 }
+- (void)shotSettings {
+    if ([[NSFileManager defaultManager] fileExistsAtPath:@"/tmp/miniduo_again"]) { [self after:8 run:^{ [self save:@"set_9_reopened"]; }]; return; }
+    SMSettingsVC *v = [SMSettingsVC new]; v.placeChanged = ^{ [self placeChanged]; };
+    [self after:5 run:^{ [self save:@"set_0_home"]; [self show:v]; }];
+    [self after:8 run:^{ [self save:@"set_1_place"]; [v shotStep:1]; }];
+    [self after:16 run:^{ [self save:@"set_2_city"]; [v shotStep:2]; }];
+    [self after:24 run:^{ [self save:@"set_3_server"]; [v shotStep:3]; }];
+    [self after:26 run:^{ [self save:@"set_4_saved"]; [v shotStep:4]; }];
+    [self after:28 run:^{ [self save:@"set_5_page"]; [v shotStep:5]; }];
+    [self after:30 run:^{ [self save:@"set_6_pagesaved"]; [@"1" writeToFile:@"/tmp/miniduo_again" atomically:YES encoding:NSUTF8StringEncoding error:nil]; [v leave]; }];   // 這裡會重新開啟
+}
 - (void)after:(double)s run:(dispatch_block_t)b { dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(s * NSEC_PER_SEC)), dispatch_get_main_queue(), b); }
 - (void)shot {   // 只看畫面，不送任何控制
+    if ([[NSFileManager defaultManager] fileExistsAtPath:@"/tmp/miniduo_settings"]) { [self shotSettings]; return; }   // 建這個檔案就改成走一遍設定頁，會改到 config.json
     [self after:8 run:^{ [self save:@"home"]; [self goTo:0]; }];
     [self after:11 run:^{ [self save:@"left"]; [self goTo:2]; }];
     [self after:13 run:^{ [self edit:YES]; [self openGallery]; [self->_gallery pick:@"dev" page:1]; }];
@@ -2510,5 +2530,6 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
 @end
 
 int main(int argc, char *argv[]) {
+    if (argc == 2 && !strcmp(argv[1], "--open")) @autoreleasepool { return SMOpenSelf(); }   // 設定頁改完，請另一個自己把 App 再打開；也可以從 SSH 用
     @autoreleasepool { return UIApplicationMain(argc, argv, NSStringFromClass([SMApp class]), NSStringFromClass([SoloAppDelegate class])); }
 }

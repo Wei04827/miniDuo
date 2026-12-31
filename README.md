@@ -19,7 +19,7 @@ Turn a jailbroken iPad mini 2 (iOS 12) into a desk console: a launcher with widg
 - **這是獨立的 App，不是 SpringBoard 外掛。** 它不會改 iPad 原本的主畫面，也不會注入系統。改 SpringBoard 的做法一出錯，整台的主畫面會跟著當掉；miniDuo 自己當掉，通常只會關掉它自己，回到原本的主畫面。
 - **一定要越獄。** App 裝在 `/Applications`，用了系統私有介面和特殊權限，不能上架，也不能用一般簽名安裝。
 - **只在一台機器上跑過**：iPad mini 2（iPad4,4）、iOS 12.5.8、Chimera 越獄。版面寫死 1024×768 點，其他尺寸的 iPad 會跑版。
-- **建議裝 OpenSSH**，讓電腦直接操作 iPad：安裝和更新 App、換設定檔、看當機紀錄都不用碰 iPad。下面的安裝腳本就是靠它。平常使用 miniDuo 不需要開著。
+- **建議裝 OpenSSH**，讓電腦直接操作 iPad：安裝和更新 App、看當機紀錄都不用碰 iPad，自己編譯的話安裝腳本也靠它。只用安裝檔、平常使用 miniDuo 都不需要。
 - 越獄和改系統有風險，請先備份。
 
 ## 功能
@@ -27,6 +27,7 @@ Turn a jailbroken iPad mini 2 (iOS 12) into a desk console: a launcher with widg
 - 主畫面：兩頁並排，圖示和小工具在同一個格子裡拖動、疊放，最多六頁；往右滑是 -1 頁，往左滑到底是 App 資料庫
 - 小工具：天氣、降雨與空氣、行事曆、月曆、提醒事項、照片、時鐘、電池、日期倒數、設備狀態、用量、靈感庫、正在播放、今日、家。資料太久沒更新會標出是幾點的
 - 控制中心：從右上角往下滑。飛航、Wi‑Fi、藍牙、勿擾、亮度、音量、掃 QR Code
+- 設定頁：天氣地點、伺服器、主畫面上的網頁，直接在 iPad 上改
 - 內建頁面：行事曆、提醒事項、照片、檔案、瀏覽器、天氣、大時鐘
 - 副螢幕：接收 Mac 上 [OpenDisplay](https://github.com/peetzweg/opendisplay) 的畫面，USB 或 Wi‑Fi
 - 接自己的伺服器：音量、檯燈、情境、正在播放、新聞、任何網頁
@@ -35,25 +36,45 @@ Turn a jailbroken iPad mini 2 (iOS 12) into a desk console: a launcher with widg
 
 ## 安裝
 
+### 用安裝檔（不用電腦）
+
+1. 在 iPad 上到 [Releases](https://github.com/Wei04827/miniDuo/releases) 下載 `.deb`，用 Sileo 或 Filza 打開來裝
+2. 打開 miniDuo，點主畫面上的「miniDuo 設定」：天氣地點、伺服器位址、要放在主畫面的網頁都在這裡改
+
+也可以從電腦裝：
+
+```sh
+scp dev.miniduo.app_1.0_iphoneos-arm.deb root@<iPad 的 IP>:/var/root/
+ssh root@<iPad 的 IP> dpkg -i /var/root/dev.miniduo.app_1.0_iphoneos-arm.deb
+```
+
+更新時直接裝新的，設定和排好的主畫面會留著。移除也是，要清乾淨再刪 `/var/mobile/Library/miniDuo/`。
+
+安裝檔是給一般（rootful）越獄用的，裝在 `/Applications`；rootless 越獄（例如 Dopamine）不能用。
+
+### 自己編譯
+
 需要：Mac、Xcode 命令列工具、還能編 arm64 iOS 12 的 iPhoneOS SDK（開發時用 15.6）、iPad 上有 OpenSSH。
 
 ```sh
-cp config.example.json config.json     # 改成自己的伺服器位址和城市；沒有伺服器就把 server 留空
-SDK=~/path/to/iPhoneOS15.6.sdk ./build_and_install.sh                                  # 只編譯
-SDK=~/path/to/iPhoneOS15.6.sdk IPAD_HOST=root@<iPad 的 IP> ./build_and_install.sh --install
+export SDK=~/path/to/iPhoneOS15.6.sdk
+./build_and_install.sh                                       # 只編譯
+./build_and_install.sh --deb                                 # 做成安裝檔 build/*.deb
+IPAD_HOST=root@<iPad 的 IP> ./build_and_install.sh --install   # 直接裝到 iPad
 ```
 
 SSH 要用特定金鑰就加 `SSH_KEY=~/.ssh/<金鑰>`。越獄後請馬上改掉 `root` 和 `mobile` 的預設密碼。
 
 ### config.json
 
+設定頁改的就是 iPad 上的 `/var/mobile/Library/miniDuo/config.json`，也可以自己改檔案再重開 App。自己編譯的話，可以先 `cp config.example.json config.json` 填好，會當成預設值包進去（`--deb` 不會包）。
+
 | 欄位 | 內容 |
 |---|---|
 | `server` | 伺服器位址，例如 `http://192.0.2.10:8787`。留空就只用本機功能 |
 | `city`、`lat`、`lon` | 抓不到定位時，天氣用的地點 |
+| `locate` | 設 `false` 就不用定位，固定用上面的地點 |
 | `pages` | 主畫面上要放的網頁：`title`、`path`、`glyph`（panel、remote、music、ball、chart、flag、cloud）、`color`；`stay` 設 `true` 就不會在閒置十分鐘後自動回主畫面 |
-
-之後要改，把新的檔案放到 iPad 的 `/var/mobile/Library/miniDuo/config.json`，重開 App 就生效，不用重新編譯。
 
 ## 先用假資料試
 

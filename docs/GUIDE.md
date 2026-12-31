@@ -26,6 +26,9 @@
 - **iOS 12 上的指令很少。** 沒有 curl、sqlite3、awk、plutil，檢查的事盡量留在 Mac 上做
 - **裝好後先看當機紀錄**，在 `/var/mobile/Library/Logs/CrashReporter`
 
+- **`.deb` 不需要 `dpkg-deb`。** 它只是一個 `ar` 檔，裡面放兩個 `tar.gz`，`make_deb.py` 用 Python 標準函式庫就包得出來
+- **改了伺服器要重開 App。** App 沒辦法自己重開自己，所以設定頁會先叫起另一個自己（`miniDuo --open`），這邊關掉後由它打開。從 SSH 跑同一個指令也能打開 App
+
 ### 網頁
 
 - **cookie 會不見。** iOS 12 的 WKWebView 不送 `SameSite` cookie。做法是在 App 裡重做一份乾淨的，網頁開始跑之前就寫進去；還是 401 的話，在網頁裡寫一次再重載，只試一次

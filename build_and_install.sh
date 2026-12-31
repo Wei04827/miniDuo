@@ -4,6 +4,7 @@ cd "${0:A:h}"
 
 # 用法：./build_and_install.sh            只編譯
 #       IPAD_HOST=root@<iPad 的 IP> ./build_and_install.sh --install
+#       ./build_and_install.sh --deb      做成安裝檔 build/*.deb（不會包進你的 config.json）
 # SDK 要用還能編 arm64 iOS 12 的版本；沒指定就用 Xcode 目前的
 SDK=${SDK:-$(xcrun --sdk iphoneos --show-sdk-path)}
 SSH=(ssh); SCP=(scp -q -r)
@@ -16,7 +17,7 @@ rm -rf build
 mkdir -p "$APP_DIR"
 cp Info.plist "$APP_DIR/Info.plist"
 cp icons/*.png "$APP_DIR/"
-[ -f config.json ] && cp config.json "$APP_DIR/config.json"   # 自己的設定；沒有也能編
+[ -f config.json ] && [ "${1:-}" != "--deb" ] && cp config.json "$APP_DIR/config.json"   # 自己的設定；沒有也能編
 
 # 產生 App Icon (152x152 與 120x120)
 python3 - <<'PY'
@@ -103,6 +104,7 @@ clang -target arm64-apple-ios12.0 -isysroot "$SDK" -fobjc-arc -O2 -Wall ${=EXTRA
 codesign -f -s - --entitlements entitlements.plist "$APP_DIR/miniDuo"
 
 echo "編譯完成：$APP_DIR"
+[ "${1:-}" = "--deb" ] && python3 make_deb.py "$APP_DIR"
 
 if [ "${1:-}" = "--install" ]; then
     [ -n "${IPAD_HOST:-}" ] || { echo "error: 先設定 IPAD_HOST，例如 IPAD_HOST=root@192.0.2.20"; exit 1; }
