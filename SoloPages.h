@@ -34,9 +34,9 @@
     [self.view addSubview:bg];
     if (_head) { UILabel *h = SMLabel(34, UIFontWeightBold, 1); h.text = _head; h.frame = CGRectMake(60, 44, 500, 44); [self.view addSubview:h]; }
     _time = SMLabel(17, UIFontWeightSemibold, 1); _time.textAlignment = NSTextAlignmentCenter;
-    _time.font = [UIFont monospacedDigitSystemFontOfSize:17 weight:UIFontWeightSemibold]; _time.frame = CGRectMake(kRailX - 42, kRailTimeY - 12, 84, 24);
-    _ring = [[SMStatusRing alloc] initWithFrame:CGRectMake(0, 0, 52, 52)]; _ring.center = CGPointMake(kRailX, kRailRingY); _ring.userInteractionEnabled = NO;
-    SMRoundBtn *b = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"返回主畫面") target:self action:@selector(leave)]; b.frame = CGRectMake(kRailX - 27, 136, 54, 54);
+    _time.font = [UIFont monospacedDigitSystemFontOfSize:17 weight:UIFontWeightSemibold]; _time.frame = CGRectMake(kPageX - 42, kPageTimeY - 12, 84, 24);
+    _ring = [[SMStatusRing alloc] initWithFrame:CGRectMake(0, 0, 52, 52)]; _ring.center = CGPointMake(kPageX, kPageRingY); _ring.userInteractionEnabled = NO;
+    SMRoundBtn *b = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"返回主畫面") target:self action:@selector(leave)]; b.frame = CGRectMake(kPageX - 27, 136, 54, 54);
     for (UIView *x in @[_time, _ring, b]) [self.view addSubview:x];
     [self tick];
 }
@@ -320,7 +320,7 @@ static NSArray<SMEv *> *SMEvents(EKEventStore *st, NSDate *a, NSDate *b) {   // 
     if (_viewer) return;   // 連點兩下只開一層
     _viewer = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 1024, 768)]; _viewer.backgroundColor = [UIColor blackColor]; _viewer.alpha = 0;
     _big = [self grid:_viewer.bounds item:CGSizeMake(1024, 768) gap:0 page:YES]; [_viewer addSubview:_big];
-    SMRoundBtn *b = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"回照片") target:self action:@selector(shut)]; b.idle = [UIColor colorWithWhite:0.2 alpha:0.6]; b.frame = CGRectMake(kRailX - 27, 136, 54, 54); [_viewer addSubview:b];
+    SMRoundBtn *b = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"回照片") target:self action:@selector(shut)]; b.idle = [UIColor colorWithWhite:0.2 alpha:0.6]; b.frame = CGRectMake(kPageX - 27, 136, 54, 54); [_viewer addSubview:b];
     [self.view addSubview:_viewer]; [_big layoutIfNeeded]; [_big scrollToItemAtIndexPath:p atScrollPosition:UICollectionViewScrollPositionCenteredHorizontally animated:NO];
     [UIView animateWithDuration:0.2 animations:^{ self->_viewer.alpha = 1; }];
 }

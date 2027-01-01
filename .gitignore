@@ -1,4 +1,6 @@
 build/
+build-iphone/
+icons/local/
 config.json
 events.json
 .DS_Store

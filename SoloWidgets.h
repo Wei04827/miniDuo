@@ -161,12 +161,22 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
         CAShapeLayer *s = [CAShapeLayer layer]; s.path = p.CGPath; s.fillColor = nil; s.lineWidth = w; s.lineCap = kCALineCapRound; s.strokeColor = (i ? (lv <= 20 && !ch ? [self red] : _dark ? RGB(48, 209, 88) : RGB(52, 199, 89)) : _dark ? WHITE(0.15) : RGB(229, 229, 234)).CGColor; s.strokeEnd = i ? MAX(0.01, lv / 100.0) : 1; [v.layer addSublayer:s];
     }
     if (lv < 0) return;
+#ifdef SM_PHONE   // 直的 iPhone 7：聽筒、Home 鍵
+    { CGFloat k = r / 28, w = 17 * k, h = 30 * k; UIColor *ink = [self ink]; [self image:[[[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(w, h)] imageWithActions:^(UIGraphicsImageRendererContext *x) {
+        [ink set]; UIBezierPath *b = [UIBezierPath bezierPathWithRoundedRect:CGRectInset(CGRectMake(0, 0, w, h), 1.1 * k, 1.1 * k) cornerRadius:3.4 * k]; b.lineWidth = 2.1 * k; [b stroke];
+        [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(6 * k, 4 * k, 5 * k, 1.5 * k) cornerRadius:0.75 * k] fill]; [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(6.9 * k, 23.4 * k, 3.2 * k, 3.2 * k)] fill];
+    }] at:CGRectMake(c.x - w / 2, c.y - h / 2, w, h)]; }
+#else
     CGFloat k = r / 28; UIGraphicsImageRenderer *g = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(30 * k, 22 * k)]; UIColor *ink = [self ink];
     [self image:[g imageWithActions:^(UIGraphicsImageRendererContext *x) {   // 橫放的 iPad
         [ink set]; UIBezierPath *b = [UIBezierPath bezierPathWithRoundedRect:CGRectInset(CGRectMake(0, 0, 30 * k, 22 * k), 1.1 * k, 1.1 * k) cornerRadius:3.6 * k]; b.lineWidth = 2.1 * k; [b stroke];
         [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(25.1 * k, 10 * k, 2 * k, 2 * k)] fill];
     }] at:CGRectMake(c.x - 15 * k, c.y - 11 * k, 30 * k, 22 * k)];
+#endif
     if (!ch) return;
+#ifdef SM_PHONE
+    CGFloat k = r / 28;
+#endif
     UIImage *bolt = SMBolt(_dark ? RGB(48, 209, 88) : RGB(52, 199, 89)), *edge = SMBolt(_dark ? RGB(50, 50, 52) : [UIColor whiteColor]);   // 閃電壓在圓環頂端，外圍留一圈底色
     CGFloat z = 17 * k, y = c.y - r - z / 2; for (int i = 0; i < 8; i++) [self image:edge at:CGRectMake(c.x - z / 2 + cos(i * M_PI_4) * 2.2 * k, y + sin(i * M_PI_4) * 2.2 * k, z, z)];
     [self image:bolt at:CGRectMake(c.x - z / 2, y, z, z)];
@@ -344,7 +354,7 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
 - (UIImage *)soften:(UIImage *)i to:(CGSize)z {   // 照滿版的裁法縮小再模糊
     CGSize q = CGSizeMake(z.width / 2, z.height / 2); CGFloat k = MAX(q.width / i.size.width, q.height / i.size.height), w = i.size.width * k, h = i.size.height * k;
     UIGraphicsBeginImageContextWithOptions(q, YES, 1); [i drawInRect:CGRectMake((q.width - w) / 2, (q.height - h) / 2, w, h)]; UIImage *s = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
-    static CIContext *x; static dispatch_once_t o; dispatch_once(&o, ^{ x = [CIContext contextWithOptions:nil]; }); CIImage *a = [CIImage imageWithCGImage:s.CGImage]; if (!a) return nil;
+    static CIContext *x; static dispatch_once_t o; dispatch_once(&o, ^{ x = [CIContext contextWithOptions:@{ kCIContextUseSoftwareRenderer: @(SM_SOFT) }]; }); CIImage *a = [CIImage imageWithCGImage:s.CGImage]; if (!a) return nil;
     CGImageRef c = [x createCGImage:[[a imageByClampingToExtent] imageByApplyingGaussianBlurWithSigma:7] fromRect:a.extent]; if (!c) return nil; UIImage *r = [UIImage imageWithCGImage:c]; CGImageRelease(c); return r;
 }
 - (void)hang:(UIImage *)i card:(NSDictionary *)d {
@@ -379,7 +389,7 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
     UIDevice *u = [UIDevice currentDevice]; BOOL ch = u.batteryState == UIDeviceBatteryStateCharging || u.batteryState == UIDeviceBatteryStateFull, wait = c == 0, dead = c != 0 && c != 200, m = _size == SMSizeM;
     NSMutableDictionary *by = [NSMutableDictionary dictionary]; if (!wait && !dead && [j[@"items"] isKindOfClass:[NSArray class]]) for (NSDictionary *d in j[@"items"]) if ([d isKindOfClass:[NSDictionary class]] && [d[@"id"] isKindOfClass:[NSString class]]) by[d[@"id"]] = d;
     if (wait && _in.subviews.count) return;   // 更新時先留著原本的，不要閃
-    [self clear]; NSMutableString *say = [L(@"設備狀態") mutableCopy]; NSMutableArray *ids = [@[@"ipad"] mutableCopy], *nm = [@[@"iPad"] mutableCopy]; NSInteger host = -1;
+    [self clear]; NSMutableString *say = [L(@"設備狀態") mutableCopy]; NSMutableArray *ids = [@[@"ipad"] mutableCopy], *nm = [@[SM_DEV] mutableCopy]; NSInteger host = -1;
     for (NSDictionary *d in [j[@"items"] isKindOfClass:[NSArray class]] ? j[@"items"] : @[]) if (ids.count < 4 && [d isKindOfClass:[NSDictionary class]] && [d[@"id"] isKindOfClass:[NSString class]]) { if ([d[@"host"] isEqual:@YES]) host = ids.count; [ids addObject:d[@"id"]]; [nm addObject:[d[@"name"] isKindOfClass:[NSString class]] ? d[@"name"] : d[@"id"]]; }
     if (ids.count == 1) { [ids addObject:@"-"]; [nm addObject:L(@"伺服器")]; host = 1; }
     for (int i = 0; i < (int)ids.count; i++) {
@@ -516,10 +526,10 @@ static BOOL gSMBare;   // 藏名稱（編輯模式的開關）
 - (instancetype)initWithFrame:(CGRect)f { if ((self = [super initWithFrame:f])) _lists = [@[[NSMutableArray array], [NSMutableArray array]] mutableCopy]; return self; }
 @end
 static NSArray<SMTile *> *SMPack(NSArray<SMTile *> *l) {   // 依順序找第一個放得下的位置；回傳放不下的
-    BOOL u[6][4] = {{NO}}; NSMutableArray *no = [NSMutableArray array];
+    BOOL u[kRows][4] = {{NO}}; NSMutableArray *no = [NSMutableArray array];
     for (SMTile *t in l) {
         int w = t.size == SMSizeIcon ? 1 : t.size == SMSizeS ? 2 : 4, h = t.size == SMSizeIcon ? 1 : t.size == SMSizeL ? 4 : 2; BOOL ok = NO;
-        for (int r = 0; r + h <= 6 && !ok; r++) for (int c = 0; c + w <= 4 && !ok; c += w) {
+        for (int r = 0; r + h <= kRows && !ok; r++) for (int c = 0; c + w <= 4 && !ok; c += w) {
             BOOL free = YES; for (int y = r; y < r + h; y++) for (int x = c; x < c + w; x++) if (u[y][x]) free = NO;
             if (!free) continue;
             for (int y = r; y < r + h; y++) for (int x = c; x < c + w; x++) u[y][x] = YES;
@@ -555,11 +565,11 @@ static BOOL SMFlow(NSMutableArray<NSMutableArray<SMTile *> *> *l, NSUInteger max
 - (instancetype)initWithFrame:(CGRect)f {
     if ((self = [super initWithFrame:f])) {
         UIButton *bg = [UIButton buttonWithType:UIButtonTypeCustom]; bg.frame = self.bounds; bg.backgroundColor = [UIColor colorWithWhite:0 alpha:0.4]; bg.accessibilityLabel = L(@"關閉視窗"); [bg addTarget:self action:@selector(shut) forControlEvents:UIControlEventTouchUpInside]; [self addSubview:bg];
-        _box = [[UIView alloc] initWithFrame:CGRectMake(102, 74, 820, 620)]; _box.backgroundColor = RGB(242, 242, 247); _box.clipsToBounds = YES; SMRound(_box.layer, 30); [self addSubview:_box];
+        _box = [[UIView alloc] initWithFrame:CGRectMake((f.size.width - 820) / 2, (f.size.height - 620) / 2, 820, 620)]; _box.backgroundColor = RGB(242, 242, 247); _box.clipsToBounds = YES; SMRound(_box.layer, 30); [self addSubview:_box];
         UIView *side = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 268, 620)]; side.backgroundColor = RGB(228, 228, 234); [_box addSubview:side];
         UIView *qb = [[UIView alloc] initWithFrame:CGRectMake(16, 20, 236, 38)]; qb.backgroundColor = RGB(212, 212, 219); qb.layer.cornerRadius = 11; [side addSubview:qb];
         UIImageView *m = [[UIImageView alloc] initWithImage:SMGlyphImage(SMGlyphSearch, 16, RGB(120, 120, 126))]; m.frame = CGRectMake(11, 11, 16, 16); [qb addSubview:m];
-        _q = [[UITextField alloc] initWithFrame:CGRectMake(34, 0, 194, 38)]; _q.placeholder = L(@"搜尋小工具"); _q.font = [UIFont systemFontOfSize:16]; _q.textColor = [UIColor blackColor]; _q.delegate = self; _q.returnKeyType = UIReturnKeyDone; _q.autocorrectionType = UITextAutocorrectionTypeNo; [_q addTarget:self action:@selector(typed) forControlEvents:UIControlEventEditingChanged]; [qb addSubview:_q];
+        _q = [[UITextField alloc] initWithFrame:CGRectMake(34, 0, 194, 38)]; _q.attributedPlaceholder = [[NSAttributedString alloc] initWithString:L(@"搜尋小工具") attributes:@{ NSForegroundColorAttributeName: RGBA(60, 60, 67, 0.45) }]; _q.font = [UIFont systemFontOfSize:16]; _q.textColor = [UIColor blackColor]; _q.delegate = self; _q.returnKeyType = UIReturnKeyDone; _q.autocorrectionType = UITextAutocorrectionTypeNo; [_q addTarget:self action:@selector(typed) forControlEvents:UIControlEventEditingChanged]; [qb addSubview:_q];
         _t = [[UITableView alloc] initWithFrame:CGRectMake(8, 68, 252, 552) style:UITableViewStylePlain]; _t.backgroundColor = [UIColor clearColor]; _t.separatorStyle = UITableViewCellSeparatorStyleNone; _t.tableFooterView = [UIView new]; _t.dataSource = self; _t.delegate = self; [side addSubview:_t];
         _right = [[UIView alloc] initWithFrame:CGRectMake(268, 0, 552, 620)]; [_box addSubview:_right]; _hit = SMKinds();
     }
@@ -596,7 +606,7 @@ static BOOL SMFlow(NSMutableArray<NSMutableArray<SMTile *> *> *l, NSUInteger max
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)p {
     UITableViewCell *c = [t dequeueReusableCellWithIdentifier:@"g"] ?: [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"g"]; NSDictionary *d = _hit[p.row]; BOOL on = d == _k || [d[@"k"] isEqual:_k[@"k"]];
     c.backgroundColor = [UIColor clearColor]; c.selectionStyle = UITableViewCellSelectionStyleNone; c.textLabel.text = d[@"n"]; c.textLabel.font = [UIFont systemFontOfSize:17 weight:on ? UIFontWeightSemibold : UIFontWeightRegular]; c.textLabel.textColor = [UIColor blackColor]; c.contentView.backgroundColor = on ? RGB(208, 208, 216) : [UIColor clearColor]; c.contentView.layer.cornerRadius = 12;
-    NSString *a = d[@"app"]; UIImage *i = [a isEqual:@"draw"] ? SMKindIcon(d[@"k"]) : !a ? SMTileIcon(SMGlyphCloud, RGB(42, 126, 220), RGB(112, 186, 244), 30) : [a hasPrefix:@"icon_"] ? [UIImage imageNamed:a] : [a isEqual:@"com.apple.mobilecal"] ? SMCalendarIcon(30) : SMAppIcon(a); c.imageView.image = i ? SMRimmed(i, 30) : nil; return c;
+    NSString *a = d[@"app"]; UIImage *i = [a isEqual:@"draw"] ? SMKindIcon(d[@"k"]) : !a ? SMTileIcon(SMGlyphCloud, RGB(42, 126, 220), RGB(112, 186, 244), 30) : [a hasPrefix:@"icon_"] ? SMIcon27(a) : [a isEqual:@"com.apple.mobiletimer"] ? SMClockIcon(30) : [a isEqual:@"com.apple.mobilecal"] ? SMCalendarIcon(30) : SMAppIcon(a); c.imageView.image = i ? SMRimmed(i, 30) : nil; return c;
 }
 - (void)tableView:(UITableView *)t didSelectRowAtIndexPath:(NSIndexPath *)p { [_q resignFirstResponder]; [self pick:_hit[p.row][@"k"] page:0]; }
 @end

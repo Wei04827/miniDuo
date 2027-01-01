@@ -56,6 +56,18 @@
 - miniDuo 和單獨的 LegacyDisplay 都用 9000 埠。後者停在背景時還佔著，Mac 會連到它，所以打開副螢幕前會先把它關掉
 - 觸控：一指是滑鼠，兩指捲動，三指點一下看連線數字，四指點一下叫出返回鍵
 
+### iPhone 7 版（iOS 15、rootless）
+
+- **一打開就閃退。** iOS 15 的越獄 App 預設不能用 GPU，Core Image 一跑就當。`entitlements.plist` 要多寫 `com.apple.security.iokit-user-client-class`（和 `exception` 那一版），列出 GPU 用的幾個類別，`build_and_install.sh --iphone` 會自動加。模糊也改用 CPU 算
+- **不用重畫一份版面。** 主畫面照 926×521 畫，整個視窗再縮成 667×375，小工具和圖示的畫法跟 iPad 共用；尺寸都在 `SoloPhone.h`
+- **rootless 的路徑都在 `/var/jb` 底下**，`.deb` 的架構要寫 `iphoneos-arm64`，不然裝不進去
+- **更新時不要直接蓋掉執行檔。** 同一個檔案被改過，系統會認為簽名不對，App 一開就被關掉。要先刪掉再放新的
+
+### 圖示
+
+- 形狀是超橢圓，亮邊上下亮、兩側淡，由 `icons/src/make_icons.py` 算出來（`ic_mask`、`ic_rim`），執行時套在每個圖示上
+- 用 `NSWorkspace` 匯出 Mac 圖示時要給完整路徑，相對路徑只會拿到空白的文件圖
+
 ### 程式
 
 - 小工具的「每秒檢查」和「重新讀資料」互相呼叫，放一分鐘就當掉。會互相叫的函式，先記下時間再往下叫

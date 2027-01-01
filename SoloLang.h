@@ -8,9 +8,17 @@ static NSBundle *SMLangBundle(void) {
     });
     return b;
 }
-static NSString *L(NSString *zh) { NSBundle *b = SMLangBundle(); return b ? [b localizedStringForKey:zh value:zh table:nil] : zh; }
+// 句子都寫 iPad，iPhone 版顯示時才換掉，語言檔不用兩份
+static NSString *SMOwn(NSString *s) {
+#ifdef SM_PHONE
+    return [s stringByReplacingOccurrencesOfString:@"iPad" withString:@"iPhone"];
+#else
+    return s;
+#endif
+}
+static NSString *L(NSString *zh) { NSBundle *b = SMLangBundle(); return SMOwn(b ? [b localizedStringForKey:zh value:zh table:nil] : zh); }
 // 有數量的句子：剛好是 1 的時候，先找加了「#1」的那一句（1 day／2 days）
-static NSString *LN(NSString *zh, NSInteger n) { NSBundle *b = SMLangBundle(); if (!b) return zh; return n == 1 ? [b localizedStringForKey:[zh stringByAppendingString:@"#1"] value:L(zh) table:nil] : L(zh); }
+static NSString *LN(NSString *zh, NSInteger n) { NSBundle *b = SMLangBundle(); if (!b) return SMOwn(zh); return n == 1 ? SMOwn([b localizedStringForKey:[zh stringByAppendingString:@"#1"] value:L(zh) table:nil]) : L(zh); }
 static NSLocale *SMLocale(void) { return [NSLocale localeWithLocaleIdentifier:L(@"zh_TW")]; }
 static NSString *SMMonth(NSInteger m) { return L([NSString stringWithFormat:@"%ld月", (long)m]); }   // 窄的地方用，1月／Jan
 static BOOL SMZh(void) { return !SMLangBundle(); }

@@ -97,7 +97,7 @@ static void SMSetVolume(CGFloat v) { id a = SMAudio(); SEL s = SEL_("setVolumeTo
     [super viewDidLoad]; self.view.backgroundColor = [UIColor blackColor]; CGSize z = CGSizeMake(1024, 768);
     UIView *box = [[UIView alloc] initWithFrame:CGRectMake(z.width / 2 - 150, z.height / 2 - 150, 300, 300)]; box.layer.borderWidth = 4; box.layer.borderColor = WHITE(0.9).CGColor; SMRound(box.layer, 36); [self.view addSubview:box];
     _tip = SMLabel(17, UIFontWeightSemibold, 1); _tip.text = L(@"把 QR Code 放進框裡"); _tip.textAlignment = NSTextAlignmentCenter; _tip.numberOfLines = 2; _tip.frame = CGRectMake(162, 560, 700, 50); [self.view addSubview:_tip];
-    SMRoundBtn *x = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"返回主畫面") target:self action:@selector(leave)]; x.idle = WHITE(0.24); x.frame = CGRectMake(kRailX - 27, 136, 54, 54); [self.view addSubview:x];
+    SMRoundBtn *x = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"返回主畫面") target:self action:@selector(leave)]; x.idle = WHITE(0.24); x.frame = CGRectMake(kPageX - 27, 136, 54, 54); [self.view addSubview:x];
     _go = [SMRoundBtn glyph:SMGlyphNone scale:0 name:L(@"打開") target:self action:@selector(open)]; _go.word = L(@"打開"); _go.idle = RGB(10, 132, 255); _go.frame = CGRectMake(442, 624, 140, 48); _go.hidden = YES; [self.view addSubview:_go];
     [AVCaptureDevice requestAccessForMediaType:AVMediaTypeVideo completionHandler:^(BOOL ok) { dispatch_async(dispatch_get_main_queue(), ^{ if (ok) [self start]; else self->_tip.text = L(@"沒有相機權限，到「設定 › 隱私權 › 相機」打開"); }); }];
 }
@@ -144,7 +144,12 @@ static void SMSetVolume(CGFloat v) { id a = SMAudio(); SEL s = SEL_("setVolumeTo
     SMRoundBtn *_air, *_wifi, *_bt, *_awake, *_quiet, *_focus, *_play, *_play2; SMLevel *_bright, *_vol, *_home2; UIImageView *_cover, *_cover2; UILabel *_song, *_artist, *_song2, *_artist2, *_src2, *_pct, *_net; SMBattRing *_batt; NSArray<UIView *> *_hide;
     NSArray<SMRoundBtn *> *_rowBtn; NSArray<UILabel *> *_rowState; NSMutableSet<NSString *> *_wait; UIImageView *_moon; UILabel *_fname, *_fstate; NSInteger _lit;
 }
-static const CGFloat kCX = 552, kCY = 92, kCell = 76, kGap = 14, kStep = 90;   // 4 欄的起點、格子、間距
+#ifdef SM_PHONE
+static const CGFloat kCX = 464, kCY = 62, kUp = 16, kTabY = 334;
+#else
+static const CGFloat kCX = 552, kCY = 92, kUp = 0, kTabY = 588;
+#endif
+static const CGFloat kCell = 76, kGap = 14, kStep = 90;   // 4 欄的起點、格子、間距
 static CGRect SMSlot(int c, int r, int w, int h) { return CGRectMake(kCX + c * kStep, kCY + r * kStep, w * kStep - kGap, h * kStep - kGap); }
 - (SMGlass *)glass:(CGRect)f radius:(CGFloat)r on:(UIView *)v { SMGlass *g = [[SMGlass alloc] initWithRadius:r tint:WHITE(0.10)]; g.lit = YES; g.plain = r >= 38; g.frame = f; [v addSubview:g]; [_glass addObject:g]; return g; }
 - (SMRoundBtn *)btn:(SMGlyph)g name:(NSString *)n act:(SEL)a frame:(CGRect)f on:(UIView *)v color:(UIColor *)c { SMRoundBtn *b = [SMRoundBtn glyph:g scale:0.57 name:n target:self action:a]; b.idle = [UIColor clearColor];
@@ -159,7 +164,7 @@ static CGRect SMSlot(int c, int r, int w, int h) { return CGRectMake(kCX + c * k
         _body = [[UIView alloc] initWithFrame:self.bounds]; _body.layer.anchorPoint = CGPointMake(0.9, 0.05); _body.frame = self.bounds; [self addSubview:_body];
         _rail = [[UIView alloc] initWithFrame:self.bounds]; [self addSubview:_rail];
         UIView *a = [[UIView alloc] initWithFrame:self.bounds], *b = [[UIView alloc] initWithFrame:self.bounds], *c = [[UIView alloc] initWithFrame:self.bounds]; _pages = @[a, b, c]; for (UIView *v in _pages) [_body addSubview:v];
-        SMRoundBtn *pw = [SMRoundBtn glyph:SMGlyphPower scale:0.56 name:L(@"電源選單") target:self action:@selector(power)]; pw.sym = @"power"; pw.scale = 0.72; pw.idle = WHITE(0.24); pw.frame = CGRectMake(860, 38, 36, 36); [_body addSubview:pw];
+        SMRoundBtn *pw = [SMRoundBtn glyph:SMGlyphPower scale:0.56 name:L(@"電源選單") target:self action:@selector(power)]; pw.sym = @"power"; pw.scale = 0.72; pw.idle = WHITE(0.24); pw.frame = CGRectMake(kCX + 308, kCY - 54, 36, 36); [_body addSubview:pw];
 
         // 第一頁
         SMGlass *n = [self glass:SMSlot(0, 0, 2, 2) radius:34 on:a];
@@ -199,12 +204,12 @@ static CGRect SMSlot(int c, int r, int w, int h) { return CGRectMake(kCX + c * k
         _rowBtn = rb; _rowState = rs;
 
         // 右緣
-        _batt = [[SMBattRing alloc] initWithFrame:CGRectMake(kRailX - 24, 34, 48, 48)]; _batt.backgroundColor = [UIColor clearColor]; [_rail addSubview:_batt];
-        _pct = [self text:14 weight:UIFontWeightSemibold alpha:1 frame:CGRectMake(kRailX - 40, 80, 80, 18) on:_rail]; _pct.textAlignment = NSTextAlignmentCenter;
-        UIImageView *wf = [[UIImageView alloc] initWithImage:SMSym(@"wifi", 34, [UIColor whiteColor])]; wf.center = CGPointMake(kRailX, 126); [_rail addSubview:wf];
-        _net = [self text:12 weight:UIFontWeightSemibold alpha:1 frame:CGRectMake(kRailX - 42, 140, 84, 17) on:_rail]; _net.textAlignment = NSTextAlignmentCenter;
+        _batt = [[SMBattRing alloc] initWithFrame:CGRectMake(kRailX - 24, 34 - kUp, 48, 48)]; _batt.backgroundColor = [UIColor clearColor]; [_rail addSubview:_batt];
+        _pct = [self text:14 weight:UIFontWeightSemibold alpha:1 frame:CGRectMake(kRailX - 40, 80 - kUp, 80, 18) on:_rail]; _pct.textAlignment = NSTextAlignmentCenter;
+        UIImageView *wf = [[UIImageView alloc] initWithImage:SMSym(@"wifi", 34, [UIColor whiteColor])]; wf.center = CGPointMake(kRailX, 126 - kUp); [_rail addSubview:wf];
+        _net = [self text:12 weight:UIFontWeightSemibold alpha:1 frame:CGRectMake(kRailX - 42, 140 - kUp, 84, 17) on:_rail]; _net.textAlignment = NSTextAlignmentCenter;
         NSMutableArray *tb = [NSMutableArray array]; NSArray *tn = @[L(@"常用"), L(@"正在播放"), L(@"連線")]; const SMGlyph tg[] = {SMGlyphHeart, SMGlyphNote, SMGlyphSignal};
-        for (int i = 0; i < 3; i++) { SMRoundBtn *t = [self btn:tg[i] name:tn[i] act:@selector(tab:) frame:CGRectMake(kRailX - 23, 588 + i * 56, 46, 46) on:_rail color:WHITE(0.30)]; t.tag = i; t.onInk = [UIColor whiteColor]; t.scale = 0.66; [tb addObject:t]; } _tab = tb;
+        for (int i = 0; i < 3; i++) { SMRoundBtn *t = [self btn:tg[i] name:tn[i] act:@selector(tab:) frame:CGRectMake(kRailX - 23, kTabY + i * 56, 46, 46) on:_rail color:WHITE(0.30)]; t.tag = i; t.onInk = [UIColor whiteColor]; t.scale = 0.66; [tb addObject:t]; } _tab = tb;
 
         UITapGestureRecognizer *tp = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(shut)]; tp.delegate = self; [self addGestureRecognizer:tp];
         UIPanGestureRecognizer *pn = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(up:)]; pn.delegate = self; [self addGestureRecognizer:pn]; [self page:0];
@@ -224,7 +229,7 @@ static CGRect SMSlot(int c, int r, int w, int h) { return CGRectMake(kCX + c * k
 
 // ---- 開關 ----
 static UIImage *SMVivid(UIImage *src, CGFloat r) {   // 模糊、加飽和、把亮部壓下來：顏色透得出來，白色小工具上的白字也看得清楚
-    static CIContext *cx; if (!cx) cx = [CIContext contextWithOptions:@{ kCIContextWorkingColorSpace: [NSNull null] }]; CIImage *in = [CIImage imageWithCGImage:src.CGImage]; if (!in) return src;
+    static CIContext *cx; if (!cx) cx = [CIContext contextWithOptions:@{ kCIContextWorkingColorSpace: [NSNull null], kCIContextUseSoftwareRenderer: @(SM_SOFT) }]; CIImage *in = [CIImage imageWithCGImage:src.CGImage]; if (!in) return src;
     CIImage *o = [[[in imageByClampingToExtent] imageByApplyingFilter:@"CIGaussianBlur" withInputParameters:@{ kCIInputRadiusKey: @(r) }] imageByApplyingFilter:@"CIColorControls" withInputParameters:@{ kCIInputSaturationKey: @1.3 }];
     CIVector *k = [CIVector vectorWithX:0.02 Y:1 Z:-0.45 W:0]; o = [o imageByApplyingFilter:@"CIColorPolynomial" withInputParameters:@{ @"inputRedCoefficients": k, @"inputGreenCoefficients": k, @"inputBlueCoefficients": k }];   // 暗部不動，白色壓到 57%
     CGImageRef cg = [cx createCGImage:o fromRect:in.extent]; if (!cg) return src; UIImage *u = [UIImage imageWithCGImage:cg]; CGImageRelease(cg); return u;
@@ -232,14 +237,14 @@ static UIImage *SMVivid(UIImage *src, CGFloat r) {   // 模糊、加飽和、把
 - (void)warm { UIGraphicsBeginImageContextWithOptions(CGSizeMake(64, 48), YES, 1); UIImage *i = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext(); (void)SMVivid(i, 4); [self look]; }   // 第一次用會慢，先跑一遍
 - (void)begin:(UIView *)root hide:(NSArray<UIView *> *)hide wall:(UIImage *)wall {
     if (_open || !self.hidden) return;
-    _hide = hide; CGSize z = CGSizeMake(256, 192); CGRect all = CGRectMake(0, 0, z.width, z.height);
+    _hide = hide; CGSize z = CGSizeMake(256, lround(256 * kH / kW)); CGRect all = CGRectMake(0, 0, z.width, z.height);
     UIGraphicsBeginImageContextWithOptions(z, YES, 1); CGContextRef x = UIGraphicsGetCurrentContext(); [root drawViewHierarchyInRect:all afterScreenUpdates:NO];
-    CGContextSaveGState(x); CGContextClipToRect(x, CGRectMake(228, 0, 28, 31)); [wall drawInRect:all]; CGContextRestoreGState(x);   // 時間和狀態環不要變成一團糊在後面
+    CGContextSaveGState(x); CGContextClipToRect(x, CGRectMake(256 * (kRailX - 54) / kW, 0, 256 * (kW - kRailX + 54) / kW, 256 * (kRailRingY + 29) / kW)); [wall drawInRect:all]; CGContextRestoreGState(x);   // 時間和狀態環不要變成一團糊在後面
     UIImage *s = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
     UIImage *soft = SMVivid(s, 2.7), *more = SMVivid(s, 1.6);   // 玻璃裡比外面清楚一點，看得到底下的顏色
     UIGraphicsBeginImageContextWithOptions(z, NO, 1); x = UIGraphicsGetCurrentContext(); [soft drawInRect:all];
     CGContextSetBlendMode(x, kCGBlendModeDestinationIn); CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB(); const CGFloat k[] = {0, 0, 0, 0, 0, 0, 0, 1}, at[] = {0, 1}; CGGradientRef g = CGGradientCreateWithColorComponents(cs, k, at, 2);
-    CGContextDrawLinearGradient(x, g, CGPointMake(108, 0), CGPointMake(124, 0), kCGGradientDrawsBeforeStartLocation | kCGGradientDrawsAfterEndLocation); CGGradientRelease(g); CGColorSpaceRelease(cs); _back.image = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();   // 左頁不變，在兩頁中間的空隙轉成模糊，不切到小工具
+    CGContextDrawLinearGradient(x, g, CGPointMake(256 * (kMid + 0.5) / kW - 8, 0), CGPointMake(256 * (kMid + 0.5) / kW + 8, 0), kCGGradientDrawsBeforeStartLocation | kCGGradientDrawsAfterEndLocation); CGGradientRelease(g); CGColorSpaceRelease(cs); _back.image = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();   // 左頁不變，在兩頁中間的空隙轉成模糊，不切到小工具
     _body.transform = CGAffineTransformIdentity; for (SMGlass *q in _glass) [q setWallpaper:more rect:q.frame of:self.bounds.size];
     self.hidden = NO; [self page:0]; [self look]; [self to:0];
 }

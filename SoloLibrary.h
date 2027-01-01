@@ -1,6 +1,11 @@
 // App 資料庫（由 miniDuo.m 引入，排在 SoloPages.h 後面）
 
 // ---- App 資料庫 ----
+#ifdef SM_PHONE
+static const CGFloat kLibY = 20, kLibW = 788, kLibMax = 380;
+#else
+static const CGFloat kLibY = 40, kLibW = 821, kLibMax = 560;
+#endif
 static NSString *SMKey(NSDictionary *it) { return it[@"id"] ?: [@"panel" stringByAppendingString:it[@"hash"] ?: @""]; }
 static void SMCountUse(NSDictionary *it) {   // 記點了幾次，「建議」用
     NSUserDefaults *u = [NSUserDefaults standardUserDefaults]; NSMutableDictionary *d = [([u dictionaryForKey:@"uses"] ?: @{}) mutableCopy];
@@ -39,25 +44,25 @@ static NSArray<NSDictionary *> *SMInstalled(void) {   // 這台 iPad 上看得�
 - (instancetype)initWithFrame:(CGRect)f {
     if ((self = [super initWithFrame:f])) {
         _glass = [NSMutableArray array];
-        _sc = [[UIScrollView alloc] initWithFrame:CGRectMake(0, 94, 900, 674)]; _sc.showsVerticalScrollIndicator = NO; [self addSubview:_sc];
-        _pill = [[SMGlass alloc] initWithRadius:22 tint:RGBA(20, 20, 24, 0.36)]; _pill.plain = YES; _pill.frame = CGRectMake(53, 40, 821, 44); [self addSubview:_pill];
+        _sc = [[UIScrollView alloc] initWithFrame:CGRectMake(0, kLibY + 54, kGridW + 14, kH - kLibY - 54)]; _sc.showsVerticalScrollIndicator = NO; [self addSubview:_sc];
+        _pill = [[SMGlass alloc] initWithRadius:22 tint:RGBA(20, 20, 24, 0.36)]; _pill.plain = YES; _pill.frame = CGRectMake(kPadX, kLibY, kLibW, 44); [self addSubview:_pill];
         _q = [[UITextField alloc] initWithFrame:CGRectMake(48, 0, 730, 44)]; _q.textColor = [UIColor whiteColor]; _q.tintColor = [UIColor whiteColor]; _q.font = [UIFont systemFontOfSize:18 weight:UIFontWeightMedium];
         _q.autocorrectionType = UITextAutocorrectionTypeNo; _q.autocapitalizationType = UITextAutocapitalizationTypeNone; _q.returnKeyType = UIReturnKeyGo; _q.keyboardAppearance = UIKeyboardAppearanceDark; _q.delegate = self; _q.accessibilityLabel = L(@"搜尋 App");
         [_q addTarget:self action:@selector(typed) forControlEvents:UIControlEventEditingChanged]; [_pill addSubview:_q];
         _ph = SMLabel(18, UIFontWeightSemibold, 1); _ph.text = L(@"App 資料庫"); [_pill addSubview:_ph];
         _mag = [[UIImageView alloc] initWithImage:SMGlyphImage(SMGlyphSearch, 20, [UIColor whiteColor])]; [_pill addSubview:_mag];
         _cancel = [UIButton buttonWithType:UIButtonTypeSystem]; [_cancel setTitle:L(@"取消") forState:UIControlStateNormal]; _cancel.tintColor = [UIColor whiteColor]; _cancel.titleLabel.font = [UIFont systemFontOfSize:18 weight:UIFontWeightMedium];
-        _cancel.frame = CGRectMake(810, 40, 64, 44); _cancel.alpha = 0; [_cancel addTarget:self action:@selector(reset) forControlEvents:UIControlEventTouchUpInside]; [self addSubview:_cancel];
-        _tableBox = [[UIView alloc] initWithFrame:CGRectMake(53, 96, 821, 672)]; _tableBox.alpha = 0; _tableBox.hidden = YES; [self addSubview:_tableBox];
-        _table = SMTable(_tableBox.bounds, self); _table.contentInset = UIEdgeInsetsMake(0, 0, 410, 0); _table.keyboardDismissMode = UIScrollViewKeyboardDismissModeNone; [_tableBox addSubview:_table];
+        _cancel.frame = CGRectMake(kPadX + kLibW - 64, kLibY, 64, 44); _cancel.alpha = 0; [_cancel addTarget:self action:@selector(reset) forControlEvents:UIControlEventTouchUpInside]; [self addSubview:_cancel];
+        _tableBox = [[UIView alloc] initWithFrame:CGRectMake(kPadX, kLibY + 56, kLibW, kH - kLibY - 56)]; _tableBox.alpha = 0; _tableBox.hidden = YES; [self addSubview:_tableBox];
+        _table = SMTable(_tableBox.bounds, self); _table.contentInset = UIEdgeInsetsMake(0, 0, kH * 0.53, 0); _table.keyboardDismissMode = UIScrollViewKeyboardDismissModeNone; [_tableBox addSubview:_table];
         [self pill:NO];
     }
     return self;
 }
 - (BOOL)busy { return _over != nil || !_tableBox.hidden; }
 - (void)pill:(BOOL)on {   // 沒在搜尋時圖示和字置中
-    CGFloat w = on ? 745 : 821, t = ceil([_ph sizeThatFits:CGSizeMake(300, 44)].width), x = (w - 28 - t) / 2;
-    _pill.frame = CGRectMake(53, 40, w, 44); _mag.frame = CGRectMake(on ? 16 : x, 12, 20, 20); _ph.frame = CGRectMake(on ? 48 : x + 28, 0, t, 44);
+    CGFloat w = on ? kLibW - 76 : kLibW, t = ceil([_ph sizeThatFits:CGSizeMake(300, 44)].width), x = (w - 28 - t) / 2;
+    _pill.frame = CGRectMake(kPadX, kLibY, w, 44); _mag.frame = CGRectMake(on ? 16 : x, 12, 20, 20); _ph.frame = CGRectMake(on ? 48 : x + 28, 0, t, 44);
     _ph.alpha = _q.text.length ? 0 : on ? 0.5 : 1; _q.frame = CGRectMake(48, 0, w - 64, 44); _cancel.alpha = on;
 }
 - (void)setWallpaper:(UIImage *)img {
@@ -89,7 +94,7 @@ static NSArray<NSDictionary *> *SMInstalled(void) {   // 這台 iPad 上看得�
     for (NSArray *c in _cats) { [s appendString:c[0]]; for (NSDictionary *it in c[1]) [s appendString:SMKey(it)]; }
     if ([s isEqual:_sig]) return;
     _sig = s; [_sc.subviews makeObjectsPerformSelector:@selector(removeFromSuperview)]; [_glass removeAllObjects];
-    const CGFloat xs[] = {53, 253, 496, 696};   // 跟主畫面的小工具同一組欄位
+    const CGFloat xs[] = {kPadX, kPadX + 200, kPadX + kHalf, kPadX + kHalf + 200};   // 跟主畫面的小工具同一組欄位
     for (NSUInteger i = 0; i < _cats.count; i++) {
         NSArray *its = _cats[i][1]; CGFloat x = xs[i % 4], y = 10 + (i / 4) * 216;
         SMGlass *g = [[SMGlass alloc] initWithRadius:26 tint:RGBA(50, 50, 58, 0.40)]; g.frame = CGRectMake(x, y, 178, 178); [_sc addSubview:g]; [_glass addObject:g];
@@ -102,7 +107,7 @@ static NSArray<NSDictionary *> *SMInstalled(void) {   // 這台 iPad 上看得�
         }
         UILabel *l = SMLabel(13, UIFontWeightMedium, 1); l.text = _cats[i][0]; l.textAlignment = NSTextAlignmentCenter; l.frame = CGRectMake(x, y + 183, 178, 17); [_sc addSubview:l];
     }
-    _sc.contentSize = CGSizeMake(900, 10 + ((_cats.count + 3) / 4) * 216 + 20);
+    _sc.contentSize = CGSizeMake(kGridW + 14, 10 + ((_cats.count + 3) / 4) * 216 + 20);
     if (_img) [self setWallpaper:_img];
 }
 - (SMAppView *)app:(NSDictionary *)it size:(CGFloat)z label:(BOOL)l at:(CGPoint)p {
@@ -118,10 +123,10 @@ static NSArray<NSDictionary *> *SMInstalled(void) {   // 這台 iPad 上看得�
 - (void)folder:(UIView *)v { [self openFolder:v.tag]; }
 - (void)openFolder:(NSInteger)i {
     if (_over || i >= (NSInteger)_cats.count) return;
-    NSArray *its = _cats[i][1]; NSUInteger rows = (its.count + 3) / 4; CGFloat w = 480, h = MIN(560, 34 + rows * 112), y = (768 - h) / 2 + 18;
+    NSArray *its = _cats[i][1]; NSUInteger rows = (its.count + 3) / 4; CGFloat w = 480, h = MIN(kLibMax, 34 + rows * 112), y = (kH - h) / 2 + 18;
     _over = [[UIView alloc] initWithFrame:self.bounds]; UIButton *bg = [UIButton buttonWithType:UIButtonTypeCustom]; bg.frame = _over.bounds; bg.backgroundColor = [UIColor colorWithWhite:0 alpha:0.45]; bg.accessibilityLabel = L(@"關閉視窗"); [bg addTarget:self action:@selector(reset) forControlEvents:UIControlEventTouchUpInside]; [_over addSubview:bg];
-    UILabel *t = SMLabel(30, UIFontWeightBold, 1); t.text = _cats[i][0]; t.textAlignment = NSTextAlignmentCenter; t.frame = CGRectMake(463.5 - w / 2, y - 56, w, 40); [_over addSubview:t];
-    SMGlass *g = [[SMGlass alloc] initWithRadius:34 tint:RGBA(50, 50, 58, 0.55)]; g.frame = CGRectMake(463.5 - w / 2, y, w, h); [_over addSubview:g];
+    UILabel *t = SMLabel(30, UIFontWeightBold, 1); t.text = _cats[i][0]; t.textAlignment = NSTextAlignmentCenter; t.frame = CGRectMake(kMid + 0.5 - w / 2, y - 56, w, 40); [_over addSubview:t];
+    SMGlass *g = [[SMGlass alloc] initWithRadius:34 tint:RGBA(50, 50, 58, 0.55)]; g.frame = CGRectMake(kMid + 0.5 - w / 2, y, w, h); [_over addSubview:g];
     UIScrollView *s = [[UIScrollView alloc] initWithFrame:g.bounds]; s.contentSize = CGSizeMake(w, 34 + rows * 112); s.showsVerticalScrollIndicator = NO; [g addSubview:s];
     for (NSUInteger k = 0; k < its.count; k++) [s addSubview:[self app:its[k] size:68 label:YES at:CGPointMake(38 + (k % 4) * 112, 28 + (k / 4) * 112)]];
     [self addSubview:_over]; [g layoutIfNeeded]; if (_img) [g setWallpaper:_img in:self];

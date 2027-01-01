@@ -39,8 +39,8 @@ static BOOL SMQuitOldDisplay(void) {
     UIPanGestureRecognizer *pan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(scroll:)]; pan.minimumNumberOfTouches = pan.maximumNumberOfTouches = 2; pan.cancelsTouchesInView = NO; [_video addGestureRecognizer:pan];
     UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(toggleStats)]; tap.numberOfTouchesRequired = 3; tap.cancelsTouchesInView = NO; [_video addGestureRecognizer:tap];
 
-    _hint = SMLabel(15, UIFontWeightMedium, 1); _hint.text = L(@"四指點一下，叫出返回鍵"); _hint.textAlignment = NSTextAlignmentCenter; _hint.backgroundColor = [UIColor colorWithWhite:0.05 alpha:0.7]; _hint.frame = CGRectMake(kRailX - 27 - 12 - 220, 143, 220, 40); _hint.layer.cornerRadius = 20; _hint.clipsToBounds = YES;
-    _out = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"返回主畫面") target:self action:@selector(leave)]; _out.idle = [UIColor colorWithWhite:0.05 alpha:0.7]; _out.frame = CGRectMake(kRailX - 27, 136, 54, 54);
+    _hint = SMLabel(15, UIFontWeightMedium, 1); _hint.text = L(@"四指點一下，叫出返回鍵"); _hint.textAlignment = NSTextAlignmentCenter; _hint.backgroundColor = [UIColor colorWithWhite:0.05 alpha:0.7]; _hint.frame = CGRectMake(kPageX - 27 - 12 - 220, 143, 220, 40); _hint.layer.cornerRadius = 20; _hint.clipsToBounds = YES;
+    _out = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"返回主畫面") target:self action:@selector(leave)]; _out.idle = [UIColor colorWithWhite:0.05 alpha:0.7]; _out.frame = CGRectMake(kPageX - 27, 136, 54, 54);
     for (UIView *x in @[_hint, _out]) { x.alpha = 0; [self.view addSubview:x]; }
 
     _awake = [UIApplication sharedApplication].idleTimerDisabled; [UIApplication sharedApplication].idleTimerDisabled = YES;

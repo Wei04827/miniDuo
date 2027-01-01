@@ -143,7 +143,7 @@ static void SMWallPic(NSString *h, CGFloat px, void (^cb)(UIImage *i)) {   // �
     }
     UITextView *t = [[UITextView alloc] initWithFrame:CGRectMake(x, 0, 886 - x, 768)]; t.backgroundColor = [UIColor clearColor]; t.editable = NO; t.selectable = NO; t.textContainerInset = UIEdgeInsetsMake(54, 0, 54, 8); t.textContainer.lineFragmentPadding = 0; t.indicatorStyle = UIScrollViewIndicatorStyleWhite;
     t.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever; t.attributedText = [self words:c]; [_viewer addSubview:t];
-    SMRoundBtn *b = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"回靈感庫") target:self action:@selector(shut)]; b.frame = CGRectMake(kRailX - 27, 136, 54, 54); [_viewer addSubview:b];
+    SMRoundBtn *b = [SMRoundBtn glyph:SMGlyphBack scale:0.42 name:L(@"回靈感庫") target:self action:@selector(shut)]; b.frame = CGRectMake(kPageX - 27, 136, 54, 54); [_viewer addSubview:b];
     [self.view addSubview:_viewer]; _viewer.transform = CGAffineTransformMakeScale(0.96, 0.96);
     [UIView animateWithDuration:0.28 delay:0 usingSpringWithDamping:0.9 initialSpringVelocity:0 options:0 animations:^{ self->_viewer.alpha = 1; self->_viewer.transform = CGAffineTransformIdentity; } completion:nil];
 }
