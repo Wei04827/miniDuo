@@ -64,8 +64,8 @@ iPhone 版跟 iPad 版是同一份程式，差在這幾點：
 也可以從電腦裝：
 
 ```sh
-scp dev.miniduo.app_1.2_iphoneos-arm.deb root@<iPad 的 IP>:/var/root/
-ssh root@<iPad 的 IP> dpkg -i /var/root/dev.miniduo.app_1.2_iphoneos-arm.deb
+scp dev.miniduo.app_1.2.1_iphoneos-arm.deb root@<iPad 的 IP>:/var/root/
+ssh root@<iPad 的 IP> dpkg -i /var/root/dev.miniduo.app_1.2.1_iphoneos-arm.deb
 ```
 
 更新時直接裝新的，設定和排好的主畫面會留著。移除也是，要清乾淨再刪 `/var/mobile/Library/miniDuo/`。

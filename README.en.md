@@ -62,8 +62,8 @@ Works without a home server — only the "Now Playing", "Today", and "Home" widg
 Or install over SSH from a computer:
 
 ```sh
-scp dev.miniduo.app_1.2_iphoneos-arm.deb root@<iPad IP>:/var/root/
-ssh root@<iPad IP> dpkg -i /var/root/dev.miniduo.app_1.2_iphoneos-arm.deb
+scp dev.miniduo.app_1.2.1_iphoneos-arm.deb root@<iPad IP>:/var/root/
+ssh root@<iPad IP> dpkg -i /var/root/dev.miniduo.app_1.2.1_iphoneos-arm.deb
 ```
 
 Installing a newer `.deb` preserves your settings and home screen layout. Uninstalling also keeps user data; delete `/var/mobile/Library/miniDuo/` to remove everything cleanly.

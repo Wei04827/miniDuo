@@ -38,7 +38,10 @@ static void SMSetDND(BOOL v) {
     id s = SMDNDService(@"DNDModeAssertionService"), d = [NSClassFromString(@"DNDModeAssertionDetails") alloc];
     SEL off = SEL_("invalidateActiveModeAssertionWithError:"), on = SEL_("takeModeAssertionWithDetails:error:"), mk = SEL_("initWithIdentifier:modeIdentifier:lifetime:userRequested:syncSuppressionOptions:");
     if (!v) { if ([s respondsToSelector:off]) ((BOOL (*)(id, SEL, NSError **))objc_msgSend)(s, off, NULL); return; }
-    if (![d respondsToSelector:mk] || ![s respondsToSelector:on]) return;
+    if (![s respondsToSelector:on]) return;
+    Class k = NSClassFromString(@"DNDModeAssertionDetails"); SEL u = SEL_("userRequestedAssertionDetailsWithIdentifier:modeIdentifier:lifetime:");   // iOS 15 改成這個
+    if ([k respondsToSelector:u]) { id n = ((id (*)(id, SEL, id, id, id))objc_msgSend)(k, u, @"com.apple.donotdisturb.control-center.module", @"com.apple.donotdisturb.mode.default", nil); if (n) ((id (*)(id, SEL, id, NSError **))objc_msgSend)(s, on, n, NULL); return; }
+    if (![d respondsToSelector:mk]) return;
     d = ((id (*)(id, SEL, id, id, id, BOOL, NSUInteger))objc_msgSend)(d, mk, @"com.apple.donotdisturb.control-center.module", @"com.apple.donotdisturb.mode.default", nil, YES, 0);
     if (d) ((id (*)(id, SEL, id, NSError **))objc_msgSend)(s, on, d, NULL);
 }
@@ -122,6 +125,11 @@ static void SMSetVolume(CGFloat v) { id a = SMAudio(); SEL s = SEL_("setVolumeTo
 @end
 
 // ---- 控制中心 ----
+@interface SMPassView : UIView   // 鋪滿整頁但空白處不接手指，不然會擋住下面的按鈕
+@end
+@implementation SMPassView
+- (UIView *)hitTest:(CGPoint)p withEvent:(UIEvent *)e { UIView *v = [super hitTest:p withEvent:e]; return v == self ? nil : v; }
+@end
 @interface SMControl : UIView <UIGestureRecognizerDelegate>
 @property (nonatomic, readonly) BOOL open;
 @property (nonatomic, copy) void (^act)(NSString *);        // prev／play／next／lamp／scan／clock／camera／power／awake
@@ -162,7 +170,7 @@ static CGRect SMSlot(int c, int r, int w, int h) { return CGRectMake(kCX + c * k
         SMSysLoad(); _glass = [NSMutableArray array]; self.hidden = YES; UIColor *blue = RGB(10, 132, 255);
         _back = [[UIImageView alloc] initWithFrame:self.bounds]; [self addSubview:_back];
         _body = [[UIView alloc] initWithFrame:self.bounds]; _body.layer.anchorPoint = CGPointMake(0.9, 0.05); _body.frame = self.bounds; [self addSubview:_body];
-        _rail = [[UIView alloc] initWithFrame:self.bounds]; [self addSubview:_rail];
+        _rail = [[SMPassView alloc] initWithFrame:self.bounds]; [self addSubview:_rail];
         UIView *a = [[UIView alloc] initWithFrame:self.bounds], *b = [[UIView alloc] initWithFrame:self.bounds], *c = [[UIView alloc] initWithFrame:self.bounds]; _pages = @[a, b, c]; for (UIView *v in _pages) [_body addSubview:v];
         SMRoundBtn *pw = [SMRoundBtn glyph:SMGlyphPower scale:0.56 name:L(@"電源選單") target:self action:@selector(power)]; pw.sym = @"power"; pw.scale = 0.72; pw.idle = WHITE(0.24); pw.frame = CGRectMake(kCX + 308, kCY - 54, 36, 36); [_body addSubview:pw];
 
