@@ -40,14 +40,15 @@ Turn a jailbroken iPad mini 2 (iOS 12) or a landscape iPhone 7 (iOS 15) into a d
 - 小工具：天氣、降雨與空氣、行事曆、月曆、提醒事項、照片、時鐘、電池、日期倒數、設備狀態、用量、靈感庫、正在播放、今日、家。資料太久沒更新會標出是幾點的
 - 控制中心：從右上角往下滑。飛航、Wi‑Fi、藍牙、勿擾、亮度、音量、掃 QR Code（依賴系統相機，部分越獄環境下 mini 2 相機可能無法使用）
 - 設定頁：天氣地點、伺服器、主畫面上的網頁，直接在 iPad 上改
-- 內建頁面：行事曆、提醒事項、照片、檔案、瀏覽器、天氣、大時鐘
+- 內建頁面：行事曆、提醒事項、照片、檔案、瀏覽器、天氣、待機畫面
+- 待機畫面：點右上角的時間進去，左右滑三頁（日期月曆＋指針鐘、大月曆、正在播放＋指針鐘），點一下離開
 - 副螢幕：接收 Mac 上 [OpenDisplay](https://github.com/peetzweg/opendisplay) 的畫面，USB 或 Wi‑Fi
 - 接自己的伺服器：音量、檯燈、情境、正在播放、新聞、任何網頁
 
 iPhone 版跟 iPad 版是同一份程式，差在這幾點：
 
 - 每頁 4 列、Dock 4 個，預設不顯示圖示名稱（編輯時可以打開）
-- 相機、天氣、行事曆這些直接開系統的 App；設定、靈感庫、日期倒數、大時鐘、副螢幕在 miniDuo 裡開，目前是 iPad 版面整頁縮小，字會比較小
+- 相機、天氣、行事曆這些直接開系統的 App；設定、靈感庫、日期倒數、副螢幕在 miniDuo 裡開，目前是 iPad 版面整頁縮小，字會比較小
 - 螢幕照系統的時間關，要常亮從主畫面「家」小工具的眼睛按鈕開
 
 沒有伺服器也能用，只是「正在播放」「今日」「家」這幾塊會顯示連不到。
@@ -64,8 +65,8 @@ iPhone 版跟 iPad 版是同一份程式，差在這幾點：
 也可以從電腦裝：
 
 ```sh
-scp dev.miniduo.app_1.2.1_iphoneos-arm.deb root@<iPad 的 IP>:/var/root/
-ssh root@<iPad 的 IP> dpkg -i /var/root/dev.miniduo.app_1.2.1_iphoneos-arm.deb
+scp dev.miniduo.app_1.3_iphoneos-arm.deb root@<iPad 的 IP>:/var/root/
+ssh root@<iPad 的 IP> dpkg -i /var/root/dev.miniduo.app_1.3_iphoneos-arm.deb
 ```
 
 更新時直接裝新的，設定和排好的主畫面會留著。移除也是，要清乾淨再刪 `/var/mobile/Library/miniDuo/`。

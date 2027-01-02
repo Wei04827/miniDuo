@@ -38,14 +38,15 @@ Events, songs, and devices shown in the screenshots are mock data.
 - **Widgets:** Weather, Rain & Air Quality, Calendar, Month Calendar, Reminders, Photos, Clock, Battery, Date Countdown, Device Status, Usage, Inspiration Wall, Now Playing, Today, and Home. Stale data displays its last-updated timestamp.
 - **Control Center:** Swipe down from the top-right corner for Airplane Mode, Wi‑Fi, Bluetooth, Do Not Disturb, brightness, volume, and QR scanner *(requires a working system camera; on some jailbroken iPad mini 2 setups the camera may be unavailable)*.
 - **In-app Settings:** Edit weather location, home server URL, and pinned web pages directly on the iPad.
-- **Built-in views:** Calendar, Reminders, Photos, Files, Browser, Weather, and Full-Screen Clock.
+- **Built-in views:** Calendar, Reminders, Photos, Files, Browser, Weather, and Standby.
+- **Standby:** Tap the time at the top right, then swipe between three pages: date and calendar with an analog clock, a large calendar, and Now Playing with an analog clock. Tap anywhere to leave.
 - **Second display:** Receives Mac screen output from [OpenDisplay](https://github.com/peetzweg/opendisplay) over USB or Wi‑Fi.
 - **Home server hooks:** Volume, desk lamp, scenes, now playing, news, or any custom web page.
 
 The iPhone build uses the same source, with a few differences:
 
 - Four rows per page, four Dock icons, and icon names hidden by default (turn them on while editing)
-- Camera, Weather, Calendar and other stock apps open directly. Settings, Inspiration, Countdown, the full-screen clock and the second display open inside miniDuo; for now these are the iPad pages scaled down, so their text is small
+- Camera, Weather, Calendar and other stock apps open directly. Settings, Inspiration, Countdown and the second display open inside miniDuo; for now these are the iPad pages scaled down, so their text is small
 - The screen sleeps on the system schedule. Tap the eye button in the Home widget to keep it on
 
 Works without a home server — only the "Now Playing", "Today", and "Home" widgets will show as disconnected.
@@ -62,8 +63,8 @@ Works without a home server — only the "Now Playing", "Today", and "Home" widg
 Or install over SSH from a computer:
 
 ```sh
-scp dev.miniduo.app_1.2.1_iphoneos-arm.deb root@<iPad IP>:/var/root/
-ssh root@<iPad IP> dpkg -i /var/root/dev.miniduo.app_1.2.1_iphoneos-arm.deb
+scp dev.miniduo.app_1.3_iphoneos-arm.deb root@<iPad IP>:/var/root/
+ssh root@<iPad IP> dpkg -i /var/root/dev.miniduo.app_1.3_iphoneos-arm.deb
 ```
 
 Installing a newer `.deb` preserves your settings and home screen layout. Uninstalling also keeps user data; delete `/var/mobile/Library/miniDuo/` to remove everything cleanly.

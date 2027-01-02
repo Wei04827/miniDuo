@@ -754,61 +754,7 @@ static UIImage *SMSym(NSString *n, CGFloat s, UIColor *c) {   // 單色符號（
 }
 @end
 
-// ============================================================================
-// 待機顯示：點右上角時間進來，點任何地方回去（Duo 立起來的樣子）
-// ============================================================================
-@interface SMStandByVC : UIViewController
-@end
-@implementation SMStandByVC { SMClock *_clock; UILabel *_week, *_day, *_month; UIView *_grid; NSInteger _shown; NSTimer *_timer; }
-- (BOOL)prefersStatusBarHidden { return YES; }
-- (BOOL)prefersHomeIndicatorAutoHidden { return YES; }
-- (UIInterfaceOrientationMask)supportedInterfaceOrientations { return UIInterfaceOrientationMaskLandscape; }
-- (void)viewDidLoad {
-    [super viewDidLoad];
-    self.view.backgroundColor = [UIColor blackColor];
-    _clock = [[SMClock alloc] initWithFrame:CGRectMake(438, 122, 524, 524)];
-    _week = SMLabel(46, UIFontWeightSemibold, 1); _week.frame = CGRectMake(72, 116, 330, 54);
-    _day = SMLabel(200, UIFontWeightSemibold, 1); _day.frame = CGRectMake(62, 158, 340, 206);
-    _month = SMLabel(18, UIFontWeightSemibold, 1); _month.textColor = RGB(255, 159, 10); _month.frame = CGRectMake(76, 392, 200, 24);
-    _grid = [[UIView alloc] initWithFrame:CGRectMake(62, 424, 330, 230)];
-    for (UIView *v in @[_clock, _week, _day, _month, _grid]) [self.view addSubview:v];
-    [self.view addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(leave)]];
-    [self tick];
-}
-- (void)viewWillAppear:(BOOL)a { [super viewWillAppear:a]; _timer = [NSTimer scheduledTimerWithTimeInterval:1 target:self selector:@selector(tick) userInfo:nil repeats:YES]; }
-- (void)viewDidDisappear:(BOOL)a { [super viewDidDisappear:a]; [_timer invalidate]; _timer = nil; }
-- (void)leave { [self dismissViewControllerAnimated:YES completion:nil]; }
-- (void)tick {
-    NSDate *now = [NSDate date];
-    [_clock tick:now];
-    NSCalendar *cal = [NSCalendar currentCalendar];
-    NSDateComponents *d = [cal components:NSCalendarUnitYear | NSCalendarUnitMonth | NSCalendarUnitDay | NSCalendarUnitWeekday fromDate:now];
-    if (_shown == d.month * 100 + d.day) return;   // 換日才重畫
-    _shown = d.month * 100 + d.day;
-    NSArray *wd = @[L(@"週日"), L(@"週一"), L(@"週二"), L(@"週三"), L(@"週四"), L(@"週五"), L(@"週六")];
-    NSString *wk = wd[d.weekday - 1];
-    NSMutableAttributedString *s = [[NSMutableAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@ %@", wk, SMMonth(d.month)]];
-    [s addAttribute:NSForegroundColorAttributeName value:RGB(255, 159, 10) range:NSMakeRange(0, wk.length)];
-    [s addAttribute:NSForegroundColorAttributeName value:WHITE(0.5) range:NSMakeRange(wk.length, s.length - wk.length)];
-    _week.attributedText = s;
-    _day.text = [NSString stringWithFormat:@"%ld", (long)d.day];
-    _month.text = SMMonth(d.month); NSArray *hd = @[L(@"日"), L(@"一"), L(@"二"), L(@"三"), L(@"四"), L(@"五"), L(@"六")];
-    [_grid.subviews makeObjectsPerformSelector:@selector(removeFromSuperview)];
-    NSInteger days = [cal rangeOfUnit:NSCalendarUnitDay inUnit:NSCalendarUnitMonth forDate:now].length;
-    NSInteger lead = ((d.weekday - 1 - (d.day - 1)) % 7 + 7) % 7;   // 1 號前面空幾格
-    CGFloat cw = 46, ch = 33;
-    for (NSInteger i = -7; i < days; i++) {
-        NSInteger slot = i < 0 ? i + 7 : i + lead, row = i < 0 ? 0 : slot / 7 + 1, col = slot % 7;
-        BOOL today = i + 1 == d.day, rest = col == 0 || col == 6;
-        UILabel *l = SMLabel(17, i < 0 ? UIFontWeightMedium : UIFontWeightSemibold, rest || i < 0 ? 0.5 : 1);
-        l.text = i < 0 ? hd[i + 7] : [NSString stringWithFormat:@"%ld", (long)i + 1];
-        l.textAlignment = NSTextAlignmentCenter;
-        l.frame = CGRectMake(col * cw + 8, row * ch, 30, 30);
-        if (today) { l.backgroundColor = RGB(255, 159, 10); l.textColor = [UIColor blackColor]; l.layer.cornerRadius = 15; l.clipsToBounds = YES; }
-        [_grid addSubview:l];
-    }
-}
-@end
+#import "SoloStandBy.h"
 
 // ============================================================================
 // 控制中心式亮度條
@@ -1379,7 +1325,7 @@ static const CFTimeInterval kIdle = 600;
 - (void)viewDidLoad {
     [super viewDidLoad]; self.view.backgroundColor = [UIColor blackColor];
     if (_wall && ![_inner isKindOfClass:[SMStandByVC class]]) { UIImageView *i = [[UIImageView alloc] initWithFrame:CGRectMake(0, 0, kW, kH)]; i.image = _wall; i.alpha = 0.5; [self.view addSubview:i]; }
-    [self addChildViewController:_inner]; UIView *v = _inner.view; v.autoresizingMask = UIViewAutoresizingNone; v.bounds = CGRectMake(0, 0, 1024, 768); v.transform = CGAffineTransformMakeScale(kH / 768, kH / 768); v.center = CGPointMake(kW / 2, kH / 2);
+    [self addChildViewController:_inner]; BOOL full = [_inner isKindOfClass:[SMStandByVC class]]; UIView *v = _inner.view; v.autoresizingMask = UIViewAutoresizingNone; v.bounds = full ? CGRectMake(0, 0, kW, kH) : CGRectMake(0, 0, 1024, 768); if (!full) v.transform = CGAffineTransformMakeScale(kH / 768, kH / 768); v.center = CGPointMake(kW / 2, kH / 2);
     [self.view addSubview:v]; [_inner didMoveToParentViewController:self];
 }
 @end
@@ -1410,6 +1356,7 @@ static const CFTimeInterval kIdle = 600;
     UIView *_volBox;
     NSInteger _macVol;
     AVRoutePickerView *_air;   // 選喇叭
+    __weak SMStandByVC *_standby;   // 待機畫面開著時，歌曲照樣更新
     BOOL _local;               // 正在顯示的是 iPad 自己放的歌，播放鍵就控制 iPad
 
     UILabel *_news;                      // 提示文字（要密碼、同步中）
@@ -2265,10 +2212,15 @@ static NSMutableArray *SMCopy2(NSArray<NSArray *> *l) { NSMutableArray *o = [NSM
 
 static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @""; }
 
+- (void)feedStandBy:(NSString *)cover {   // 待機第三頁的歌名和封面，跟「正在播放」小工具同一份
+    if (!_standby) return;
+    UIImage *art = _local ? [[MPMusicPlayerController systemMusicPlayer].nowPlayingItem.artwork imageWithSize:CGSizeMake(160, 160)] : cover.length && [_coverURL isEqualToString:cover] ? _cover.image : nil;
+    [_standby.face setSong:_song.text artist:_artist.text art:art playing:_playing];
+}
 - (void)showSong:(NSString *)title artist:(NSString *)artist source:(NSString *)src cover:(NSString *)cover playing:(BOOL)playing {
     if (!_artist.text.length != !artist.length) [self.view setNeedsLayout];   // 只有歌手有無會影響排版
     _song.text = title; _artist.text = artist; _src.text = [@[L(@"沒有在播放"), L(@"讀取中")] containsObject:title] ? src : [L(@"正在播放・") stringByAppendingString:src ?: @""];
-    _playing = playing;
+    _playing = playing; [self feedStandBy:cover];
     [_play setGlyph:playing ? SMGlyphPause : SMGlyphPlay]; _play.word = playing ? L(@"暫停") : L(@"播放");
     cover = cover ?: @"";
     if ([_coverURL isEqualToString:cover]) return;
@@ -2280,7 +2232,7 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
     if (!u) return;
     [[[NSURLSession sharedSession] dataTaskWithURL:u completionHandler:^(NSData *data, NSURLResponse *r, NSError *e) {
         UIImage *img = data ? [UIImage imageWithData:data] : nil;
-        if (img) dispatch_async(dispatch_get_main_queue(), ^{ if ([self->_coverURL isEqualToString:cover]) { self->_cover.image = img; [self tintMusic:img]; } });
+        if (img) dispatch_async(dispatch_get_main_queue(), ^{ if ([self->_coverURL isEqualToString:cover]) { self->_cover.image = img; [self tintMusic:img]; [self feedStandBy:cover]; } });
     }] resume];
 }
 
@@ -2313,7 +2265,7 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
 }
 
 - (void)refresh {
-    if (self.presentedViewController) return;   // 看面板或輸入密碼時不更新
+    if (self.presentedViewController && !_standby) return;   // 看面板或輸入密碼時不更新
     [self deskRequest:@"/api/state" method:@"GET" body:nil completion:^(NSInteger code, id j) {
         self->_linked = code == 200 && !self->_locked;
         MPMusicPlayerController *mp = [MPMusicPlayerController systemMusicPlayer];
@@ -2482,7 +2434,8 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
     SMDaysVC *v = [SMDaysVC new]; __weak SoloHomeVC *me = self; v.changed = ^{ for (SMWidget *w in [me live]) if ([w.kind isEqual:@"days"]) [w reload]; }; [self show:v];
 }
 - (void)openStandBy {
-    SMStandByVC *vc = [[SMStandByVC alloc] init];
+    SMStandByVC *vc = [[SMStandByVC alloc] init]; __weak SoloHomeVC *me = self;
+    [vc loadViewIfNeeded]; vc.face.onPlay = ^{ [me mediaToggle]; }; _standby = vc; [self feedStandBy:_coverURL];
 #ifdef SM_PHONE
     [self fit:vc]; return;
 #endif
