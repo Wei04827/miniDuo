@@ -45,7 +45,7 @@ Events, songs, and devices shown in the screenshots are mock data.
 
 The iPhone build uses the same source, with a few differences:
 
-- Four rows per page, four Dock icons, and icon names hidden by default (turn them on while editing)
+- Six rows per page, enough to stack three medium widgets in one column, and four Dock icons
 - Camera, Weather, Calendar and other stock apps open directly. Settings, Inspiration, Countdown and the second display open inside miniDuo; for now these are the iPad pages scaled down, so their text is small
 - The screen sleeps on the system schedule. Tap the eye button in the Home widget to keep it on
 
@@ -63,8 +63,8 @@ Works without a home server — only the "Now Playing", "Today", and "Home" widg
 Or install over SSH from a computer:
 
 ```sh
-scp dev.miniduo.app_1.3_iphoneos-arm.deb root@<iPad IP>:/var/root/
-ssh root@<iPad IP> dpkg -i /var/root/dev.miniduo.app_1.3_iphoneos-arm.deb
+scp dev.miniduo.app_1.3.1_iphoneos-arm.deb root@<iPad IP>:/var/root/
+ssh root@<iPad IP> dpkg -i /var/root/dev.miniduo.app_1.3.1_iphoneos-arm.deb
 ```
 
 Installing a newer `.deb` preserves your settings and home screen layout. Uninstalling also keeps user data; delete `/var/mobile/Library/miniDuo/` to remove everything cleanly.

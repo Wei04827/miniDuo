@@ -1397,9 +1397,6 @@ static const CFTimeInterval kIdle = 600;
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-#ifdef SM_PHONE
-    [[NSUserDefaults standardUserDefaults] registerDefaults:@{ @"bare": @YES }];   // 手機上預設不顯示名稱
-#endif
     gSMBare = [[NSUserDefaults standardUserDefaults] boolForKey:@"bare"];
     [UIDevice currentDevice].batteryMonitoringEnabled = YES;
 #ifndef SM_PHONE   // 手機照系統的時間關螢幕，要常亮從控制中心開
@@ -1611,7 +1608,7 @@ static const NSUInteger kMaxPages = 6;
         NSMutableArray *a = [NSMutableArray array], *k = [NSMutableArray array]; NSArray *o = SMOrder(); for (NSDictionary *it in o[0]) [a addObject:[@"a:" stringByAppendingString:SMKey(it)]]; for (NSDictionary *it in o[1]) [k addObject:[@"a:" stringByAppendingString:SMKey(it)]];
         NSUInteger h = MIN((NSUInteger)8, a.count); D = k; L = @[@[@"w:3:month", @"w:1:todo", @"w:1:batt"], @[@"w:3:cal", @"w:2:wx"]];
 #ifdef SM_PHONE
-        L = @[@[@"w:3:month"], @[@"w:1:todo", @"w:1:batt", @"w:2:wx"]]; P = @[ @[@"w:1:wx,clock", @"w:1:cal", @"w:2:music"], [a subarrayWithRange:NSMakeRange(0, MIN((NSUInteger)16, a.count))], @[@"w:2:today", @"w:2:home"], @[@"w:2:usage", @"w:1:dev", @"w:1:inspo"] ]; if (a.count > 16) P = [P arrayByAddingObject:[a subarrayWithRange:NSMakeRange(16, a.count - 16)]]; if (0)   // 半頁放 16 個，多的排最後
+        L = @[@[@"w:3:month"], @[@"w:1:todo", @"w:1:batt", @"w:2:wx"]]; P = @[ @[@"w:1:wx,clock", @"w:1:cal", @"w:2:music", @"w:2:today"], a, @[@"w:2:home", @"w:2:usage"], @[@"w:1:dev", @"w:1:inspo"] ]; if (0)
 #endif
         P = @[ [[@[@"w:1:wx,clock", @"w:1:cal,batt"] arrayByAddingObjectsFromArray:[a subarrayWithRange:NSMakeRange(0, h)]] arrayByAddingObject:@"w:2:music"], [[@[@"w:2:today,wx"] arrayByAddingObjectsFromArray:[a subarrayWithRange:NSMakeRange(h, a.count - h)]] arrayByAddingObject:@"w:2:home"] ];
     }
@@ -1642,7 +1639,7 @@ static NSMutableArray *SMCopy2(NSArray<NSArray *> *l) { NSMutableArray *o = [NSM
     if (more && _dots) [self settle];
 }
 - (void)setLeft:(NSArray<NSMutableArray<SMTile *> *> *)l { [self take:l at:0 in:_left]; }
-- (CGPoint)spot:(SMTile *)t half:(NSInteger)h { CGSize s = SMTileSize(t.size); return CGPointMake(kPadX + h * kHalf + (t.size ? 0 : 5) + t.c * 100 + s.width / 2, kPadY + 112 * t.r + s.height / 2); }
+- (CGPoint)spot:(SMTile *)t half:(NSInteger)h { CGSize s = SMTileSize(t.size); return CGPointMake(kPadX + h * kHalf + (t.size ? 0 : 5) + t.c * 100 + s.width / 2, kPadY + kRowH * t.r + s.height / 2); }
 - (void)placeAll {
     for (SMGrid *g in [@[_left] arrayByAddingObjectsFromArray:_grids]) for (int h = 0; h < 2; h++) { SMPack(g.lists[h]); for (SMTile *t in g.lists[h]) if (t != _drag) t.center = [self spot:t half:h]; }
     [_dockTiles enumerateObjectsUsingBlock:^(SMTile *t, NSUInteger i, BOOL *stop) { if (t != self->_drag) t.center = CGPointMake(kDockW / 2, 41 + i * 72); }];
@@ -2025,7 +2022,11 @@ static NSMutableArray *SMCopy2(NSArray<NSArray *> *l) { NSMutableArray *o = [NSM
     if ([s isEqual:@"prev"]) [self mediaPrev]; else if ([s isEqual:@"play"]) [self mediaToggle]; else if ([s isEqual:@"next"]) [self mediaNext]; else if ([s isEqual:@"lamp"]) [self toggleLamp]; else if ([s isEqual:@"awake"]) [self toggleAwake];
     else if ([s isEqual:@"clock"]) SMOpenBundleID(@"com.apple.mobiletimer"); else if ([s isEqual:@"camera"]) [self openCamera];
     else if ([s isEqual:@"power"]) { if (!SMOpenBundleID(@"com.ichitaso.powerselectorapp")) [self showToast:L(@"打不開電源選單")]; }
-    else if ([s isEqual:@"scan"]) { SMScanVC *v = [SMScanVC new]; v.modalPresentationStyle = UIModalPresentationFullScreen; [self presentViewController:v animated:YES completion:nil]; }
+    else if ([s isEqual:@"scan"]) { SMScanVC *v = [SMScanVC new];
+#ifdef SM_PHONE
+        [self fit:v]; return;
+#endif
+        v.modalPresentationStyle = UIModalPresentationFullScreen; [self presentViewController:v animated:YES completion:nil]; }
 }
 
 // ---- 排版：比例取自 Apple 設計指南的 iPhone Duo 內螢幕主畫面，換算到 1024×768 ----
@@ -2516,6 +2517,9 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
 #ifdef SM_SHOT   // 只有測試版會編進去：存截圖給 Mac 看
 - (void)save:(NSString *)name {
     UIView *v = self.presentedViewController ? self.presentedViewController.view : self.view;
+#ifdef SM_PHONE
+    v = self.view.window ?: v.window;
+#endif
     UIGraphicsBeginImageContextWithOptions(v.bounds.size, YES, 0);
     [v drawViewHierarchyInRect:v.bounds afterScreenUpdates:YES];
     [UIImagePNGRepresentation(UIGraphicsGetImageFromCurrentImageContext()) writeToFile:[NSString stringWithFormat:@"/tmp/miniduo_%@.png", name] atomically:YES];
@@ -2561,7 +2565,7 @@ static NSString *SMStr(id v) { return [v isKindOfClass:[NSString class]] ? v : @
     [self after:18.5 run:^{ [self edit:YES]; }];
     [self after:19.5 run:^{ [self save:@"edit"]; [self openGallery]; }];
     [self after:21 run:^{ [self save:@"gallery"]; [self->_gallery shut]; [self endEdit]; }];
-    [self after:22 run:^{ SMTile *t = self->_grids[0].lists[1][0]; [self lift:t at:[t.superview convertPoint:t.center toView:self.view]]; [self dragTo:CGPointMake(700, 320)]; }];
+    [self after:22 run:^{ SMTile *t = self->_grids[0].lists[1][0]; [self lift:t at:[t.superview convertPoint:t.center toView:self.view]]; [self dragTo:CGPointMake(800, 420)]; }];
     [self after:23 run:^{ [self save:@"drag"]; [self dropAt:self->_at ok:NO]; }];
     [self after:24 run:^{ [self openPanel:@""]; }];
     [self after:29 run:^{ [self save:@"panel"]; [self dismissViewControllerAnimated:NO completion:nil]; }];

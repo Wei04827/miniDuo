@@ -1,6 +1,6 @@
 // 小工具：樣式照 iOS 原廠（電池圓環、天氣、行事曆、月曆、提醒事項、照片、時鐘）和「加入小工具」圖庫（由 miniDuo.m 引入）
 enum { SMSizeIcon = 0, SMSizeS, SMSizeM, SMSizeL };
-static CGSize SMTileSize(int z) { return z == SMSizeL ? CGSizeMake(378, 402) : z == SMSizeM ? CGSizeMake(378, 178) : z == SMSizeS ? CGSizeMake(178, 178) : CGSizeMake(68, 90); }
+static CGSize SMTileSize(int z) { return z == SMSizeL ? CGSizeMake(378, kRowH * 2 + 178) : z == SMSizeM ? CGSizeMake(378, 178) : z == SMSizeS ? CGSizeMake(178, 178) : CGSizeMake(68, 90); }
 static EKEventStore *SMStore(void) { static EKEventStore *s; static dispatch_once_t o; dispatch_once(&o, ^{ s = [[EKEventStore alloc] init]; }); return s; }
 
 static NSArray<NSDictionary *> *SMKinds(void) {   // 圖庫的順序；only 是整個畫面只有一個的
@@ -276,7 +276,7 @@ static UIImage *SMKindIcon(NSString *k) {   // 圖庫清單的圖示：靈感庫
     NSCalendar *c = [NSCalendar currentCalendar]; NSDate *today = [c startOfDayForDate:[NSDate date]];
     NSDateComponents *mc = [c components:NSCalendarUnitYear | NSCalendarUnitMonth fromDate:today];
     NSDate *first = [c dateFromComponents:mc]; NSInteger lead = [c component:NSCalendarUnitWeekday fromDate:first] - 1, days = [c rangeOfUnit:NSCalendarUnitDay inUnit:NSCalendarUnitMonth forDate:first].length;
-    NSInteger weeks = (lead + days + 6) / 7; NSDate *g0 = [self day:first add:-lead]; const CGFloat x0 = 14, w = 50, top = 78, rh = floor((402 - top - 10) / weeks);
+    NSInteger weeks = (lead + days + 6) / 7; NSDate *g0 = [self day:first add:-lead]; const CGFloat x0 = 14, w = 50, top = 78, rh = floor((kRowH * 2 + 178 - top - 10) / weeks);
     [self put:[self fmt:L(@"M月") of:today] size:22 weight:UIFontWeightBold color:[self ink] frame:CGRectMake(20, 15, 160, 28)];
     NSArray *wd = @[L(@"日"), L(@"一"), L(@"二"), L(@"三"), L(@"四"), L(@"五"), L(@"六")];
     for (int i = 0; i < 7; i++) [self put:wd[i] size:12 weight:UIFontWeightSemibold color:[self sub] frame:CGRectMake(x0 + i * w, 54, w, 16)].textAlignment = NSTextAlignmentCenter;

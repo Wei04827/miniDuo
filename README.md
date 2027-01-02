@@ -47,7 +47,7 @@ Turn a jailbroken iPad mini 2 (iOS 12) or a landscape iPhone 7 (iOS 15) into a d
 
 iPhone 版跟 iPad 版是同一份程式，差在這幾點：
 
-- 每頁 4 列、Dock 4 個，預設不顯示圖示名稱（編輯時可以打開）
+- 每頁 6 列，一直排放得下三個中型小工具，Dock 4 個
 - 相機、天氣、行事曆這些直接開系統的 App；設定、靈感庫、日期倒數、副螢幕在 miniDuo 裡開，目前是 iPad 版面整頁縮小，字會比較小
 - 螢幕照系統的時間關，要常亮從主畫面「家」小工具的眼睛按鈕開
 
@@ -65,8 +65,8 @@ iPhone 版跟 iPad 版是同一份程式，差在這幾點：
 也可以從電腦裝：
 
 ```sh
-scp dev.miniduo.app_1.3_iphoneos-arm.deb root@<iPad 的 IP>:/var/root/
-ssh root@<iPad 的 IP> dpkg -i /var/root/dev.miniduo.app_1.3_iphoneos-arm.deb
+scp dev.miniduo.app_1.3.1_iphoneos-arm.deb root@<iPad 的 IP>:/var/root/
+ssh root@<iPad 的 IP> dpkg -i /var/root/dev.miniduo.app_1.3.1_iphoneos-arm.deb
 ```
 
 更新時直接裝新的，設定和排好的主畫面會留著。移除也是，要清乾淨再刪 `/var/mobile/Library/miniDuo/`。

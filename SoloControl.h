@@ -153,7 +153,7 @@ static void SMSetVolume(CGFloat v) { id a = SMAudio(); SEL s = SEL_("setVolumeTo
     NSArray<SMRoundBtn *> *_rowBtn; NSArray<UILabel *> *_rowState; NSMutableSet<NSString *> *_wait; UIImageView *_moon; UILabel *_fname, *_fstate; NSInteger _lit;
 }
 #ifdef SM_PHONE
-static const CGFloat kCX = 464, kCY = 62, kUp = 16, kTabY = 334;
+static const CGFloat kCX = 765, kCY = 100, kUp = 0, kTabY = 474;
 #else
 static const CGFloat kCX = 552, kCY = 92, kUp = 0, kTabY = 588;
 #endif

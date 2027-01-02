@@ -2,7 +2,7 @@
 
 // ---- App 資料庫 ----
 #ifdef SM_PHONE
-static const CGFloat kLibY = 20, kLibW = 788, kLibMax = 380;
+static const CGFloat kLibY = 28, kLibW = 883, kLibMax = 520;
 #else
 static const CGFloat kLibY = 40, kLibW = 821, kLibMax = 560;
 #endif
